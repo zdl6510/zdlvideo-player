@@ -2,6 +2,7 @@
 #include "startuppage.h"
 #include <QApplication>
 // #include "test/testJson.h"
+#include "./test/testHttp.h"
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
@@ -11,10 +12,11 @@ int main(int argc, char *argv[])
     // // 设置定时器，在后台加载完成后自动关闭开启临时界面
     // startpg.startTimer();
     // startpg.exec();
-    // 程序主界面
+
     // auto student = serialize();
     // Deserialize(student);
-
+    testHelloRequst();
+    // 程序主界面
     auto w = ZDLPlayer::getInstance();
     w->show();
 

@@ -6,6 +6,8 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
 qt_standard_project_setup()
 include_directories(${PROJECT_SOURCE_DIR})
 set(CMAKE_AUTORCC on)
+
+
 qt_add_executable(ZDLPlayer
     WIN32 MACOSX_BUNDLE
     main.cpp
@@ -19,8 +21,13 @@ qt_add_executable(ZDLPlayer
     model/DataCenter.h
     model/data.h
     model/data.cpp
-)
+    netclient/network.h netclient/network.cpp
+    test/testHttp.h
 
+)
+find_package(Qt6 REQUIRED COMPONENTS Network)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+target_link_libraries(ZDLPlayer PRIVATE Qt6::Network)
 target_link_libraries(ZDLPlayer
     PRIVATE
         Qt::Core
@@ -29,6 +36,7 @@ target_link_libraries(ZDLPlayer
 set(MPV_DLL ${CMAKE_CURRENT_SOURCE_DIR}/mpv/dll/libmpv-2.dll) #设置mpv库⽬录
 target_link_libraries(ZDLPlayer PRIVATE Qt${QT_VERSION_MAJOR}::Widgets
 ${MPV_DLL})
+target_link_libraries(ZDLPlayer PRIVATE Qt6::Core)
 include(GNUInstallDirs)
 
 install(TARGETS ZDLPlayer
