@@ -48,6 +48,6 @@ void VideoBox::onPlayClicked()
     dir.cdUp();
     dir.cdUp();
     // 后面动态的获取视路径
-    QString videoPath = "C:\\Users\\jtsws\\Downloads\\text.mp4";
+    QString videoPath = "C:\\Users\\jtsws\\Downloads\\test.mp4";
     playerPage->startPlaying(videoPath);
 }
