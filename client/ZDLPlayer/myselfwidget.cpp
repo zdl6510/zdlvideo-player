@@ -27,7 +27,14 @@ void MyselfWidget::initUi()
     // //往视屏区域添加 videoBox
     for (int i = 0; i < 16; i++)
     {
-        VideoBox* videobox = new VideoBox();
+        model::VideoInfo videoInfo;
+        videoInfo.likeCount = 1224;
+        videoInfo.playCount = 234534;
+        videoInfo.videoTitle = "我的";
+        videoInfo.videoDuration = 10;
+        videoInfo.videoUpTime = "9-19 12:35:43";
+        videoInfo.nickName = "用户昵称";
+        VideoBox* videobox = new VideoBox(videoInfo);
         ui->layout->addWidget(videobox, i / 4, i % 4);
     }
 #endif

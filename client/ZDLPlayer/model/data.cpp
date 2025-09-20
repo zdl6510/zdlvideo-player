@@ -55,4 +55,80 @@ int KindAndTag::getTagId(const QString &kind, const QString &tag) const
 {
     return tagIds[kind][tag];
 }
+/////////////////////////////////////////////////
+/// 视频信息的结构
+/////////////////////////////////////////////////
+///
+
+void VideoInfo::loadVideoInfo(const QJsonObject &videoInfoJson)
+{
+    videoId =       videoInfoJson["videoId"].toString();    // 视频Id
+    userId =        videoInfoJson["userId"].toString(); // 上传用户 Id
+    userAvatarId =  videoInfoJson["userAvatarId"].toString();   // 上传视频用户头像 Id
+    nickName =      videoInfoJson["nickName"].toString();   // 用户昵称
+    videoFileId =   videoInfoJson["videoFileId"].toString();    // 视频文件ID
+    photoFileId =   videoInfoJson["photoFileId"].toString();    // 视频封面ID
+    likeCount =     videoInfoJson["likeCount"].toInteger();           // 点赞量
+    playCount =     videoInfoJson["playCount"].toInteger();   // 播放量
+    videoSize =     videoInfoJson["videoSize"].toInteger();  // 视频的大小
+    videoDesc =     videoInfoJson["videoDesc"].toString();// 视频描述
+    videoDuration = videoInfoJson["videoDuration"].toInteger();  // 视频的持续时间
+    videoUpTime =   videoInfoJson["videoUpTime"].toString(); // 视频上传时间
+    videoTitle =    videoInfoJson["videoTitle"].toString(); //视频的标题
+}
+
+/////////////////////////////////////////////////
+/// 视频列表
+/////////////////////////////////////////////////
+///
+VideoList::VideoList():
+    pageIndex(1),
+    videoTotalCount(0)
+{
+
+}
+
+void VideoList::setPageIndex(int pageIndex)
+{
+    this->pageIndex = pageIndex;
+}
+
+int VideoList::getPageIndex() const
+{
+    return pageIndex;
+}
+
+int VideoList::getVideoCount() const
+{
+    return videoInfos.size();
+}
+
+void VideoList::setVideoTotalCount(int videoTotalCount)
+{
+    this->videoTotalCount = videoTotalCount;
+}
+
+int VideoList::getVideoTotalCount() const
+{
+    return videoTotalCount;
+}
+
+void VideoList::addVideo(const VideoInfo &videoInfo)
+{
+    videoInfos.emplaceBack(videoInfo);
+}
+
+const QList<VideoInfo> &VideoList::getVideoList() const
+{
+    return videoInfos;
+}
+
+void VideoList::clearVideoList()
+{
+    videoInfos.clear();
+    pageIndex = 1;
+    videoTotalCount = 0;
+}
+
+
 }

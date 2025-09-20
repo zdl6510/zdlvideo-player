@@ -4,8 +4,11 @@
 
 #include <QObject>
 #include "data.h"
+#include <QJsonArray>
+#include "../netclient/network.h"
+//由于在netclient中我们已经包含了datacenter 这样就会引起递归式包含头文件的错误
+// 解决发放就是，使用前置声明！！
 namespace model{
-
 class DataCenter : public QObject
 {
     Q_OBJECT
@@ -14,13 +17,57 @@ public:
     const KindAndTag* getKindAndTagClassPtr();
     // 析构函数
     ~DataCenter();
+
+    // 获取和设置sessionId
+    void setSessionId(const QString sessionId);
+    const QString & getLoginSessionId()const ;                                                                                                                                                                                             ion() const;                                 ;
+
+    // 获取视频列表的指针对象
+    VideoList* getVideoListPtr();
+    void setVideoListPtr(QJsonObject& videoListPtr);
+public:
+    // 对应的请求方法
+    void helloAsync();
+    void pingAsync();
+
+    // 临时用户登录
+    void loginTempUserAsync();
+    // 获取所有的视频列表
+    void getAllVideoListAsync();
+    // 获取视频分类标签下的列表
+    void getAllVideolistInKindAsync(int kind);
+    // 获取标签视频列表信息
+    void getAllVideolistInTagAsync(int tag);
+    // 获取搜索视频列表信息
+    void getAllVideolistSearchAsync(const QString& searchText);
+
 private:
     explicit DataCenter(QObject *parent = nullptr);
 
 private:
     static DataCenter* instance;
     KindAndTag* kindAndTag = nullptr;
+    network::NetClient httpClient;
+
+    // 当前客户端登录的服务器对应的当前的登录会话Id
+    QString loginSessionId = "";
+    VideoList* videoListPtr = nullptr;
 signals:
+    void helloDone();
+    void pingDone();
+
+    // 临时用户登录成功
+    void loginTempUserDone();
+    // 获取视频列表信息成功
+    void getAllVideoListDone();
+    // 获取分类视频列表信息成功
+    void getAllVideolistInKindDone();
+
+    // 获取标签视频列表信息成功
+    void getAllVideolistInTagDone();
+
+    // 获取搜索视频列表信息成功
+    void getAllVideolistSearchDone();
 };
 }
 

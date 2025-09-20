@@ -10,6 +10,7 @@ HomPageWidget::HomPageWidget(QWidget *parent)
     initKindAndTag();
     initRefreshAndTotop();
     initVideo();
+    initSlots();
 }
 
 HomPageWidget::~HomPageWidget()
@@ -89,6 +90,14 @@ void HomPageWidget::resetTags(const QList<QString> &tags)
 
 void HomPageWidget::onKindClicked(QPushButton *clickedKindBtn)
 {
+    // 如果相同的分类按钮被点击，就不需要再重新获取
+    if (curKind == clickedKindBtn->text())
+    {
+        return;
+    }
+    curKind = clickedKindBtn->text();
+    // 在点击了新的分类之后就需要重新更新标签不能再使用旧的标签
+    curTag = "";
     //设置当前被点击的按钮
     clickedKindBtn->setStyleSheet("background-color:#f1fdff;"
                                "color:#3eceff");
@@ -115,10 +124,25 @@ void HomPageWidget::onKindClicked(QPushButton *clickedKindBtn)
     auto datacenter = model::DataCenter::getInstance();
     auto kindAndTags = datacenter->getKindAndTagClassPtr();
     resetTags(kindAndTags->getTagsByKind(clickedKindBtn->text()).keys());
+
+
+
+    // 界面上可能已经有存在的数据了
+    // 重新获取视频的数据时，需要将数据清空；
+    clearLayoutVideos();
+
+    // 从服务器获取该分类下的所有视频
+    datacenter->getAllVideolistInKindAsync(kindAndTags->getKindId(
+        clickedKindBtn->text()));
 }
 
 void HomPageWidget::onTagBtnClicked(QPushButton *clickedTagBtn)
 {
+    if (curTag == clickedTagBtn->text())
+    {
+        return ;
+    }
+    curTag = clickedTagBtn->text();
     // 被点击的标签设置为高亮
     clickedTagBtn->setStyleSheet("background-color:#f1fdff;"
                            "color");
@@ -129,6 +153,20 @@ void HomPageWidget::onTagBtnClicked(QPushButton *clickedTagBtn)
         if (tagBtn != clickedTagBtn)
         tagBtn->setStyleSheet("color:#666666;");
     }
+    // 在获取新的视频数据之前我们需要将界面上旧的视频数据清空
+    clearLayoutVideos();
+    // 到服务器获取该标签下的视频
+    auto datacenter = model::DataCenter::getInstance();
+    auto kindAndTagPtr = datacenter->getKindAndTagClassPtr();
+
+    // 在客户端发送获取相应标签下的视频
+    // atttention!! curtag可能是空字符串
+    auto kinds = kindAndTagPtr->getAllKinds();
+    if (curKind.isEmpty())
+    {
+        curKind = kinds[0];
+    }
+    datacenter->getAllVideolistInTagAsync(kindAndTagPtr->getTagId(curKind, curTag));
 }
 
 void HomPageWidget::initRefreshAndTotop()
@@ -167,16 +205,23 @@ void HomPageWidget::initRefreshAndTotop()
 
 void HomPageWidget::initVideo()
 {
-    for (int i = 0; i < 16; i++)
-    {
-        auto videoBox = new VideoBox();
+    // for (int i = 0; i < 16; i++)
+    // {
+    //     auto videoBox = new VideoBox();
 
-        // gridelayout 中一行显示4个视频
-        // 0 1 2 3
-        // 4 5 6 7
-        ui->videoGridLayout->addWidget(videoBox, i / 4, i % 4);
+    //     // gridelayout 中一行显示4个视频
+    //     // 0 1 2 3
+    //     // 4 5 6 7
+    //     ui->videoGridLayout->addWidget(videoBox, i / 4, i % 4);
 
-    }
+    // }
+    // QGrideLayout 中的视频以左上角对齐
+    ui->videoGridLayout->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+    // 在初始情况下，我们默认构造了视频，现在我们要从服务器上获取视频
+    auto dataCenter = model::DataCenter::getInstance();
+    dataCenter->getAllVideoListAsync();
+
+
 }
 
 void HomPageWidget::onTopBtnClicked()
@@ -187,4 +232,66 @@ void HomPageWidget::onTopBtnClicked()
 void HomPageWidget::onReafreshBtnClickde()
 {
     LOG() << "刷新按钮点击";
+}
+
+void HomPageWidget::updateVideoList()
+{
+    // 获取视频列表
+    auto dataCenter = model::DataCenter::getInstance();
+    auto videoList = dataCenter->getVideoListPtr()->getVideoList();
+    LOG() << "从服务器上获取了：" << videoList.size() << " 个视频";
+    for (int i = ui->videoGridLayout->count(); i < videoList.size(); i++)
+    {
+        // 构建视频显示框 videoBox
+        // LOG() << videoList[i].videoDesc << ":" << videoList[i].likeCount;
+        auto videoBox = new VideoBox(videoList[i]);
+        ui->videoGridLayout->addWidget(videoBox, i / 4, i % 4);
+    }
+}
+
+void HomPageWidget::initSlots()
+{
+     auto dataCenter = model::DataCenter::getInstance();
+    // 获取所有视频列表
+    connect(dataCenter, &model::DataCenter::getAllVideoListDone, this, [&](){
+        updateVideoList();
+    });
+     // 获取分类标签的视频列表
+    connect(dataCenter, &model::DataCenter::getAllVideolistInKindDone, this, [&](){
+        updateVideoList();
+    });
+    // 绑定标签视频列表
+    connect(dataCenter, &model::DataCenter::getAllVideolistInTagDone, this, [&](){
+        updateVideoList();
+    });
+    // 绑定搜索框的信号
+    connect(ui->search, &SearchLineEdit::searchVideo, this, &HomPageWidget::onSearchVideoList);
+    // 绑定获取搜索视频列表完成的信号槽
+    connect(dataCenter, &model::DataCenter::getAllVideolistSearchDone, this, &HomPageWidget::updateVideoList);
+}
+
+void HomPageWidget::clearLayoutVideos()
+{
+    auto videoItem = ui->videoGridLayout->takeAt(0);
+    while ((videoItem = ui->videoGridLayout->takeAt(0)) != nullptr)
+    {
+        delete videoItem->widget();
+        delete videoItem;
+    }
+
+    // 还需要清空datacenter中的旧数据
+    auto datacenter = model::DataCenter::getInstance();
+    datacenter->getVideoListPtr()->clearVideoList();
+
+}
+
+void HomPageWidget::onSearchVideoList(const QString& searchText)
+{
+    // 清空界面上的旧数据
+    clearLayoutVideos();
+
+    // 向服务器获取搜索视频的列表
+    auto datacenter = model::DataCenter::getInstance();
+    datacenter->getAllVideolistSearchAsync(searchText);
+
 }

@@ -36,5 +36,61 @@ private:
     QHash<QString, QHash<QString, int>> tagIds;
     static int id;
 };
+
+
+/////////////////////////////////////////////////
+/// 视频信息的结构
+/////////////////////////////////////////////////
+///
+
+class VideoInfo{
+public:
+    QString videoId;    // 视频Id
+    QString userId; // 上传用户 Id
+    QString userAvatarId;   // 上传视频用户头像 Id
+    QString nickName;   // 用户昵称
+    QString videoFileId;    // 视频文件ID
+    QString photoFileId;    // 视频封面ID
+    int64_t likeCount;  // 点赞量
+    int64_t playCount;  // 播放量
+    int64_t videoSize;  // 视频的大小
+    QString videoDesc;// 视频描述
+    int64_t videoDuration; // 视频的持续时间
+    QString videoUpTime; // 视频上传时间
+    QString videoTitle; //视频的标题
+
+    // 通过将json独享转换为视频信息
+    void loadVideoInfo(const QJsonObject& videoInfoJson);
+};
+
+/////////////////////////////////////////////////
+/// 视频列表
+/////////////////////////////////////////////////
+///
+struct VideoList{
+
+    VideoList();
+
+    // 设置 和 获取视频的列表页号
+    void setPageIndex(int pageIndex);
+    int getPageIndex() const ;
+
+    // 获取视频列表中的实际的视频个数
+    int getVideoCount() const;
+    // 获取或设置满足某些条件下的所有视频的个数
+    void setVideoTotalCount(int videoTotalCount);
+    int getVideoTotalCount() const ;
+    // 往视频列表中添加视频
+    void addVideo(const VideoInfo& videoInfo);
+    // 获取所有视频列表的信息
+    const QList<VideoInfo>& getVideoList() const ;
+
+    // 清空视频列表
+    void clearVideoList();
+    QList<VideoInfo> videoInfos; // 目前从服务器上获取的道德符合要求的视频
+    int pageIndex;  //页号
+    int64_t videoTotalCount;    // 该条件下包含所有视频的总数
+    const static int PAGE_COUNT = 20; // 默认一页中包含的视频个数
+};
 }
 #endif // DATA_H
