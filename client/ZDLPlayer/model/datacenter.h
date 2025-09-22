@@ -1,7 +1,7 @@
 #ifndef DATACENTER_H
 #define DATACENTER_H
 
-
+#include<QMap>
 #include <QObject>
 #include "data.h"
 #include <QJsonArray>
@@ -40,6 +40,10 @@ public:
     void getAllVideolistInTagAsync(int tag);
     // 获取搜索视频列表信息
     void getAllVideolistSearchAsync(const QString& searchText);
+    // 下载图片
+    void downLoadPhotoAsync(const QString& photoFileId);
+    // 下载视频
+    void downLoadVideoAsync(const QString& videoFileId);
 
 private:
     explicit DataCenter(QObject *parent = nullptr);
@@ -52,6 +56,8 @@ private:
     // 当前客户端登录的服务器对应的当前的登录会话Id
     QString loginSessionId = "";
     VideoList* videoListPtr = nullptr;
+    // 存放资源 id和路径映射的关系
+
 signals:
     void helloDone();
     void pingDone();
@@ -62,12 +68,14 @@ signals:
     void getAllVideoListDone();
     // 获取分类视频列表信息成功
     void getAllVideolistInKindDone();
-
     // 获取标签视频列表信息成功
     void getAllVideolistInTagDone();
-
     // 获取搜索视频列表信息成功
     void getAllVideolistSearchDone();
+    // 下载图片完成
+    void downLoadPhotoDone(const QString& photoFile, QByteArray imageData);
+    // 下载视频完成
+    void downLoadVideoDone(const QString& m3u8path, const QString& videoFileId);
 };
 }
 

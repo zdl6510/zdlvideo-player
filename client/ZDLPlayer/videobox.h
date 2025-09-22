@@ -6,6 +6,7 @@
 #include "util.h"
 #include <QDir>
 #include "./model/data.h"
+#include "./model/DataCenter.h"
 namespace Ui {
 class VideoBox;
 }
@@ -20,7 +21,7 @@ public:
     bool eventFilter(QObject* watched, QEvent* event);
 
 private:
-    void onPlayClicked();
+
     void updateVideoInfoUi();
 
     void setVideoDuration(int64_t duration);
@@ -39,10 +40,27 @@ private:
         // LOG() << retString;
         return retString;
     }
+
+    // 涉资视频封面
+    void setVideoImage(const QString& photoFileId);
+
+    // 重写painEvent事件, 避免图片平铺重叠显示
+    void paintEvent(QPaintEvent* event);
+
+    // 设置用户头像的
+    void setUserAvatar(const QString& userAvatarId);
+
 private:
     Ui::VideoBox *ui;
     PlayerPage* playerPage;
     model::VideoInfo videoInfo;
+    QPixmap videoCoverImage; // 视频封面图
+    QPixmap userAvatar;
+private slots:
+    void onPlayClicked();
+    void getVideoImageData(const QString&, QByteArray imageData);
+    // 设置用户界面成功的函数
+    void getUserAvatarDone(const QString&, QByteArray imageData);;
 };
 
 #endif // VIDEOBOX_H

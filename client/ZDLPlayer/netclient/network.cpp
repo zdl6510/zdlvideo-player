@@ -3,7 +3,7 @@
 #include <QNetworkRequest>
 #include <QJsonObject>
 #include "../model/DataCenter.h"
-
+#include <QStandardPaths>
 namespace network{
 
 NetClient::NetClient(model::DataCenter *dataCenter):
@@ -273,6 +273,79 @@ void NetClient::getAllVideolistSearch(const QString &searchText)
         // 在需要对界面进行操作的时候，我们可以直接的发射信号
         emit dataCenter->getAllVideolistSearchDone();
         LOG() << "/HttpService/keyVideoList 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::downLoadPhoto(const QString &photoFileId)
+{
+    // 1. 构造请求
+    QString queryString;
+    queryString += "requestId=";
+    queryString += makeRquestID();
+    queryString += "&";
+    queryString += "sessionId";
+    queryString += dataCenter->getLoginSessionId();
+    queryString += "&";
+    queryString += "fileId=";
+    queryString += photoFileId;
+
+    // 2. 发送请求
+    QNetworkRequest httpReq;
+    httpReq.setUrl(HTTP_URL + "/HttpService/downloadPhoto?" + queryString);
+    QNetworkReply* httpReply = httpClient.get(httpReq);
+    // 3. 处理响应请求
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 判定http层面是否出错
+        if (httpReply->error() != QNetworkReply::NoError)
+        {
+            LOG() << httpReply->errorString();
+            httpReply->deleteLater();
+            return ;
+        }
+
+        // 获取图片数据
+        QByteArray imageData = httpReply->readAll();
+        emit dataCenter->downLoadPhotoDone(photoFileId, imageData);
+        httpReply->deleteLater();
+        LOG() << "downloadPhotoDone: 下载完成，请求图片的ID: " << photoFileId;
+    });
+}
+
+void NetClient::downloadVideo(const QString &videoFileId)
+{
+    // 1. 构造请求
+    QString queryString;
+
+    queryString += "fileId=";
+    queryString += videoFileId;
+
+    // 2. 发送请求
+    QNetworkRequest httpReq;
+    httpReq.setUrl(HTTP_URL + "/HttpService/downloadVideo?" + queryString);
+    QNetworkReply* httpReply = httpClient.get(httpReq);
+    // 3. 处理响应请求
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 判定http层面是否出错
+        if (httpReply->error() != QNetworkReply::NoError)
+        {
+            LOG() << httpReply->errorString();
+            httpReply->deleteLater();
+            return ;
+        }
+
+        // 获取m3u8文件数据
+        // 从服务器上下载保存在本地，将路径交给 mpv进行播放
+        QByteArray m3u8Data = httpReply->readAll();
+        QString m3u8FilePath = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+        m3u8FilePath += "/";
+        m3u8FilePath += videoFileId;
+        m3u8FilePath += ".m3u8";
+        LOG() << m3u8FilePath;
+
+        writeByteArrayToFile(m3u8FilePath ,m3u8Data);
+        emit dataCenter->downLoadVideoDone(m3u8FilePath, videoFileId);
+        httpReply->deleteLater();
+        LOG() << "downloadVideo: 下载完成，请求视频文件的ID: " << videoFileId;
     });
 }
 

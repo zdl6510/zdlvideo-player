@@ -49,7 +49,7 @@ private:
     QString videoPath;
 
     // 正在播放视频的总时长
-    int64_t totalTime = 50;
+    int64_t totalTime = 10;
 
     // 弹幕窗口相关的成员
     QDialog* barrageArea;

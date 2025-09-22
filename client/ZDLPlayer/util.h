@@ -48,7 +48,7 @@ inline static QByteArray loadFileToByteArray(const QString& filePath)
 inline static void writeByteArrayToFile(const QString& fileName, const QByteArray& content)
 {
     QFile file(fileName);
-    if (file.open(QFile::WriteOnly))
+    if (!file.open(QFile::WriteOnly))
     {
         LOG() << "write file open error";
         return ;

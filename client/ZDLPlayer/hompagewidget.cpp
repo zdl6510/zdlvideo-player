@@ -2,6 +2,7 @@
 #include "hompagewidget.h"
 #include "ui_hompagewidget.h"
 #include<QPushButton>
+#include <QScrollBar>
 HomPageWidget::HomPageWidget(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::HomPageWidget)
@@ -131,6 +132,7 @@ void HomPageWidget::onKindClicked(QPushButton *clickedKindBtn)
     // 重新获取视频的数据时，需要将数据清空；
     clearLayoutVideos();
 
+    videoListStyle = KindStyle;
     // 从服务器获取该分类下的所有视频
     datacenter->getAllVideolistInKindAsync(kindAndTags->getKindId(
         clickedKindBtn->text()));
@@ -166,6 +168,7 @@ void HomPageWidget::onTagBtnClicked(QPushButton *clickedTagBtn)
     {
         curKind = kinds[0];
     }
+    videoListStyle = TagStyle;
     datacenter->getAllVideolistInTagAsync(kindAndTagPtr->getTagId(curKind, curTag));
 }
 
@@ -175,9 +178,9 @@ void HomPageWidget::initRefreshAndTotop()
     auto refreshTopWdiget = new QWidget(this);
     refreshTopWdiget->setStyleSheet("QPushButton{border-radius:21px;"
                                     "border:none;"
-                                    "background-color:#dddddd;}"
+                                    "background-color:rgba(221, 221, 221, 0.4);}"
                                     "QPushButton:hover{"
-                                    "background-color:#666666}");
+                                    "background-color:rgba(102, 102, 102, 0.4)}");
     refreshTopWdiget->setFixedSize(42, 94);
     auto layout = new QVBoxLayout(refreshTopWdiget);
 
@@ -215,6 +218,10 @@ void HomPageWidget::initVideo()
     //     ui->videoGridLayout->addWidget(videoBox, i / 4, i % 4);
 
     // }
+    // 默认获取所有类型的视频列表
+    videoListStyle = AllStyle;
+    // 在重新获取到视频列表之后，我们需要将垂直滚动条设置到顶部
+    ui->videoScroll->verticalScrollBar()->setValue(0);
     // QGrideLayout 中的视频以左上角对齐
     ui->videoGridLayout->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     // 在初始情况下，我们默认构造了视频，现在我们要从服务器上获取视频
@@ -226,12 +233,36 @@ void HomPageWidget::initVideo()
 
 void HomPageWidget::onTopBtnClicked()
 {
-    LOG() << "置顶按钮点击";
+    //将垂直滚动条设置到最开始
+    ui->videoScroll->verticalScrollBar()->setValue(0);
+
 }
 
 void HomPageWidget::onReafreshBtnClickde()
 {
-    LOG() << "刷新按钮点击";
+    // 在获取之前先将界面上旧的视频清除掉
+    clearLayoutVideos();
+    // 重新再服务器上获取视频
+    auto datacenter = model::DataCenter::getInstance();
+    auto kindAndTag = datacenter->getKindAndTagClassPtr();
+        switch (videoListStyle) {
+        case AllStyle:
+            datacenter->getAllVideoListAsync();
+            break;
+        case KindStyle:
+            datacenter->getAllVideolistInKindAsync(kindAndTag->getKindId(curKind));
+
+            break;
+        case TagStyle:
+            datacenter->getAllVideolistInTagAsync(kindAndTag->getTagId(curKind, curTag));
+            break;
+        case SearchStyle:
+            datacenter->getAllVideolistSearchAsync(ui->search->text());
+            break;
+        default:
+            LOG() << "暂不支持这样的类型";
+            break;
+    }
 }
 
 void HomPageWidget::updateVideoList()
@@ -268,6 +299,8 @@ void HomPageWidget::initSlots()
     connect(ui->search, &SearchLineEdit::searchVideo, this, &HomPageWidget::onSearchVideoList);
     // 绑定获取搜索视频列表完成的信号槽
     connect(dataCenter, &model::DataCenter::getAllVideolistSearchDone, this, &HomPageWidget::updateVideoList);
+    // 绑定QScrollBar下的valueChange信号
+    connect(ui->videoScroll->verticalScrollBar(), &QScrollBar::valueChanged, this, &HomPageWidget::onScrollBarValueChanged);
 }
 
 void HomPageWidget::clearLayoutVideos()
@@ -282,7 +315,8 @@ void HomPageWidget::clearLayoutVideos()
     // 还需要清空datacenter中的旧数据
     auto datacenter = model::DataCenter::getInstance();
     datacenter->getVideoListPtr()->clearVideoList();
-
+    // 视频清空之后，直接将verticalScrollBar设置到最顶部
+    ui->videoScroll->verticalScrollBar()->setValue(0);
 }
 
 void HomPageWidget::onSearchVideoList(const QString& searchText)
@@ -291,7 +325,43 @@ void HomPageWidget::onSearchVideoList(const QString& searchText)
     clearLayoutVideos();
 
     // 向服务器获取搜索视频的列表
+    videoListStyle = SearchStyle;
     auto datacenter = model::DataCenter::getInstance();
     datacenter->getAllVideolistSearchAsync(searchText);
+    perror("searchVideoList");
+}
 
+void HomPageWidget::onScrollBarValueChanged(int value)
+{
+    auto datacenter = model::DataCenter::getInstance();
+    // 如果该分类下的所有视频已经全部获取了，就不用再获取了
+    auto videoListPtr = datacenter->getVideoListPtr();
+    if (videoListPtr->getVideoTotalCount() == videoListPtr->getVideoCount())
+    {
+        return ;
+    }
+    // 当垂直滚动条滑动到最下面的时候，自动获取下一页的视频
+
+    auto kindAndTag = datacenter->getKindAndTagClassPtr();
+    if (value == ui->videoScroll->verticalScrollBar()->maximum())
+    {
+        switch (videoListStyle) {
+        case AllStyle:
+            datacenter->getAllVideoListAsync();
+            break;
+        case KindStyle:
+            datacenter->getAllVideolistInKindAsync(kindAndTag->getKindId(curKind));
+
+            break;
+        case TagStyle:
+            datacenter->getAllVideolistInTagAsync(kindAndTag->getTagId(curKind, curTag));
+            break;
+        case SearchStyle:
+            datacenter->getAllVideolistSearchAsync(ui->search->text());
+            break;
+        default:
+            LOG() << "暂不支持这样的类型";
+            break;
+        }
+    }
 }

@@ -24,10 +24,15 @@ void MyselfWidget::initUi()
 #ifdef TEST_UI
     ui->attentionBtn->hide();
 
-    // //往视屏区域添加 videoBox
-    for (int i = 0; i < 16; i++)
+    //往视屏区域添加 videoBox
+    int resourceId = 10000;
+    for (int i = 0; i < 20; i++)
     {
         model::VideoInfo videoInfo;
+        resourceId++;
+        videoInfo.userAvatarId = "";
+        videoInfo.photoFileId = QString::number(resourceId++);
+        videoInfo.videoFileId = QString::number(resourceId++);
         videoInfo.likeCount = 1224;
         videoInfo.playCount = 234534;
         videoInfo.videoTitle = "我的";

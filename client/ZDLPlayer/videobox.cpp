@@ -14,6 +14,12 @@ VideoBox::VideoBox(const model::VideoInfo &videoInfo, QWidget *parent)
     ui->imageBox->installEventFilter(this);
     ui->videoTitle->installEventFilter(this);
     updateVideoInfoUi();
+
+    auto datacenter = model::DataCenter::getInstance();
+    // 下载用户封面成功
+    connect(datacenter, &model::DataCenter::downLoadPhotoDone, this, &VideoBox::getVideoImageData);
+    // 下载用户头像成功
+    connect(datacenter, &model::DataCenter::downLoadPhotoDone, this, &VideoBox::getUserAvatarDone);
 }
 
 VideoBox::~VideoBox()
@@ -43,15 +49,45 @@ void VideoBox::onPlayClicked()
 {
     // 显示播放窗口
     playerPage->show();
+    // 现在就要求在服务器下载视频文件进行播放
+    auto datacenter = model::DataCenter::getInstance();
+    datacenter->downLoadVideoAsync(videoInfo.videoFileId);
+    connect(datacenter, &model::DataCenter::downLoadVideoDone, this,
+            [=](const QString& m3u8path,const QString& videoFileId){
+        if (videoInfo.videoFileId != videoFileId)
+            {
+            return ;
+        }
+        playerPage->startPlaying(m3u8path);
+    });
 
-    //获取视频的路径，将视频路径交给playerPage, 让playerPage完成视频的播放
-    QDir dir = QDir::current();
-    dir.cdUp();
-    dir.cdUp();
-    // 后面动态的获取视路径
-    QString videoPath = "C:\\Users\\jtsws\\Downloads\\test.mp4";
-    playerPage->startPlaying(videoPath);
+
+
+    // used version get video in the default filePath
+    // //获取视频的路径，将视频路径交给playerPage, 让playerPage完成视频的播放
+    // QDir dir = QDir::current();
+    // dir.cdUp();
+    // dir.cdUp();
+    // // 后面动态的获取视路径
+    // QString videoPath = "C:\\Users\\jtsws\\Downloads\\test.mp4";
+    // playerPage->startPlaying(videoPath);
 }
+
+void VideoBox::getVideoImageData(const QString &imageId, QByteArray imageData)
+{
+    // 确保我们当前的图片是当前 videoBox要设置的视频的封面图
+    if (imageId != videoInfo.photoFileId){
+        return ;
+    }
+
+    // 将图片数据加载到封面中
+    // 就需要先将整个数据构造成一个Qpixmap对象
+
+    videoCoverImage.loadFromData(imageData);
+    repaint();
+
+}
+
 
 void VideoBox::updateVideoInfoUi()
 {
@@ -70,9 +106,9 @@ void VideoBox::updateVideoInfoUi()
     // 播放数
     ui->playNum->setText(int2DoubleString(videoInfo.playCount));
     // 视频封面
-
+    setVideoImage(videoInfo.photoFileId);
     //用户头像
-
+    setUserAvatar(videoInfo.userAvatarId);
 }
 
 void VideoBox::setVideoDuration(int64_t duration)
@@ -87,4 +123,54 @@ void VideoBox::setVideoDuration(int64_t duration)
     // 拼接分秒
     time += QString::asprintf("%02lld:%02lld", duration / 60, duration % 60);
     ui->videoDuration->setText(time);
+}
+
+void VideoBox::setVideoImage(const QString &photoFileId)
+{
+    // 向服务器发起下载图片的请求
+
+    auto datacenter = model::DataCenter::getInstance();
+    datacenter->downLoadPhotoAsync(photoFileId);
+}
+
+void VideoBox::paintEvent(QPaintEvent *event)
+{
+    // true 控件在每次绘制时会自动使用调色板中的画刷来自动填充背景
+    ui->imageBox->setAutoFillBackground(true);
+
+    // ui->imageBox, 注意 ui->imageBox是qwidget
+    // 没有提供直接设置图像的方法， 因此只能使用画笔的方法来设置
+    QPalette palette = ui->imageBox->palette();
+    // 注意有一天骗的尺寸可能和imageBox的尺寸不幸福，导致图片和空间的关系可能会有问题，因此需要将图片进行缩放
+    videoCoverImage = videoCoverImage.scaled(ui->imageBox->size(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+    QBrush brush(videoCoverImage);
+    palette.setBrush(QPalette::Window, brush);
+    ui->imageBox->setPalette(palette);
+}
+
+void VideoBox::setUserAvatar(const QString &userAvatarId)
+{
+
+    // 如果没有设置过头像，使用默认头像
+    if (userAvatarId.isEmpty())
+    {
+        ui->userIcon->setStyleSheet("border-image:url(:/images/myself/defaultAvatar.png);");
+    }else{
+        auto datacenter = model::DataCenter::getInstance();
+        datacenter->downLoadPhotoAsync(userAvatarId);
+    }
+
+}
+void VideoBox::getUserAvatarDone(const QString& imageId, QByteArray imageData)
+{
+    // 检测是否为当前用户的头像
+    if (imageId != videoInfo.userAvatarId)
+    {
+        return ;
+    }
+
+    // 制作原型头像并设置到界面中
+    userAvatar = makeCircleIcon(imageData, ui->userIcon->width() / 2).pixmap(ui->userIcon->size());
+    ui->userIcon->setPixmap(userAvatar);
+
 }

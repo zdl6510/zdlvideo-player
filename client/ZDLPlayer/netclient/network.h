@@ -31,6 +31,10 @@ public:
     void getAllVideolistInTag(int tag);
     // 获取搜索条件下的视频列表
     void getAllVideolistSearch(const QString& searchText);
+    // 获取下载的图片
+    void downLoadPhoto(const QString& photoFileId);
+    // 下载么u
+    void downloadVideo(const QString& videoFileId);
 private:
 
     // 用于生成 uuid

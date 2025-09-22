@@ -11,6 +11,14 @@ namespace Ui {
 class HomPageWidget;
 }
 
+//向服务器获取视频列表的方式
+enum VideoListStyle{
+    AllStyle,   // 所有视频类型
+    KindStyle,
+    TagStyle,
+    SearchStyle
+};
+
 class HomPageWidget : public QWidget
 {
     Q_OBJECT
@@ -34,8 +42,6 @@ private slots:
     void onTopBtnClicked();
     // 刷新按钮点击
     void onReafreshBtnClickde();
-
-private:
     // 获取所有视频的槽函数
     void updateVideoList();
     void initSlots();
@@ -43,7 +49,8 @@ private:
     void clearLayoutVideos();
     // 搜索视频
     void onSearchVideoList(const QString& searchText);
-
+    // qscrollBar::valuechanged信号的槽函数
+    void onScrollBarValueChanged(int value);
 private:
     Ui::HomPageWidget *ui;
     // 前期的数据显示需要，当model模块实现后废除
@@ -52,6 +59,8 @@ private:
     QString curKind;
     // 获取标签下的视频
     QString curTag;
+    // 标记最近一次获取视频列表的方式
+    VideoListStyle videoListStyle;
 };
 
 #endif // HOMPAGEWIDGET_H

@@ -101,6 +101,16 @@ void model::DataCenter::getAllVideolistSearchAsync(const QString &searchText)
     httpClient.getAllVideolistSearch(searchText);
 }
 
+void model::DataCenter::downLoadPhotoAsync(const QString &photoFileId)
+{
+    httpClient.downLoadPhoto(photoFileId);
+}
+
+void DataCenter::downLoadVideoAsync(const QString &videoFileId)
+{
+    httpClient.downloadVideo(videoFileId);
+}
+
 
 DataCenter::DataCenter(QObject *parent)
     : QObject{parent},
