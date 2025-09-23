@@ -65,6 +65,10 @@ void model::DataCenter::setVideoListPtr(QJsonObject &videoListJsonObject)
     videoListPtr->setVideoTotalCount(videoListJsonObject["totalCount"].toInteger());
 }
 
+const QString &DataCenter::getServiceUrl()const
+{
+    return serviceUrl;
+}
 
 void model::DataCenter::helloAsync()
 {

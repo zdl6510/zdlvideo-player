@@ -8,6 +8,7 @@
 #include "volume.h"
 #include "playspeed.h"
 #include "util.h"
+#include "./model/data.h"
 namespace Ui {
 class PlayerPage;
 }
@@ -17,7 +18,7 @@ class PlayerPage : public QWidget
     Q_OBJECT
 
 public:
-    explicit PlayerPage(QWidget *parent = nullptr);
+    explicit PlayerPage(model::VideoInfo& videoInfo, QWidget *parent = nullptr);
     ~PlayerPage();
 
 
@@ -27,7 +28,7 @@ public:
     // 鼠标移动事件
     virtual void mouseMoveEvent(QMouseEvent* event);
 
-    void startPlaying(const QString& videoPath);
+    void startPlaying();
 
 private:
     Ui::PlayerPage *ui;
@@ -45,11 +46,9 @@ private:
     bool isPlay = false;
     // 记录这个视频的播放时长
     double playTime;
-    // 记录现在播放视频的路径
-    QString videoPath;
 
     // 正在播放视频的总时长
-    int64_t totalTime = 10;
+    // int64_t totalTime = 10;
 
     // 弹幕窗口相关的成员
     QDialog* barrageArea;
@@ -58,7 +57,8 @@ private:
     QMap<int64_t, QList<BulletScreenInfo>> bulletscreens;
     // 控制弹幕的打开状态
     bool isBullet = true;
-
+    // 保存视频的信息
+    model::VideoInfo videoInfo;
 private slots:
 
     void onVolumeBtnClicked();

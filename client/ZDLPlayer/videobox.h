@@ -16,7 +16,7 @@ class VideoBox : public QWidget
     Q_OBJECT
 
 public:
-    explicit VideoBox(const model::VideoInfo& videoInfo, QWidget *parent = nullptr);
+    explicit VideoBox(model::VideoInfo& videoInfo, QWidget *parent = nullptr);
     ~VideoBox();
     bool eventFilter(QObject* watched, QEvent* event);
 

@@ -43,7 +43,7 @@ private:
     QJsonObject handleHttpResponse(QNetworkReply* httpReply, bool& ok, QString& resaon);
 
 private:
-    const QString HTTP_URL = "http://127.0.0.1:8080"; //默认使用本地回环id端口号设置为8000
+    const QString HTTP_URL = "http://127.0.0.1:8000"; //默认使用本地回环id端口号设置为8000
     QNetworkAccessManager httpClient;
     model::DataCenter* dataCenter;
 signals:

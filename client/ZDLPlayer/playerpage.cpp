@@ -7,10 +7,13 @@
 #include <QShortcut>
 #include "login.h"
 #include "toast.h"
+#include "./model/DataCenter.h"
 
-PlayerPage::PlayerPage(QWidget *parent)
+
+PlayerPage::PlayerPage(model::VideoInfo& videoInfo, QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::PlayerPage)
+    ,videoInfo(videoInfo)
 {
     ui->setupUi(this);
     setWindowFlag(Qt::FramelessWindowHint);
@@ -104,13 +107,20 @@ void PlayerPage::mouseMoveEvent(QMouseEvent *event)
     QWidget::mouseMoveEvent(event);
 }
 
-void PlayerPage::startPlaying(const QString &videoPath)
+void PlayerPage::startPlaying()
 {
     // 再开始播放时，构造好弹幕数据
     buildBulletScreenData();
 
-    this->videoPath = videoPath;
-    mpvplayer->startPlay(videoPath);
+
+    // attention 视频在加载成功的时候，在还没有播放的时候，mpv已经触发了一个
+    //时间属性发生变化的信号，在信号槽函数中，给playtime进行了 ++, 这会导致 playtime多加了一次
+    // 因此需要将初始化视频成功的时候将 playertime 设置为-1
+    playTime = -1;
+    QString m3u8FileId =  model::DataCenter::getInstance()->getServiceUrl() +
+                         "/HttpService/downloadVideo?fileId=";
+    m3u8FileId += videoInfo.videoFileId;
+    mpvplayer->startPlay(m3u8FileId);
     // 初始时先设置为暂停状态，当视频加载成功后再开始播放
     mpvplayer->pause();
 }
@@ -158,9 +168,9 @@ void PlayerPage::onplayBtnCicked()
     isPlay = !isPlay;
 
     // 重新点击播放按钮
-    if (playTime == totalTime && isPlay)
+    if (playTime == videoInfo.videoDuration && isPlay)
     {
-        startPlaying(videoPath);
+        startPlaying();
         mpvplayer->play();
     }
 }
@@ -185,14 +195,14 @@ void PlayerPage::onPlayerPositionChanged(int64_t seconds)
     // LOG() << seconds;
 
     // UI set current timer pos
-    this->playTime = seconds;
-    auto currentTime = secondsToTime(seconds);
-    auto totalTimeString = secondsToTime(totalTime);
+    this->playTime ++;
+    auto currentTime = secondsToTime(this->playTime);
+    auto totalTimeString = secondsToTime(videoInfo.videoDuration);
     ui->videoDuration->setText(currentTime + "/" + totalTimeString);
 
-    ui->videoSlider->setPlayStep((double)seconds / totalTime);
+    ui->videoSlider->setPlayStep((double)this->playTime / videoInfo.videoDuration);
 
-    if (totalTime == seconds)
+    if (videoInfo.videoDuration == this->playTime)
     {
         isPlay = false;
         ui->playBtn->setStyleSheet("border-image:url(:/images/PlayPage/zanting.png)");
@@ -206,8 +216,13 @@ void PlayerPage::onPlayerPositionChanged(int64_t seconds)
 void PlayerPage::onSetPlayProgress(double playRatio)
 {
     // 根据进度条的比率计算当前的播放时间
-    playTime = playRatio * totalTime;
+    playTime = playRatio * videoInfo.videoDuration;
     mpvplayer->setCurrentPlayPosition(playTime);
+
+    // 点击进度条之后， playtime 已经计算好了，不需要对playtime碱性加一操作
+    //但是设置播放位置： setcurrentPlayPosition 内部会对playtime进行加1操作
+    //因此需要给 playtime 进行减1操作
+    playTime -= 1;
 }
 
 void PlayerPage::onBulletScreenBtnClicked()

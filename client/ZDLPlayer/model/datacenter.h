@@ -25,6 +25,7 @@ public:
     // 获取视频列表的指针对象
     VideoList* getVideoListPtr();
     void setVideoListPtr(QJsonObject& videoListPtr);
+    const QString& getServiceUrl() const;
 public:
     // 对应的请求方法
     void helloAsync();
@@ -56,8 +57,7 @@ private:
     // 当前客户端登录的服务器对应的当前的登录会话Id
     QString loginSessionId = "";
     VideoList* videoListPtr = nullptr;
-    // 存放资源 id和路径映射的关系
-
+    const QString serviceUrl = "http://127.0.0.1:8000";
 signals:
     void helloDone();
     void pingDone();

@@ -2,14 +2,14 @@
 #include "ui_videobox.h"
 #include <QDir>
 #include <util.h>
-VideoBox::VideoBox(const model::VideoInfo &videoInfo, QWidget *parent)
+VideoBox::VideoBox(model::VideoInfo &videoInfo, QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::VideoBox)
     ,videoInfo(videoInfo)
 {
     ui->setupUi(this);
     ui->delVideoBtn->hide();
-    playerPage = new PlayerPage();
+    playerPage = new PlayerPage(videoInfo);
     // 安装事件过滤器
     ui->imageBox->installEventFilter(this);
     ui->videoTitle->installEventFilter(this);
@@ -49,18 +49,19 @@ void VideoBox::onPlayClicked()
 {
     // 显示播放窗口
     playerPage->show();
-    // 现在就要求在服务器下载视频文件进行播放
-    auto datacenter = model::DataCenter::getInstance();
-    datacenter->downLoadVideoAsync(videoInfo.videoFileId);
-    connect(datacenter, &model::DataCenter::downLoadVideoDone, this,
-            [=](const QString& m3u8path,const QString& videoFileId){
-        if (videoInfo.videoFileId != videoFileId)
-            {
-            return ;
-        }
-        playerPage->startPlaying(m3u8path);
-    });
+    // // 现在就要求在服务器下载视频文件进行播放
+    // auto datacenter = model::DataCenter::getInstance();
+    // datacenter->downLoadVideoAsync(videoInfo.videoFileId);
+    // connect(datacenter, &model::DataCenter::downLoadVideoDone, this,
+    //         [=](const QString& m3u8path,const QString& videoFileId){
+    //     if (videoInfo.videoFileId != videoFileId)
+    //         {
+    //         return ;
+    //     }
+    //     playerPage->startPlaying(m3u8path);
+    // });
 
+     playerPage->startPlaying();
 
 
     // used version get video in the default filePath

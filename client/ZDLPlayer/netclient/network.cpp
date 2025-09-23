@@ -2,14 +2,16 @@
 #include "network.h"
 #include <QNetworkRequest>
 #include <QJsonObject>
-#include "../model/DataCenter.h"
+#include "./model/DataCenter.h"
 #include <QStandardPaths>
+
 namespace network{
 
-NetClient::NetClient(model::DataCenter *dataCenter):
-    dataCenter(dataCenter)
+NetClient::NetClient(model::DataCenter *DataCenter):
+    dataCenter(DataCenter)
 {
-
+    // perror("failed");
+    // HTTP_URL = model::DataCenter::getInstance()->getServiceUrl();
 }
 
 /*
