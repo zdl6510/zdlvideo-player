@@ -52,12 +52,13 @@ private:
 private:
     static DataCenter* instance;
     KindAndTag* kindAndTag = nullptr;
-    network::NetClient httpClient;
+
 
     // 当前客户端登录的服务器对应的当前的登录会话Id
     QString loginSessionId = "";
     VideoList* videoListPtr = nullptr;
     const QString serviceUrl = "http://127.0.0.1:8000";
+    network::NetClient httpClient;
 signals:
     void helloDone();
     void pingDone();

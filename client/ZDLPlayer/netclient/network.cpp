@@ -8,10 +8,9 @@
 namespace network{
 
 NetClient::NetClient(model::DataCenter *DataCenter):
-    dataCenter(DataCenter)
+    dataCenter(DataCenter),
+    HTTP_URL(DataCenter->getServiceUrl())
 {
-    // perror("failed");
-    // HTTP_URL = model::DataCenter::getInstance()->getServiceUrl();
 }
 
 /*
