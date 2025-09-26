@@ -116,5 +116,50 @@ public:
 
     void loadBarrageInfo(const QJsonObject&);
 };
+
+
+/////////////////////////////////////////////////
+/// 用户信息的结构
+/////////////////////////////////////////////////
+///
+///
+/// 角色类型
+enum RoleType{
+    SupperAdmin = 1,
+    Admin,
+    User,
+    TempUser
+};
+// 身份类型
+enum indentityType{
+    CUser,  // C端用户
+    BUser   // B段用户
+};
+
+struct UserInfo{
+public:
+    QString userId;
+    QString phoneNum;
+    QString nickName;
+    QList<int> roleType;    // 角色类型， 普通用户， 普通管理员， 超级管理员， 临时用户
+    QList<int> identityType; // 身份类型： B端用户 C端用户
+    int64_t likeCount;  // 点赞量
+    int64_t playCount;  //播放量
+    int64_t followedCount;// 关注数
+    int64_t followerCount;// 粉丝数
+    int userStatus; // 用户状态：管理员用户需要用到
+    int isFollwoing; // 是否被关注： 主要在其他的用户信息下会用到这样的数据
+    QString userMemo;   // 用户备注信息：新增管理员时需要！！
+    QString userCTime; // 用户的创建时间
+    QString acatarFileId;   // 用户头像Id
+
+    // 还需要提供一个方法，将 json转化为 UserInfo对象
+    void loadUserInfo(const QJsonObject& userInfoJson);
+
+    // 检测用户是否为B端用户
+    bool isBUser() const;
+    // 检测用户是否为临时用户
+    bool isTempUser() const;
+};
 }
 #endif // DATA_H

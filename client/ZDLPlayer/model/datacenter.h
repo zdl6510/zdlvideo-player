@@ -63,6 +63,19 @@ public:
 
     // 新增弹幕
     void loadBarrageAsync(const QString& videoId, const BarrageInfo& barrageInfo);
+
+    // 获取当前用户的信息
+    void getMyselfInfoAsync();
+    // 获取其他用户的信息
+    void getOtherUserInfoAsync(const QString& userId);
+public:
+
+    // 获取和设置当前用户的信息
+    void setMyselfInfo(const QJsonObject& myselfJson);
+    const UserInfo* getMyselfInfo() const;
+    // 获取和设置其他用户的信息
+    void setOtherUserInfo(const QJsonObject& otherJson);
+    const UserInfo* getOtherInfo() const ;
     void printBarrages();
 private:
     explicit DataCenter(QObject *parent = nullptr);
@@ -81,6 +94,11 @@ private:
     // 弹幕信息
     // key: 在现在的播放时间， value: 该时间下所有的弹幕信息
     QHash<int64_t, QList<BarrageInfo>> barrages;
+
+    // 保存当前用户的个人信息
+    UserInfo* myselfInfo = nullptr;
+    // 保存其他用户的信息
+    UserInfo* otherUserInfo = nullptr;
 signals:
     void helloDone();
     void pingDone();
@@ -103,6 +121,10 @@ signals:
     void getVideoBarrageDone(const QString& videoId);
     //
     void getIsLikeDone(const QString& videoId, bool isLike);
+    // 获取当前用户的信息
+    void getMyselfInfoDone();
+    // 获取其他用户的信息
+    void getOtherUserInfoDone();
 };
 }
 

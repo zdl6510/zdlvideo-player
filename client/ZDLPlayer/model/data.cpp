@@ -153,7 +153,10 @@ void VideoList::updateLikeNumber(const QString &videoId, int64_t likeCount)
     }
     video->likeCount = likeCount;
 }
-
+/////////////////////////////////////////////////
+/// 弹幕信息
+/////////////////////////////////////////////////
+///
 void BarrageInfo::loadBarrageInfo(const QJsonObject &barrageJson)
 {
     barrageId = barrageJson["barrageId"].toString();
@@ -161,6 +164,59 @@ void BarrageInfo::loadBarrageInfo(const QJsonObject &barrageJson)
     playTime = barrageJson["barrageTime"].toInteger();
     text = barrageJson["barrageContent"].toString();
 
+}
+/////////////////////////////////////////////////
+/// 用户信息
+/////////////////////////////////////////////////
+///
+void UserInfo::loadUserInfo(const QJsonObject &userInfoJson)
+{
+    userId  = userInfoJson["userId"].toString();
+    phoneNum = userInfoJson["phoneNum"].toString();
+    nickName = userInfoJson["nickName"].toString();
+    auto roleTypeArray = userInfoJson["roleType"].toArray();
+    for (int i = 0; i < roleTypeArray.size(); i++)
+    {
+        roleType.append(roleTypeArray[i].toInt());
+    }
+    // 角色类型， 普通用户， 普通管理员， 超级管理员， 临时用户
+    auto identityTypeArray = userInfoJson["identityType"].toArray();
+    for (int i = 0; i < identityTypeArray.size(); i++)
+    {
+        roleType.append(identityTypeArray[i].toInt());
+    }
+    ; // 身份类型： B端用户 C端用户
+    likeCount =userInfoJson["likeCount"].toInteger() ;  // 点赞量
+    playCount = userInfoJson["playCount"].toInteger();  //播放量
+    followedCount = userInfoJson["followedCount"].toInteger();// 关注数
+    followerCount = userInfoJson["followerCount"].toInteger();// 粉丝数
+    userStatus = userInfoJson["userStatus"].toInt(); // 用户状态：管理员用户需要用到
+    isFollwoing = userInfoJson["isFollwoing"].toInt(); // 是否被关注： 主要在其他的用户信息下会用到这样的数据
+    userMemo = userInfoJson["userMemo"].toString();   // 用户备注信息：新增管理员时需要！！
+    userCTime = userInfoJson["userCTime"].toString();   // 用户创建的我
+    acatarFileId = userInfoJson["acatarFileId"].toString();   // 用户头像Id
+}
+
+bool UserInfo::isBUser() const
+{
+    for (auto& role : identityType){
+        if (role == BUser)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool UserInfo::isTempUser() const
+{
+    for (auto role : roleType){
+        if (role == TempUser)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 

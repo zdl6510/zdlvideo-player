@@ -510,7 +510,48 @@ void NetClient::loadBarrage(const QString &videoId, const model::BarrageInfo &ba
     });
 }
 
+void NetClient::getUserInfo(const QString &userId)
+{
+    auto videoListPtr = dataCenter->getVideoListPtr();
+    // 1. 构造请求体
+    QJsonObject reqBody;
 
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["userId"] = userId;
+    if (userId.isEmpty()){
+        LOG() << "获取当前用户的信息";
+    }else{
+        LOG() << "获取其他用户的信息";
+    }
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/getUserInfo", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "getUserInfo, 错误原因 " << reason;
+            return ;
+        }
+
+        // 将个人信息保存在 datacenter中
+        QJsonObject resultJson = replyObj["result"].toObject();
+        auto userInfoJson = resultJson["userInfo"].toObject();
+        if (userId.isEmpty()){
+         // 现在获取的是当前用户的信息
+        dataCenter->setMyselfInfo(userInfoJson);
+         emit dataCenter->getMyselfInfoDone();
+        }else{
+            dataCenter->setOtherUserInfo(userInfoJson);
+            dataCenter->getOtherUserInfoDone();
+        }
+        LOG() << "/HttpService/getUserInfo 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
 
 QNetworkReply *NetClient::sendHttpRequest(const QString &resourcePath, QJsonObject &reqBody)
 {

@@ -45,6 +45,9 @@ public:
     void setLikeNum(const QString&videoId);
     //弹幕数据新增
     void loadBarrage(const QString &videoId, const model::BarrageInfo &barrageInfo);
+
+    // 获取用户的信息
+    void getUserInfo(const QString& userId);
 private:
 
     // 用于生成 uuid

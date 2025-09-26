@@ -180,6 +180,42 @@ void DataCenter::loadBarrageAsync(const QString &videoId, const BarrageInfo &bar
     httpClient.loadBarrage(videoId, barrageInfo);
 }
 
+void model::DataCenter::getMyselfInfoAsync()
+{
+    httpClient.getUserInfo("");
+}
+
+void model::DataCenter::getOtherUserInfoAsync(const QString &userId)
+{
+    httpClient.getUserInfo(userId);
+}
+
+void model::DataCenter::setMyselfInfo(const QJsonObject &myselfJson)
+{
+    if (!this->myselfInfo){
+        this->myselfInfo = new UserInfo();
+    }
+    myselfInfo->loadUserInfo(myselfJson);
+}
+
+const UserInfo *model::DataCenter::getMyselfInfo() const
+{
+    return myselfInfo;
+}
+
+void model::DataCenter::setOtherUserInfo(const QJsonObject &otherJson)
+{
+    if (!this->otherUserInfo){
+        this->otherUserInfo = new UserInfo();
+    }
+    otherUserInfo->loadUserInfo(otherJson);
+}
+
+const UserInfo *model::DataCenter::getOtherInfo() const
+{
+    return otherUserInfo;
+}
+
 DataCenter::DataCenter(QObject *parent)
     : QObject{parent},
     httpClient(this)

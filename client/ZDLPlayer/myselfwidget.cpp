@@ -5,6 +5,7 @@
 #include <QFileDialog>
 #include <modifymyselfdialog.h>
 #include "zdlplayer.h"
+#include "./model/DataCenter.h"
 MyselfWidget::MyselfWidget(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::MyselfWidget)
@@ -17,6 +18,20 @@ MyselfWidget::MyselfWidget(QWidget *parent)
 MyselfWidget::~MyselfWidget()
 {
     delete ui;
+}
+
+void MyselfWidget::getMyselfInfo()
+{
+    auto dataCenter = model::DataCenter::getInstance();
+    auto myselfInfoPtr = dataCenter->getMyselfInfo();
+    if (!myselfInfoPtr){
+        // 先获取当前用户的个人信息
+        dataCenter->getMyselfInfo();
+
+    }else{
+        // 用户信息之前已经获取了，需要更新界面的数据
+
+    }
 }
 
 void MyselfWidget::initUi()
@@ -43,9 +58,22 @@ void MyselfWidget::initUi()
         ui->layout->addWidget(videobox, i / 4, i % 4);
     }
 #endif
+    initSlots();
+}
+
+void MyselfWidget::initSlots()
+{
     connect(ui->avatarbtn, &QPushButton::clicked, this, &MyselfWidget::onAvatarBtnClicked);
     connect(ui->setBtn, &QPushButton::clicked, this, &MyselfWidget::onSettingBtnClicked);
     connect(ui->uploadVideoBtn, &QPushButton::clicked, this, &MyselfWidget::onUploadBtnClicked);
+    // 绑定获取用户信息成功的信号槽
+    auto dataCenter = model::DataCenter::getInstance();
+    connect(dataCenter, &model::DataCenter::getMyselfInfoDone, this, &MyselfWidget::getMyselfInfoDone);
+}
+
+void MyselfWidget::hideWidget(bool isHide)
+{
+
 }
 
 void MyselfWidget::onAvatarBtnClicked()
@@ -100,5 +128,32 @@ void MyselfWidget::onUploadBtnClicked()
     // 上传视频
     // 切换到上传视频页面
     emit switchUploadVideoPage(uploadPage);
+
+}
+
+void MyselfWidget::getMyselfInfoDone()
+{
+    // 先去获取用户数据
+    auto datacenter = model::DataCenter::getInstance();
+    auto myselfInfo = datacenter->getMyselfInfo();
+    // 根据当前用户角色类型，确定界面需要显示的空间角色
+    if (myselfInfo->isTempUser()){
+        // 当前用户是临时用户
+        hideWidget(true);
+        ui->avatarbtn->setIcon(QIcon(":/images/myself/defaultAvatar.png"));
+        ui->avatarbtn->setEnabled(false);
+        ui->nicknameBtn->setText("点击登录");
+        // 修改用户昵称，如果用户昵称比较短，想要让按钮宽度跟随文本的宽度进行调整
+        ui->nicknameBtn->adjustSize();
+        ui->nicknameBtn->setEnabled(true);
+        return ;
+    }else if (myselfInfo->isBUser()){
+        // 该用户为B端用户: 管理员，超级管理员，需要显示系统切换页面
+
+
+    }
+    // 普通用户 或者 管理员
+    hideWidget(false);
+    // 2.更新截面数据
 
 }
