@@ -60,6 +60,9 @@ public:
 
     // 更新点赞数据
     void setLikeNumAsync(const QString& videoId);
+
+    // 新增弹幕
+    void loadBarrageAsync(const QString& videoId, const BarrageInfo& barrageInfo);
     void printBarrages();
 private:
     explicit DataCenter(QObject *parent = nullptr);

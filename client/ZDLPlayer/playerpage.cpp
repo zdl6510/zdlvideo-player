@@ -268,12 +268,23 @@ void PlayerPage::onSendBulletScreenBtnClicked(const QString &text)
         Toast::showMessage("请打开弹幕开关....");
         return ;
     }
+
+    // 构造我们在界面显示额度弹幕元素
     BulletScreenItem* bsItem = new BulletScreenItem(top);
     bsItem->setBulletScreenText(text);
     bsItem->setBulletScreenIcon(QPixmap(":/images/homePage/touxiang.png"));
     int64_t duration = 10000 * top->width() / static_cast<double>(top->width() + 30 * 18);
     bsItem->setBulletScreenAnimation(top->width(), duration);
     bsItem->startAnimation();
+    // 讲弹幕信息发送到群服务器
+    model::BarrageInfo barrageInfo;
+    barrageInfo.playTime = mpvplayer->getCurPlayTime();
+    barrageInfo.text = text;
+    barrageInfo.userId = videoInfo.userId;
+    //barrageInfo.barrageId
+    auto datacenter = model::DataCenter::getInstance();
+    datacenter->loadBarrageAsync(videoInfo.videoId, barrageInfo);
+
 }
 
 void PlayerPage::onEndOfPlayList()

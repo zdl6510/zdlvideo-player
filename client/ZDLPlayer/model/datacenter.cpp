@@ -175,6 +175,11 @@ void model::DataCenter::setLikeNumAsync(const QString &videoId)
     httpClient.setLikeNum(videoId);
 }
 
+void DataCenter::loadBarrageAsync(const QString &videoId, const BarrageInfo &barrageInfo)
+{
+    httpClient.loadBarrage(videoId, barrageInfo);
+}
+
 DataCenter::DataCenter(QObject *parent)
     : QObject{parent},
     httpClient(this)

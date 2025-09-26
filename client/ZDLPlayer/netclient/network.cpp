@@ -474,6 +474,42 @@ void NetClient::setLikeNum(const QString &videoId)
     });
 }
 
+// newBarrage
+void NetClient::loadBarrage(const QString &videoId, const model::BarrageInfo &barrageInfo)
+{
+    auto videoListPtr = dataCenter->getVideoListPtr();
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoId;
+
+    // 构造弹幕信息
+    QJsonObject barrageJson;
+    barrageJson["barrageContent"] = barrageInfo.text;
+    barrageJson["barrageTime"] = barrageInfo.playTime;
+    reqBody["barrageInfo"] = barrageJson;
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/newBarrage", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "newBarrage, 错误原因 " << reason;
+            return ;
+        }
+
+        //发送信号通过界面更新
+        LOG() << "/HttpService/newBarrage 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
 
 
 QNetworkReply *NetClient::sendHttpRequest(const QString &resourcePath, QJsonObject &reqBody)

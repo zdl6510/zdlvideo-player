@@ -6,7 +6,7 @@
 #include <QJsonDocument>
 #include <QByteArray>
 #include "../util.h"
-
+#include "../model/data.h"
 namespace model{
 class DataCenter;
 }
@@ -43,6 +43,8 @@ public:
     void getIsLike(const QString& videoId);
     // 更新点赞数据
     void setLikeNum(const QString&videoId);
+    //弹幕数据新增
+    void loadBarrage(const QString &videoId, const model::BarrageInfo &barrageInfo);
 private:
 
     // 用于生成 uuid
