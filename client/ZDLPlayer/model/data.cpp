@@ -65,7 +65,7 @@ void VideoInfo::loadVideoInfo(const QJsonObject &videoInfoJson)
     videoId =       videoInfoJson["videoId"].toString();    // 视频Id
     userId =        videoInfoJson["userId"].toString(); // 上传用户 Id
     userAvatarId =  videoInfoJson["userAvatarId"].toString();   // 上传视频用户头像 Id
-    nickName =      videoInfoJson["nickName"].toString();   // 用户昵称
+    nickName =      videoInfoJson["nickname"].toString();   // 用户昵称
     videoFileId =   videoInfoJson["videoFileId"].toString();    // 视频文件ID
     photoFileId =   videoInfoJson["photoFileId"].toString();    // 视频封面ID
     likeCount =     videoInfoJson["likeCount"].toInteger();           // 点赞量
@@ -128,6 +128,39 @@ void VideoList::clearVideoList()
     videoInfos.clear();
     pageIndex = 1;
     videoTotalCount = 0;
+}
+
+void VideoList::incrementPlayNum(const QString &videoId)
+{
+    auto video = std::find_if(videoInfos.begin(), videoInfos.end(), [videoId](VideoInfo& videoInfo){
+        return videoInfo.videoId == videoId;
+    });
+    if (video == videoInfos.end()) {
+        LOG() << "不存在需要更新的视频";
+        return ;
+    }
+    video->playCount++;
+}
+
+void VideoList::updateLikeNumber(const QString &videoId, int64_t likeCount)
+{
+    auto video = std::find_if(videoInfos.begin(), videoInfos.end(), [videoId](const VideoInfo& video){
+        return videoId == video.videoId;
+    });
+    if (video == videoInfos.end()){
+        LOG() << "没有找到ID = " << videoId << "的视频";
+        return ;
+    }
+    video->likeCount = likeCount;
+}
+
+void BarrageInfo::loadBarrageInfo(const QJsonObject &barrageJson)
+{
+    barrageId = barrageJson["barrageId"].toString();
+    userId = barrageJson["userId"].toString();
+    playTime = barrageJson["barrageTime"].toInteger();
+    text = barrageJson["barrageContent"].toString();
+
 }
 
 

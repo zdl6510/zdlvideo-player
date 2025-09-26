@@ -75,11 +75,39 @@ void MpvPlayer::handleMpvEvent(mpv_event *event)
         if (eventProperty->data == nullptr) return ;
         if (0 == strcmp(eventProperty->name, "time-pos"))
         {
-            // time-pos属性发生变化，播放时间发生变化
-            auto seconds = static_cast<int64_t*>(eventProperty->data);
+            // 获取当前分片的起始时间
+            double segmentStartTime = 0;
+            mpv_get_property(mpv, "demuxer-start-time", MPV_FORMAT_DOUBLE, &segmentStartTime);
+            // 获取当前分片内的播放时间
+            double segmentCurentTime = 0;
+            mpv_get_property(mpv, "time-pos", MPV_FORMAT_DOUBLE, &segmentCurentTime);
+
+            curPlayTime = static_cast<int64_t> (segmentStartTime + segmentCurentTime) - 1;
             // int64_t secs = *seconds;
             // 发生信号，通知界面更新当前的播放时间；
-            emit playPositionChanged(*seconds);
+            emit playPositionChanged(curPlayTime);
+        }
+        break;
+    }
+    case MPV_EVENT_END_FILE:
+    {
+        auto endFile = static_cast<mpv_event_end_file*>(event->data);
+        if (endFile->reason == MPV_END_FILE_REASON_EOF){
+            // 检测是否是最后一个视频分片播放结束
+            int64_t playListCount = -1;
+            int64_t playListPos = -1;
+
+            mpv_get_property(mpv, "playlist-count", MPV_FORMAT_INT64, &playListCount);
+            mpv_get_property(mpv, "playlist-pos", MPV_FORMAT_INT64, &playListPos);
+
+            if (playListPos > 0 && playListPos == playListCount - 1)
+            {
+                LOG() << "整个视频的分片播放结束";
+                // 发射一个信号表示所有的分片
+                emit endOfPlayList();
+            }else{
+                LOG() << "单个播放分片结束";
+            }
         }
         break;
     }
@@ -130,6 +158,11 @@ void MpvPlayer::setCurrentPlayPosition(int64_t seconds)
 {
     mpv_set_property_async(mpv, 0, "time-pos", MPV_FORMAT_INT64, &seconds);
     LOG() << seconds;
+}
+
+int64_t MpvPlayer::getCurPlayTime() const
+{
+    return curPlayTime;
 }
 
 void MpvPlayer::onMpvEvents()

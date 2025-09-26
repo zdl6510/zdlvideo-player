@@ -33,8 +33,16 @@ public:
     void getAllVideolistSearch(const QString& searchText);
     // 获取下载的图片
     void downLoadPhoto(const QString& photoFileId);
-    // 下载么u
+    // 下载m3u8
     void downloadVideo(const QString& videoFileId);
+    // 下载弹幕数据
+    void getVideoBarrage(const QString& videoId);
+    // 跟新视频的返回值
+    void setPlayNum(const  QString& videoId);
+    // 检测是否被点赞过
+    void getIsLike(const QString& videoId);
+    // 更新点赞数据
+    void setLikeNum(const QString&videoId);
 private:
 
     // 用于生成 uuid

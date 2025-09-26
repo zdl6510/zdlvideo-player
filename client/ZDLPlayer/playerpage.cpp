@@ -22,6 +22,8 @@ PlayerPage::PlayerPage(model::VideoInfo& videoInfo, QWidget *parent)
     volumeBox = new Volume(this);
     mpvplayer = new MpvPlayer(ui->screen);
 
+    updateVideoInfoUI();
+
     /*************设置快捷键, 空格快捷键--> 播放和暂停切换**************************/
     auto shortCut = new QShortcut(ui->playBtn);
     QKeySequence keySequence(" ");
@@ -65,6 +67,26 @@ PlayerPage::PlayerPage(model::VideoInfo& videoInfo, QWidget *parent)
 
     // 实现弹幕发送信号车里的槽函数
     connect(ui->bulletScreenText, &barrageEdit::sendBulletScreen, this, &PlayerPage::onSendBulletScreenBtnClicked);
+    connect(mpvplayer, &MpvPlayer::endOfPlayList, this, &PlayerPage::onEndOfPlayList);
+    // 绑定quit按钮的槽函数
+    connect(ui->quitBtn, &QPushButton::clicked, this, &PlayerPage::onQuitBtnClicked);
+    //
+    likeCount = videoInfo.likeCount;
+    auto datacenter = model::DataCenter::getInstance();
+    connect(datacenter, &model::DataCenter::getIsLikeDone, this, [&](const QString& videoId, bool isLike){
+        if (videoId != this->videoInfo.videoId)
+        {
+            return ;
+        }
+        if (isLike)
+            {
+            ui->likeImageBtn->setStyleSheet("border-image:url(:/images/PlayPage/dianzan.png);");
+        }else{
+            ui->likeImageBtn->setStyleSheet("border-image:url(:/images/PlayPage/quxiaodianzan.png);");
+        }
+        this->isLike = isLike;
+    });
+    datacenter->getIsLikeAsync(videoInfo.videoId);
 }
 
 PlayerPage::~PlayerPage()
@@ -111,18 +133,19 @@ void PlayerPage::startPlaying()
 {
     // 再开始播放时，构造好弹幕数据
     buildBulletScreenData();
-
-
-    // attention 视频在加载成功的时候，在还没有播放的时候，mpv已经触发了一个
-    //时间属性发生变化的信号，在信号槽函数中，给playtime进行了 ++, 这会导致 playtime多加了一次
-    // 因此需要将初始化视频成功的时候将 playertime 设置为-1
-    playTime = -1;
     QString m3u8FileId =  model::DataCenter::getInstance()->getServiceUrl() +
                          "/HttpService/downloadVideo?fileId=";
     m3u8FileId += videoInfo.videoFileId;
+
+    isUpdatePlayNum = false;
     mpvplayer->startPlay(m3u8FileId);
     // 初始时先设置为暂停状态，当视频加载成功后再开始播放
     mpvplayer->pause();
+}
+
+void PlayerPage::setUserAvatar(QPixmap& userAvatar)
+{
+    ui->userAvatar->setIcon(QIcon(userAvatar));
 }
 
 void PlayerPage::onVolumeBtnClicked()
@@ -149,30 +172,40 @@ void PlayerPage::onlikeImageBtnClicked()
 
     auto login = new Login();
     Toast::showMessage("先登录，登录完成之后才能点赞", login);
+
+    isLike = !isLike;
+    if (isLike)
+    {
+        videoInfo.likeCount++;
+        ui->likeImageBtn->setStyleSheet("border-image:url(:/images/PlayPage/dianzan.png);");
+    }else{
+        videoInfo.likeCount--;
+        ui->likeImageBtn->setStyleSheet("border-image:url(:/images/PlayPage/quxiaodianzan.png);");
+    }
+    // 更新点赞数量
+    ui->likeNum->setText(int2String(videoInfo.likeCount));
 }
 
 void PlayerPage::onplayBtnCicked()
 {
+    isPlay = !isPlay;
     if (isPlay)
-    {
-        mpvplayer->pause();
-        ui->playBtn->setStyleSheet(
-            "border-image : url(:/images/PlayPage/zanting.png);");
-    }
-    else
     {
         mpvplayer->play();
         ui->playBtn->setStyleSheet(
             "border-image : url(:/images/PlayPage/bofang.png);");
     }
-    isPlay = !isPlay;
-
-    // 重新点击播放按钮
-    if (playTime == videoInfo.videoDuration && isPlay)
+    else
     {
-        startPlaying();
-        mpvplayer->play();
+        mpvplayer->pause();
+        ui->playBtn->setStyleSheet(
+            "border-image : url(:/images/PlayPage/zanting.png);");
     }
+    if (!isUpdatePlayNum)
+    {
+        updatePlayNum();
+    }
+
 }
 
 void PlayerPage::onPlaySpeedChanged(double speed)
@@ -190,24 +223,13 @@ void PlayerPage::onVolumeChanged(int volume)
     mpvplayer->setVolume(volume);
 }
 
-void PlayerPage::onPlayerPositionChanged(int64_t seconds)
+void PlayerPage::onPlayerPositionChanged(int64_t playTime)
 {
-    // LOG() << seconds;
-
-    // UI set current timer pos
-    this->playTime ++;
-    auto currentTime = secondsToTime(this->playTime);
+    auto currentTime = secondsToTime(playTime);
     auto totalTimeString = secondsToTime(videoInfo.videoDuration);
     ui->videoDuration->setText(currentTime + "/" + totalTimeString);
 
-    ui->videoSlider->setPlayStep((double)this->playTime / videoInfo.videoDuration);
-
-    if (videoInfo.videoDuration == this->playTime)
-    {
-        isPlay = false;
-        ui->playBtn->setStyleSheet("border-image:url(:/images/PlayPage/zanting.png)");
-        mpvplayer->play();
-    }
+    ui->videoSlider->setPlayStep((double)playTime / videoInfo.videoDuration);
 
     // 更新弹幕数据
     showBulletScreen();
@@ -216,13 +238,8 @@ void PlayerPage::onPlayerPositionChanged(int64_t seconds)
 void PlayerPage::onSetPlayProgress(double playRatio)
 {
     // 根据进度条的比率计算当前的播放时间
-    playTime = playRatio * videoInfo.videoDuration;
+    int64_t playTime = playRatio * videoInfo.videoDuration;
     mpvplayer->setCurrentPlayPosition(playTime);
-
-    // 点击进度条之后， playtime 已经计算好了，不需要对playtime碱性加一操作
-    //但是设置播放位置： setcurrentPlayPosition 内部会对playtime进行加1操作
-    //因此需要给 playtime 进行减1操作
-    playTime -= 1;
 }
 
 void PlayerPage::onBulletScreenBtnClicked()
@@ -257,6 +274,37 @@ void PlayerPage::onSendBulletScreenBtnClicked(const QString &text)
     int64_t duration = 10000 * top->width() / static_cast<double>(top->width() + 30 * 18);
     bsItem->setBulletScreenAnimation(top->width(), duration);
     bsItem->startAnimation();
+}
+
+void PlayerPage::onEndOfPlayList()
+{
+    // 当整个视频播放完成之后，将播放按钮的图标 以及播放状态设置为暂停
+    isPlay = false;
+    ui->playBtn->setStyleSheet("border-image:url(:/images/PlayPage/zanting.png);");
+
+    // 重新加载视频
+    startPlaying();
+}
+
+void PlayerPage::onQuitBtnClicked()
+{
+    if (likeCount != videoInfo.likeCount)
+    {
+        // 视频的嗲咱信息发生了改变，给服务器同步
+        auto datacenter = model::DataCenter::getInstance();
+        datacenter->setLikeNumAsync(videoInfo.videoId);
+
+        // 更新视频系列表中的点赞信息 首页和我的页面
+        auto videoListPtr = datacenter->getVideoListPtr();
+        videoListPtr->updateLikeNumber(videoInfo.videoId, videoInfo.likeCount);
+        likeCount = videoInfo.likeCount;
+
+        // 更新我的页面上的视频列表
+
+        // 通知videoBox更新界面中的点赞数
+        emit updateLikeNum(likeCount);
+    }
+    this->deleteLater();
 }
 
 void PlayerPage::moveWindows(const QPoint &point)
@@ -310,31 +358,16 @@ void PlayerPage::initBarrageArea()
 
 void PlayerPage::buildBulletScreenData()
 {
-    QList<BulletScreenInfo> bulletScreenList;
-    // 构造不同时间点的弹幕
-    for (int i = 1; i <= 3; i++)
-    {
-        BulletScreenInfo bsItem("1000014", i, "我是弹幕" + QString::number(i));
-        bulletScreenList.append(bsItem);
-        bulletscreens.insert(bsItem._playTime, bulletScreenList);
-        bulletScreenList.clear();
-    }
 
-    // 构造相同时间点下的多条弹幕
-    for (int i = 4; i < 10; i++)
-    {
-        BulletScreenInfo bsItem("1000001", 5, "我是弹幕" + QString::number(i));
-        bulletScreenList.append(bsItem);
-    }
-    bulletscreens.insert(5, bulletScreenList);
-    bulletScreenList.clear();
+    auto datacenter = model::DataCenter::getInstance();
+    barrages =  datacenter->getBarrageData();
 }
 
 void PlayerPage::showBulletScreen()
 {
     BulletScreenItem* bsItem = nullptr;
     // 1.获取当前playTime 点的所有弹幕
-    QList<BulletScreenInfo> bulletscreen = bulletscreens.value(playTime);
+    QList<model::BarrageInfo> bulletscreen = barrages.value(mpvplayer->getCurPlayTime());
     // for (auto& x : bulletscreen)
     // {
     //     LOG() << x._playTime << ":" << x._text;
@@ -345,12 +378,12 @@ void PlayerPage::showBulletScreen()
     xTop = xMiddle = xBottom = top->width();
     for (int i = 0; i < bulletscreen.size(); i++)
     {
-        BulletScreenInfo& bsInfo = bulletscreen[i];
+        auto& bsInfo = bulletscreen[i];
         if (0 == i % 3)
         {
             // 显示在第一行
             bsItem = new BulletScreenItem(top);
-            bsItem->setBulletScreenText(bsInfo._text);
+            bsItem->setBulletScreenText(bsInfo.text);
             int duartion = 10000 * xTop / static_cast<double>(top->width() + 30 * 18);
             // 还需要给弹幕设置动画属性, 需要
             bsItem->setBulletScreenAnimation(xTop, duartion);
@@ -363,7 +396,7 @@ void PlayerPage::showBulletScreen()
             // 显示在第二行
             int duartion = 10000 * xMiddle / static_cast<double>(top->width() + 30 * 18);
             bsItem = new BulletScreenItem(middle);
-            bsItem->setBulletScreenText(bsInfo._text);
+            bsItem->setBulletScreenText(bsInfo.text);
 
             // 还需要给弹幕设置动画属性, 需要
             bsItem->setBulletScreenAnimation(xMiddle, duartion);
@@ -376,7 +409,7 @@ void PlayerPage::showBulletScreen()
             int duartion = 10000 * xBottom / static_cast<double>(bottom->width() + 30 * 18);
             // 显示在第三行
             bsItem = new BulletScreenItem(bottom);
-            bsItem->setBulletScreenText(bsInfo._text);
+            bsItem->setBulletScreenText(bsInfo.text);
 
             // 还需要给弹幕设置动画属性, 需要
             bsItem->setBulletScreenAnimation(xBottom + 2 * 18, duartion);
@@ -386,6 +419,45 @@ void PlayerPage::showBulletScreen()
         }
         bsItem->startAnimation();
     }
+}
+
+void PlayerPage::updateVideoInfoUI()
+{
+    // 设置标题
+    ui->videoTitle->setText(videoInfo.videoTitle);
+
+    // 昵称
+    ui->userNickName->setText(videoInfo.nickName);
+
+    //上传时间
+    ui->loadupTime->setText(videoInfo.videoUpTime);
+    // 点赞数
+    ui->likeNum->setText(int2String(videoInfo.likeCount));
+    // 播放数
+    ui->playNum->setText(int2String(videoInfo.playCount));
+    // 设置当前时间和播放时长
+    QString curPlayTime = secondsToTime(0);
+    auto totalTime = secondsToTime(videoInfo.videoDuration);
+    ui->videoDuration->setText(curPlayTime + "/" + totalTime);
+
+    // 视频描述信息
+    ui->videoDesc->setText(videoInfo.videoDesc);
+}
+
+void PlayerPage::updatePlayNum()
+{
+    videoInfo.playCount++;
+    ui->playNum->setText(int2String(videoInfo.playCount));
+
+    //给服务器发送更新视频播放数的请求
+    auto datacenter = model::DataCenter::getInstance();
+    datacenter->setPlayNumberAsync(videoInfo.videoId);
+    // 注意：更新datacenter中的视频列表中的播放次数，首先是首页然后是我的页面
+    auto videoListPtr = datacenter->getVideoListPtr();
+    videoListPtr->incrementPlayNum(videoInfo.videoId);
+    isUpdatePlayNum = true;
+
+    emit incrementPlayNumber();
 }
 
 

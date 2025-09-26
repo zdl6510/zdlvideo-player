@@ -45,7 +45,22 @@ public:
     void downLoadPhotoAsync(const QString& photoFileId);
     // 下载视频
     void downLoadVideoAsync(const QString& videoFileId);
+    // 设置和获取弹幕数据
+    QHash<int64_t, QList<BarrageInfo>>& getBarrageData() ;
+    void setBarrageData(const QJsonArray& barrageArray);
 
+    // 获取弹幕数据
+    void getVideoBarrageAsync(const QString& videoId);
+
+    // 更新视频的播放数
+    void setPlayNumberAsync(const QString&);
+
+    // 检测视频是否被点赞过
+    void getIsLikeAsync(const QString& videoId);
+
+    // 更新点赞数据
+    void setLikeNumAsync(const QString& videoId);
+    void printBarrages();
 private:
     explicit DataCenter(QObject *parent = nullptr);
 
@@ -59,6 +74,10 @@ private:
     VideoList* videoListPtr = nullptr;
     const QString serviceUrl = "http://127.0.0.1:8000";
     network::NetClient httpClient;
+
+    // 弹幕信息
+    // key: 在现在的播放时间， value: 该时间下所有的弹幕信息
+    QHash<int64_t, QList<BarrageInfo>> barrages;
 signals:
     void helloDone();
     void pingDone();
@@ -77,6 +96,10 @@ signals:
     void downLoadPhotoDone(const QString& photoFile, QByteArray imageData);
     // 下载视频完成
     void downLoadVideoDone(const QString& m3u8path, const QString& videoFileId);
+    // 获取弹幕完成
+    void getVideoBarrageDone(const QString& videoId);
+    //
+    void getIsLikeDone(const QString& videoId, bool isLike);
 };
 }
 

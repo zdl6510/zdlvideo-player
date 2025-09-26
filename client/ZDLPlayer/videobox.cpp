@@ -9,7 +9,7 @@ VideoBox::VideoBox(model::VideoInfo &videoInfo, QWidget *parent)
 {
     ui->setupUi(this);
     ui->delVideoBtn->hide();
-    playerPage = new PlayerPage(videoInfo);
+
     // 安装事件过滤器
     ui->imageBox->installEventFilter(this);
     ui->videoTitle->installEventFilter(this);
@@ -20,6 +20,9 @@ VideoBox::VideoBox(model::VideoInfo &videoInfo, QWidget *parent)
     connect(datacenter, &model::DataCenter::downLoadPhotoDone, this, &VideoBox::getVideoImageData);
     // 下载用户头像成功
     connect(datacenter, &model::DataCenter::downLoadPhotoDone, this, &VideoBox::getUserAvatarDone);
+    // 获取弹幕成功
+    connect(datacenter, &model::DataCenter::getVideoBarrageDone, this, &VideoBox::getVideoBarrageSuccess);
+
 }
 
 VideoBox::~VideoBox()
@@ -47,31 +50,13 @@ bool VideoBox::eventFilter(QObject *watched, QEvent *event)
 
 void VideoBox::onPlayClicked()
 {
-    // 显示播放窗口
-    playerPage->show();
-    // // 现在就要求在服务器下载视频文件进行播放
-    // auto datacenter = model::DataCenter::getInstance();
-    // datacenter->downLoadVideoAsync(videoInfo.videoFileId);
-    // connect(datacenter, &model::DataCenter::downLoadVideoDone, this,
-    //         [=](const QString& m3u8path,const QString& videoFileId){
-    //     if (videoInfo.videoFileId != videoFileId)
-    //         {
-    //         return ;
-    //     }
-    //     playerPage->startPlaying(m3u8path);
-    // });
 
-     playerPage->startPlaying();
+    // 先从服务器获取数据，在播放之前将所有的弹幕数据全都构建好
+    auto datacenter = model::DataCenter::getInstance();
+    datacenter->getVideoBarrageAsync(videoInfo.videoId);
 
+    // 在弹幕加载成功之后才能播放视频，所以播放视频的部分放在弹幕成功的槽函数中
 
-    // used version get video in the default filePath
-    // //获取视频的路径，将视频路径交给playerPage, 让playerPage完成视频的播放
-    // QDir dir = QDir::current();
-    // dir.cdUp();
-    // dir.cdUp();
-    // // 后面动态的获取视路径
-    // QString videoPath = "C:\\Users\\jtsws\\Downloads\\test.mp4";
-    // playerPage->startPlaying(videoPath);
 }
 
 void VideoBox::getVideoImageData(const QString &imageId, QByteArray imageData)
@@ -174,4 +159,45 @@ void VideoBox::getUserAvatarDone(const QString& imageId, QByteArray imageData)
     userAvatar = makeCircleIcon(imageData, ui->userIcon->width() / 2).pixmap(ui->userIcon->size());
     ui->userIcon->setPixmap(userAvatar);
 
+}
+
+
+void VideoBox::getVideoBarrageSuccess(const QString& videoId)
+{
+    if (videoInfo.videoId != videoId)
+    {
+        return ;
+    }
+    playerPage = new PlayerPage(videoInfo);
+    // 通过任务管理器的显示信息可以得知，在每创建一个videoBox时，就会创建一个playerPage，但是显然不合理
+    // 所以，我们在开始播放的时候再创建playPage，并绑定槽函数
+
+
+    // 设置用户头像
+    playerPage->setUserAvatar(userAvatar);
+    // 显示播放窗口
+    playerPage->show();
+    // // 现在就要求在服务器下载视频文件进行播放
+    // auto datacenter = model::DataCenter::getInstance();
+    // datacenter->downLoadVideoAsync(videoInfo.videoFileId);
+    // connect(datacenter, &model::DataCenter::downLoadVideoDone, this,
+    //         [=](const QString& m3u8path,const QString& videoFileId){
+    //     if (videoInfo.videoFileId != videoFileId)
+    //         {
+    //         return ;
+    //     }
+    //     playerPage->startPlaying(m3u8path);
+    // });
+
+    playerPage->startPlaying();
+
+    connect(playerPage, &PlayerPage::incrementPlayNumber , this, [=](){
+        this->videoInfo.playCount++;
+        ui->playNum->setText(int2String(this->videoInfo.playCount));
+    });
+    // 绑定更新视频点赞数的槽函数
+    connect(playerPage, &PlayerPage::updateLikeNum, this, [=](int64_t likeCount){
+        this->videoInfo.likeCount = likeCount;
+        ui->likeNum->setText(int2String(this->videoInfo.likeCount));
+    });
 }

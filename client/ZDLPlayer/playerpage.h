@@ -30,6 +30,9 @@ public:
 
     void startPlaying();
 
+    // 设置用户头像
+    void setUserAvatar(QPixmap& userAvatar);
+
 private:
     Ui::PlayerPage *ui;
 
@@ -44,8 +47,6 @@ private:
 
     // 判断当前的播放状态
     bool isPlay = false;
-    // 记录这个视频的播放时长
-    double playTime;
 
     // 正在播放视频的总时长
     // int64_t totalTime = 10;
@@ -53,12 +54,16 @@ private:
     // 弹幕窗口相关的成员
     QDialog* barrageArea;
     QFrame* top, *middle, *bottom;
-    // 弹幕数据，在当前时间所有的弹幕，因为在一个时间下会有多条弹幕
-    QMap<int64_t, QList<BulletScreenInfo>> bulletscreens;
+
     // 控制弹幕的打开状态
     bool isBullet = true;
     // 保存视频的信息
     model::VideoInfo videoInfo;
+    // 保存弹幕数据
+    QHash<int64_t, QList<model::BarrageInfo>> barrages;
+    bool isUpdatePlayNum = false; // 标记视频点赞数是否被更新
+    bool isLike = false;          // 标记点赞信息是否被更新过
+    int64_t likeCount;  // 标记点赞数
 private slots:
 
     void onVolumeBtnClicked();
@@ -74,6 +79,10 @@ private slots:
 
     // 发射弹幕的函数
     void onSendBulletScreenBtnClicked(const QString& text);
+    // 整个视频播放结束的槽函数
+    void onEndOfPlayList();
+    // 关闭按钮点击时
+    void onQuitBtnClicked();
 private:
     void moveWindows(const QPoint& point);
 
@@ -85,6 +94,16 @@ private:
     void buildBulletScreenData();
     // 显示弹幕信息
     void showBulletScreen();
+
+    // 更新页面信息
+    void updateVideoInfoUI();
+    // 更新视频播数
+    void updatePlayNum();
+
+signals:
+    // 通过videobox更新界面中的播放数
+    void incrementPlayNumber();
+    void updateLikeNum(int64_t likeCount);
 };
 
 #endif // PLAYERPAGE_H

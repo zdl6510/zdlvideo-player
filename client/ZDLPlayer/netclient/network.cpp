@@ -2,7 +2,7 @@
 #include "network.h"
 #include <QNetworkRequest>
 #include <QJsonObject>
-#include "./model/DataCenter.h"
+#include "../model/DataCenter.h"
 #include <QStandardPaths>
 
 namespace network{
@@ -308,7 +308,7 @@ void NetClient::downLoadPhoto(const QString &photoFileId)
         QByteArray imageData = httpReply->readAll();
         emit dataCenter->downLoadPhotoDone(photoFileId, imageData);
         httpReply->deleteLater();
-        LOG() << "downloadPhotoDone: 下载完成，请求图片的ID: " << photoFileId;
+        // LOG() << "downloadPhotoDone: 下载完成，请求图片的ID: " << photoFileId;
     });
 }
 
@@ -349,6 +349,132 @@ void NetClient::downloadVideo(const QString &videoFileId)
         LOG() << "downloadVideo: 下载完成，请求视频文件的ID: " << videoFileId;
     });
 }
+
+void NetClient::getVideoBarrage(const QString &videoId)
+{
+    // 1. 构造请求体
+    QJsonObject reqBody;
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoId;
+
+    // 2. 发送请求
+    QNetworkReply* httpReply = sendHttpRequest("/HttpService/getBarrage", reqBody);
+
+    // 3. 异步处理getBarrage请求的响应
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // a. 解析Http响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj = handleHttpResponse(httpReply, ok, reason);
+
+        // b. 判定响应是否出错
+        if(!ok){
+            LOG()<<"getBarrage 请求出错，reason = "<<reason;
+            return;
+        }
+
+        // c. 解析响应体中服务端交给客户端的具体数据
+        QJsonObject resultObj = replyObj["result"].toObject();
+        // 将获取到的视频信息保存到视频列表
+        dataCenter->setBarrageData(resultObj["barrageList"].toArray());
+
+        // d. 统计界面显示视频信息
+        emit dataCenter->getVideoBarrageDone(videoId);
+        LOG()<<"getBarrage 成功, resquestId = "<<replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::setPlayNum(const QString &videoId)
+{
+    auto videoListPtr = dataCenter->getVideoListPtr();
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoId;
+
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/setPlay", reqBody);
+
+    // 3.异步请求 临时登录响应
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "setPlay, 错误原因 " << reason;
+            return ;
+        }
+        LOG() << "/HttpService/setPlay 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::getIsLike(const QString &videoId)
+{
+    auto videoListPtr = dataCenter->getVideoListPtr();
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoId;
+
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/judgeLike", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "judgeLike, 错误原因 " << reason;
+            return ;
+        }
+
+        //发送信号通过界面更新
+        auto resultJson = replyObj["result"].toObject();
+        emit dataCenter->getIsLikeDone(videoId, resultJson["isLike"].toBool());
+        LOG() << "/HttpService/judgeLike 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::setLikeNum(const QString &videoId)
+{
+    auto videoListPtr = dataCenter->getVideoListPtr();
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoId;
+
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/setLike", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "setLike, 错误原因 " << reason;
+            return ;
+        }
+
+        //发送信号通过界面更新
+        LOG() << "/HttpService/setLike 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+
 
 QNetworkReply *NetClient::sendHttpRequest(const QString &resourcePath, QJsonObject &reqBody)
 {

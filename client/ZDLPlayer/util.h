@@ -98,5 +98,36 @@ static QString secondsToTime(int64_t sec)
 
     return time;
 }
+template<class K, class V>
+void printHash(const QHash<K, V> hash)
+{
+    auto it = hash.begin();
+    while (it != hash.end())
+    {
+        LOG() << it.key() << ":" << it.value();
+        it++;
+    }
+}
 
+template<class K, class V>
+void printHash(const QHash<K, QList<V>> hash)
+{
+    auto it = hash.begin();
+    while (it != hash.end())
+    {
+        LOG() << it.key() << ":" << it.value()[0].text;
+        it++;
+    }
+}
+
+static QString int2String(int64_t value)
+{
+    if (value < 10000)
+    {
+        return QString::number(value);
+    }
+    else{
+        return QString::asprintf(".1lf万", value / 1000.0);
+    }
+}
 #endif // UTIL_H

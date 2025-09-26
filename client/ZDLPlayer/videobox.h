@@ -61,6 +61,8 @@ private slots:
     void getVideoImageData(const QString&, QByteArray imageData);
     // 设置用户界面成功的函数
     void getUserAvatarDone(const QString&, QByteArray imageData);;
+    // 获取弹幕成功的槽函数
+    void getVideoBarrageSuccess(const QString& videoId);
 };
 
 #endif // VIDEOBOX_H

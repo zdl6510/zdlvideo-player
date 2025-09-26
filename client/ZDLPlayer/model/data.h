@@ -4,7 +4,8 @@
 #include <QString>
 #include <QHash>
 #include <QJsonObject>
-
+#include "../util.h"
+#include <QtAlgorithms>
 // 该文件中，定义程序中各种数据对应的数据结构
 
 namespace model
@@ -61,6 +62,10 @@ public:
 
     // 通过将json独享转换为视频信息
     void loadVideoInfo(const QJsonObject& videoInfoJson);
+    // 重载==
+    bool operator==(const VideoInfo& videoInfo){
+        return videoId == videoInfo.videoId;
+    }
 };
 
 /////////////////////////////////////////////////
@@ -87,10 +92,29 @@ struct VideoList{
 
     // 清空视频列表
     void clearVideoList();
+
+    // 新增视频播放数
+    void incrementPlayNum(const QString& videoId);
+    void updateLikeNumber(const QString& videoId, int64_t likeCount);
+
     QList<VideoInfo> videoInfos; // 目前从服务器上获取的道德符合要求的视频
     int pageIndex;  //页号
     int64_t videoTotalCount;    // 该条件下包含所有视频的总数
     const static int PAGE_COUNT = 20; // 默认一页中包含的视频个数
+};
+
+/////////////////////////////////////////////////
+/// 弹幕信息
+/////////////////////////////////////////////////
+///
+struct BarrageInfo{
+public:
+    QString barrageId;
+    QString userId;
+    int64_t playTime;
+    QString text;
+
+    void loadBarrageInfo(const QJsonObject&);
 };
 }
 #endif // DATA_H
