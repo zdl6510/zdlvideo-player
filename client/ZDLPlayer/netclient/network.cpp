@@ -1,0 +1,579 @@
+#include <QNetworkReply>
+#include "network.h"
+#include <QNetworkRequest>
+#include <QJsonObject>
+#include "../model/DataCenter.h"
+#include <QStandardPaths>
+
+namespace network{
+
+NetClient::NetClient(model::DataCenter *DataCenter):
+    dataCenter(DataCenter),
+    HTTP_URL(DataCenter->getServiceUrl())
+{
+}
+
+/*
+ * 请求 url post
+ * {
+ *
+ * }
+*/
+
+void NetClient::hello()
+{
+    // 1. 构造请求
+    // 请求体和请求的头部信息
+    QJsonObject reqBody;
+
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/hello", reqBody);
+    // 3. 异步的发送请求
+    // post 方法执行完成之后立马返回，但是此时并不一定立马收到服务器的响应
+    // 当客户端收到服务端的响应时，qnetworkreply 会发出finished的信号
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "hello相应出错, 错误原因 " << reason;
+            return ;
+        }
+        auto userData = replyObj["data"].toObject();
+        LOG() << userData["hello"].toString();
+        // e. 通过界面做一些数据的展示处理(根据发送的请求来确定是否需要界面的显示)
+        emit dataCenter->helloDone();
+    });
+
+}
+/*
+ *
+ *请求 url post /ping
+ *{
+ *  request : 1234
+ *}
+/*{
+         *  errorCode : 0,
+         *  errorMsg : "",
+         *  data{
+         *      hello : world
+         *  }
+         * }
+         *
+         */
+void NetClient::ping()
+{
+    // 1. 构造ping请求
+    // 请求体和请求头部信息
+    QJsonObject reqBody;
+
+    // 2. 发送ping请求
+
+    auto httpReply = sendHttpRequest("/ping", reqBody);
+    // 3. 异步的发送请求
+    // post 方法执行完成之后立马返回，但是此时并不一定立马收到服务器的响应
+    // 当客户端收到服务端的响应时，qnetworkreply 会发出finished的信号
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "ping响应出错, 错误原因 " << reason;
+            return ;
+        }
+        // 解析相应服务器的具体数据
+        auto userData = replyObj["data"].toObject();
+        LOG() << userData["ping"].toString();// 3. 异步处理 ping请求的响应
+
+        // 在需要对界面进行操作的时候，我们可以直接的发射信号
+        emit dataCenter->pingDone();
+    });
+}
+
+void NetClient::loginTempUser()
+{
+    // 构造请求体
+    QJsonObject reqBody;
+
+    // 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/tempLogin", reqBody);
+
+    // 3.异步请求 临时登录响应
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "临时登录响应错误, 错误原因 " << reason;
+            return ;
+        }
+        // 解析相应服务器的具体数据
+        QJsonObject resultObj = replyObj["result"].toObject();
+        dataCenter->setSessionId(resultObj["sessionId"].toString());
+        LOG() << "tempLogin 成功, requestId = " << replyObj["requestId"].toString();
+        // 在需要对界面进行操作的时候，我们可以直接的发射信号
+        emit dataCenter->loginTempUserDone();
+    });
+}
+
+void NetClient::getAllVideoList()
+{
+    // 1. 构造请求体
+    auto videoListPtr = dataCenter->getVideoListPtr();
+    QJsonObject reqBody;
+
+    /*
+
+    sessionId : string
+    pageIndex : 0
+    pageCount : 0
+    */
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["PageIndex"] = videoListPtr->getPageIndex();
+    reqBody["pageCount"] = model::VideoList::PAGE_COUNT;
+    videoListPtr->setPageIndex(videoListPtr->getPageIndex() + 1);
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/allVideoList", reqBody);
+
+    // 3.异步请求 临时登录响应
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "allVideoList, 错误原因 " << reason;
+            return ;
+        }
+        // 解析相应服务器的具体数据
+        QJsonObject resultObj = replyObj["result"].toObject();
+        // 将获取到的视频信息保存到视频列表中
+        dataCenter->setVideoListPtr(resultObj);
+        // 在需要对界面进行操作的时候，我们可以直接的发射信号
+        emit dataCenter->getAllVideoListDone();
+        LOG() << "/HttpService/allVideoList 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::getAllVideolistInKind(int kind)
+{
+    auto videoListPtr = dataCenter->getVideoListPtr();
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["PageIndex"] = videoListPtr->getPageIndex();
+    reqBody["pageCount"] = model::VideoList::PAGE_COUNT;
+    // videotypeid
+    reqBody["videoTypeId"] = kind;
+
+    videoListPtr->setPageIndex(videoListPtr->getPageIndex() + 1);
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/typeVideoList", reqBody);
+
+    // 3.异步请求 临时登录响应
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "typeVideoList, 错误原因 " << reason;
+            return ;
+        }
+        // 解析相应服务器的具体数据
+        QJsonObject resultObj = replyObj["result"].toObject();
+        // 将获取到的视频信息保存到视频列表中
+        dataCenter->setVideoListPtr(resultObj);
+        // 在需要对界面进行操作的时候，我们可以直接的发射信号
+        emit dataCenter->getAllVideolistInKindDone();
+        LOG() << "/HttpService/typeVideoList 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::getAllVideolistInTag(int tag)
+{
+    auto videoListPtr = dataCenter->getVideoListPtr();
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["PageIndex"] = videoListPtr->getPageIndex();
+    reqBody["pageCount"] = model::VideoList::PAGE_COUNT;
+    // videotypeid
+    reqBody["videoTagId"] = tag;
+
+    videoListPtr->setPageIndex(videoListPtr->getPageIndex() + 1);
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/tagVideoList", reqBody);
+
+    // 3.异步请求 临时登录响应
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "tagVideoList, 错误原因 " << reason;
+            return ;
+        }
+        // 解析相应服务器的具体数据
+        QJsonObject resultObj = replyObj["result"].toObject();
+        // 将获取到的视频信息保存到视频列表中
+        dataCenter->setVideoListPtr(resultObj);
+        // 在需要对界面进行操作的时候，我们可以直接的发射信号
+        emit dataCenter->getAllVideolistInTagDone();
+        LOG() << "/HttpService/tagVideoList 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::getAllVideolistSearch(const QString &searchText)
+{
+    auto videoListPtr = dataCenter->getVideoListPtr();
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["PageIndex"] = videoListPtr->getPageIndex();
+    reqBody["pageCount"] = model::VideoList::PAGE_COUNT;
+    // videotypeid
+    reqBody["searchKey"] = searchText;
+
+    videoListPtr->setPageIndex(videoListPtr->getPageIndex() + 1);
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/keyVideoList", reqBody);
+
+    // 3.异步请求 临时登录响应
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "keyVideoList, 错误原因 " << reason;
+            return ;
+        }
+        // 解析相应服务器的具体数据
+        QJsonObject resultObj = replyObj["result"].toObject();
+        // 将获取到的视频信息保存到视频列表中
+        dataCenter->setVideoListPtr(resultObj);
+        // 在需要对界面进行操作的时候，我们可以直接的发射信号
+        emit dataCenter->getAllVideolistSearchDone();
+        LOG() << "/HttpService/keyVideoList 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::downLoadPhoto(const QString &photoFileId)
+{
+    // 1. 构造请求
+    QString queryString;
+    queryString += "requestId=";
+    queryString += makeRquestID();
+    queryString += "&";
+    queryString += "sessionId";
+    queryString += dataCenter->getLoginSessionId();
+    queryString += "&";
+    queryString += "fileId=";
+    queryString += photoFileId;
+
+    // 2. 发送请求
+    QNetworkRequest httpReq;
+    httpReq.setUrl(HTTP_URL + "/HttpService/downloadPhoto?" + queryString);
+    QNetworkReply* httpReply = httpClient.get(httpReq);
+    // 3. 处理响应请求
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 判定http层面是否出错
+        if (httpReply->error() != QNetworkReply::NoError)
+        {
+            LOG() << httpReply->errorString();
+            httpReply->deleteLater();
+            return ;
+        }
+
+        // 获取图片数据
+        QByteArray imageData = httpReply->readAll();
+        emit dataCenter->downLoadPhotoDone(photoFileId, imageData);
+        httpReply->deleteLater();
+        // LOG() << "downloadPhotoDone: 下载完成，请求图片的ID: " << photoFileId;
+    });
+}
+
+void NetClient::downloadVideo(const QString &videoFileId)
+{
+    // 1. 构造请求
+    QString queryString;
+
+    queryString += "fileId=";
+    queryString += videoFileId;
+
+    // 2. 发送请求
+    QNetworkRequest httpReq;
+    httpReq.setUrl(HTTP_URL + "/HttpService/downloadVideo?" + queryString);
+    QNetworkReply* httpReply = httpClient.get(httpReq);
+    // 3. 处理响应请求
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 判定http层面是否出错
+        if (httpReply->error() != QNetworkReply::NoError)
+        {
+            LOG() << httpReply->errorString();
+            httpReply->deleteLater();
+            return ;
+        }
+
+        // 获取m3u8文件数据
+        // 从服务器上下载保存在本地，将路径交给 mpv进行播放
+        QByteArray m3u8Data = httpReply->readAll();
+        QString m3u8FilePath = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+        m3u8FilePath += "/";
+        m3u8FilePath += videoFileId;
+        m3u8FilePath += ".m3u8";
+        LOG() << m3u8FilePath;
+
+        writeByteArrayToFile(m3u8FilePath ,m3u8Data);
+        emit dataCenter->downLoadVideoDone(m3u8FilePath, videoFileId);
+        httpReply->deleteLater();
+        LOG() << "downloadVideo: 下载完成，请求视频文件的ID: " << videoFileId;
+    });
+}
+
+void NetClient::getVideoBarrage(const QString &videoId)
+{
+    // 1. 构造请求体
+    QJsonObject reqBody;
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoId;
+
+    // 2. 发送请求
+    QNetworkReply* httpReply = sendHttpRequest("/HttpService/getBarrage", reqBody);
+
+    // 3. 异步处理getBarrage请求的响应
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // a. 解析Http响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj = handleHttpResponse(httpReply, ok, reason);
+
+        // b. 判定响应是否出错
+        if(!ok){
+            LOG()<<"getBarrage 请求出错，reason = "<<reason;
+            return;
+        }
+
+        // c. 解析响应体中服务端交给客户端的具体数据
+        QJsonObject resultObj = replyObj["result"].toObject();
+        // 将获取到的视频信息保存到视频列表
+        dataCenter->setBarrageData(resultObj["barrageList"].toArray());
+
+        // d. 统计界面显示视频信息
+        emit dataCenter->getVideoBarrageDone(videoId);
+        LOG()<<"getBarrage 成功, resquestId = "<<replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::setPlayNum(const QString &videoId)
+{
+    auto videoListPtr = dataCenter->getVideoListPtr();
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoId;
+
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/setPlay", reqBody);
+
+    // 3.异步请求 临时登录响应
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "setPlay, 错误原因 " << reason;
+            return ;
+        }
+        LOG() << "/HttpService/setPlay 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::getIsLike(const QString &videoId)
+{
+    auto videoListPtr = dataCenter->getVideoListPtr();
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoId;
+
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/judgeLike", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "judgeLike, 错误原因 " << reason;
+            return ;
+        }
+
+        //发送信号通过界面更新
+        auto resultJson = replyObj["result"].toObject();
+        emit dataCenter->getIsLikeDone(videoId, resultJson["isLike"].toBool());
+        LOG() << "/HttpService/judgeLike 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::setLikeNum(const QString &videoId)
+{
+    auto videoListPtr = dataCenter->getVideoListPtr();
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoId;
+
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/setLike", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "setLike, 错误原因 " << reason;
+            return ;
+        }
+
+        //发送信号通过界面更新
+        LOG() << "/HttpService/setLike 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+// newBarrage
+void NetClient::loadBarrage(const QString &videoId, const model::BarrageInfo &barrageInfo)
+{
+    auto videoListPtr = dataCenter->getVideoListPtr();
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoId;
+
+    // 构造弹幕信息
+    QJsonObject barrageJson;
+    barrageJson["barrageContent"] = barrageInfo.text;
+    barrageJson["barrageTime"] = barrageInfo.playTime;
+    reqBody["barrageInfo"] = barrageJson;
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/newBarrage", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "newBarrage, 错误原因 " << reason;
+            return ;
+        }
+
+        //发送信号通过界面更新
+        LOG() << "/HttpService/newBarrage 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+
+
+QNetworkReply *NetClient::sendHttpRequest(const QString &resourcePath, QJsonObject &reqBody)
+{
+    reqBody["requestId"] = makeRquestID();
+    QNetworkRequest httpReq;
+    httpReq.setUrl(HTTP_URL + resourcePath);
+    httpReq.setHeader(QNetworkRequest::ContentTypeHeader, "application/json; charset=utf8");
+
+    // 2. 发送和请求
+    QJsonDocument document(reqBody);
+
+    QNetworkReply *httpReply = httpClient.post(httpReq, document.toJson());
+    return httpReply;
+}
+
+QJsonObject NetClient::handleHttpResponse(QNetworkReply *httpReply, bool &ok, QString &reason)
+{
+    // a. 判定http层面是否出错
+    if (httpReply->error() != QNetworkReply::NoError)
+    {
+        ok = 0;
+        reason = httpReply->errorString();
+
+        httpReply->deleteLater();
+        return QJsonObject();
+    }
+
+    // b. 获取到相应体-需要对响应体进行反序列化
+    QByteArray replyBody = httpReply->readAll();
+    auto jsonDoc = QJsonDocument::fromJson(replyBody);
+    if (jsonDoc.isNull()){
+        ok = false;
+        reason = "解析Json文件失败, Json文件格式有误";
+        httpReply->deleteLater();
+        return QJsonObject();
+    }
+    // c. 判定业务上的逻辑是否正确
+    QJsonObject replyObj = jsonDoc.object();
+    if (replyObj["errorCode"].toInt() != 0)
+    {
+        ok = false;
+        reason  =  replyObj["errorMsg"].toString();
+        httpReply->deleteLater();
+        return QJsonObject();
+    }
+    // d. 解析相应数据
+    // 真个json数据对象的解析式子
+    /*{
+         *  errorCode : 0,
+         *  errorMsg : "",
+         *  data{
+         *     ping : pong
+         *  }
+         * }
+         *
+         */
+    ok = true;
+    httpReply->deleteLater();
+    return replyObj;
+}
+// 请求 id : 以 “R”开头截取 12位UUid得到
+    const QString NetClient::makeRquestID()
+    {
+        return "R" + QUuid::createUuid().toString().sliced(25, 12);
+    }
+}

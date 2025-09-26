@@ -45,8 +45,7 @@ SearchLineEdit::SearchLineEdit(QWidget *parent)
 
 void SearchLineEdit::onSearckBtnClicked()
 {
-    LOG() << "搜索按钮按下！！";
+
     // 打印成功就是完成了这一不得操作，这个 QsearchLineEdit的编辑就完成了！！！
-
-
+    emit searchVideo(this->text());
 }

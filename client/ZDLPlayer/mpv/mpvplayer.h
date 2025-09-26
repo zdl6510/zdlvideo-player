@@ -27,6 +27,9 @@ public:
 
     // 实现seek功能
     void setCurrentPlayPosition(int64_t);
+
+    // 获取当前视频的播放时间
+    int64_t getCurPlayTime()const ;
 private slots:
     void onMpvEvents();
 signals:
@@ -35,8 +38,14 @@ signals:
 
     // 通知界面改变的那概念播放事件
     void playPositionChanged(int64_t seconds);
+
+    // 分片播放列表结束
+    void endOfPlayList();
 private:
     mpv_handle* mpv = nullptr;
+    // 保存整个视频的当前播放时间
+    int curPlayTime;
+
 };
 
 #endif // MPVPLAYER_H

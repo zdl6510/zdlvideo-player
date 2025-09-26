@@ -16,6 +16,8 @@ private slots:
     void onSearckBtnClicked();
 
 signals:
+    void searchVideo(const QString& searchText);
+
 };
 
 #endif // SEARCHLINEEDIT_H

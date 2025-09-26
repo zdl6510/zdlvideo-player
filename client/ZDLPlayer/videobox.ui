@@ -10,15 +10,23 @@
     <height>257</height>
    </rect>
   </property>
+  <property name="sizePolicy">
+   <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+    <horstretch>0</horstretch>
+    <verstretch>0</verstretch>
+   </sizepolicy>
+  </property>
+  <property name="maximumSize">
+   <size>
+    <width>310</width>
+    <height>257</height>
+   </size>
+  </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">#VideoBox{
-	
-	background-color: rgb(255, 255, 255);
-}
-</string>
+   <string notr="true"/>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="spacing">
@@ -39,10 +47,7 @@
    <item>
     <widget class="QWidget" name="imageBox" native="true">
      <property name="styleSheet">
-      <string notr="true">#imageBox{
-	
-	background-image: url(:/images/homePage/videoImage.png);
-}</string>
+      <string notr="true"/>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_2">
       <property name="spacing">
@@ -184,7 +189,7 @@
                </size>
               </property>
               <property name="text">
-               <string>21.1万</string>
+               <string/>
               </property>
              </widget>
             </item>
@@ -252,7 +257,7 @@
             <item>
              <widget class="QLabel" name="likeNum">
               <property name="text">
-               <string>1226</string>
+               <string/>
               </property>
              </widget>
             </item>
@@ -307,8 +312,14 @@
             </item>
             <item>
              <widget class="QLabel" name="videoDuration">
+              <property name="maximumSize">
+               <size>
+                <width>310</width>
+                <height>257</height>
+               </size>
+              </property>
               <property name="text">
-               <string>25:12</string>
+               <string/>
               </property>
              </widget>
             </item>
@@ -365,7 +376,7 @@ font-family:微软雅黑;
 }</string>
         </property>
         <property name="text">
-         <string>【北京旅游攻略】，一条视频告诉你，去北京怎么玩</string>
+         <string/>
         </property>
         <property name="wordWrap">
          <bool>true</bool>
@@ -439,14 +450,26 @@ font-family:微软雅黑;
       <item>
        <widget class="QLabel" name="userNickName">
         <property name="text">
-         <string>用户昵称.</string>
+         <string/>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="QLabel" name="usreTime">
+       <widget class="QLabel" name="uploadTime">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>16777215</width>
+          <height>16777215</height>
+         </size>
+        </property>
         <property name="text">
-         <string>9-16</string>
+         <string/>
         </property>
        </widget>
       </item>
