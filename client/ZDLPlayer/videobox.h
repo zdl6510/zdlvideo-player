@@ -5,6 +5,8 @@
 #include "playerpage.h"
 #include "util.h"
 #include <QDir>
+#include "./model/data.h"
+#include "./model/DataCenter.h"
 namespace Ui {
 class VideoBox;
 }
@@ -14,16 +16,53 @@ class VideoBox : public QWidget
     Q_OBJECT
 
 public:
-    explicit VideoBox(QWidget *parent = nullptr);
+    explicit VideoBox(model::VideoInfo& videoInfo, QWidget *parent = nullptr);
     ~VideoBox();
     bool eventFilter(QObject* watched, QEvent* event);
 
 private:
-    void onPlayClicked();
+
+    void updateVideoInfoUi();
+
+    void setVideoDuration(int64_t duration);
+
+    const QString int2DoubleString(int64_t x)
+    {
+        // LOG() << "x = " << x;
+        QString retString;
+        if (x < 10000)
+        {
+            retString =  QString::number(x);
+        }
+        else{
+            retString =  QString::asprintf("%.1lf万", x / 10000.0);
+        }
+        // LOG() << retString;
+        return retString;
+    }
+
+    // 涉资视频封面
+    void setVideoImage(const QString& photoFileId);
+
+    // 重写painEvent事件, 避免图片平铺重叠显示
+    void paintEvent(QPaintEvent* event);
+
+    // 设置用户头像的
+    void setUserAvatar(const QString& userAvatarId);
+
 private:
     Ui::VideoBox *ui;
     PlayerPage* playerPage;
-
+    model::VideoInfo videoInfo;
+    QPixmap videoCoverImage; // 视频封面图
+    QPixmap userAvatar;
+private slots:
+    void onPlayClicked();
+    void getVideoImageData(const QString&, QByteArray imageData);
+    // 设置用户界面成功的函数
+    void getUserAvatarDone(const QString&, QByteArray imageData);;
+    // 获取弹幕成功的槽函数
+    void getVideoBarrageSuccess(const QString& videoId);
 };
 
 #endif // VIDEOBOX_H

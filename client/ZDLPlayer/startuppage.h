@@ -9,6 +9,12 @@ class startupPage : public QDialog
 public:
     explicit startupPage(QDialog *parent = nullptr);
     void startTimer();
+
+private:
+    void initSlots();
+
+private:
+    bool loginSuccess;
 signals:
 };
 

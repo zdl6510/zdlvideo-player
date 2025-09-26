@@ -1,0 +1,62 @@
+#ifndef NETWORK_H
+#define NETWORK_H
+
+#include <QObject>
+#include <QNetworkAccessManager>
+#include <QJsonDocument>
+#include <QByteArray>
+#include "../util.h"
+#include "../model/data.h"
+namespace model{
+class DataCenter;
+}
+
+namespace network{
+class NetClient : public QObject
+{
+    Q_OBJECT
+public:
+    NetClient(model::DataCenter* dataCenter);
+    // 给服务器发送hello的请求， 服务器响应 world的结果
+    void hello();
+    void ping();
+
+    // 临时用户登录
+    void loginTempUser();
+    // 获取所有的视频列表
+    void getAllVideoList();
+    // 获取分类标签下的视频列表
+    void getAllVideolistInKind(int kind);
+    // 获取标签下的视频
+    void getAllVideolistInTag(int tag);
+    // 获取搜索条件下的视频列表
+    void getAllVideolistSearch(const QString& searchText);
+    // 获取下载的图片
+    void downLoadPhoto(const QString& photoFileId);
+    // 下载m3u8
+    void downloadVideo(const QString& videoFileId);
+    // 下载弹幕数据
+    void getVideoBarrage(const QString& videoId);
+    // 跟新视频的返回值
+    void setPlayNum(const  QString& videoId);
+    // 检测是否被点赞过
+    void getIsLike(const QString& videoId);
+    // 更新点赞数据
+    void setLikeNum(const QString&videoId);
+    //弹幕数据新增
+    void loadBarrage(const QString &videoId, const model::BarrageInfo &barrageInfo);
+private:
+
+    // 用于生成 uuid
+    const QString makeRquestID();
+    QNetworkReply* sendHttpRequest(const QString& resourcePath, QJsonObject& jsonBody );
+    QJsonObject handleHttpResponse(QNetworkReply* httpReply, bool& ok, QString& resaon);
+
+private:
+    const QString HTTP_URL = "http://127.0.0.1:8000"; //默认使用本地回环id端口号设置为8000
+    QNetworkAccessManager httpClient;
+    model::DataCenter* dataCenter;
+signals:
+};
+}
+#endif // NETWORK_H
