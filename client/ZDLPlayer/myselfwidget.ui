@@ -352,7 +352,7 @@ color:#222222;
         <property name="styleSheet">
          <string notr="true"/>
         </property>
-        <widget class="AttentionBtn" name="attentionBtn">
+        <widget class="AttentionButton" name="attentionBtn">
          <property name="geometry">
           <rect>
            <x>0</x>
@@ -639,7 +639,7 @@ height:0px;
    <header>avatarbutton.h</header>
   </customwidget>
   <customwidget>
-   <class>AttentionBtn</class>
+   <class>AttentionButton</class>
    <extends>QPushButton</extends>
    <header location="global">myselfwidget.h</header>
   </customwidget>

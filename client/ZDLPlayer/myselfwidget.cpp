@@ -12,7 +12,8 @@
 AttentionButton::AttentionButton(QWidget *parent):
     QPushButton(parent)
 {
-    changeStatus(false);
+    // 开始构建AttentionBtn
+    changeStatus(isAtentionStatus);
 }
 
 bool AttentionButton::isAttention() const
@@ -24,7 +25,7 @@ void AttentionButton::changeStatus(bool isattentioned)
 {
     // 根据关注状态调整按钮样式
     this->isAtentionStatus = isattentioned;
-    if (isattentioned)
+    if (isAtentionStatus)
     {
         this->setText("已关注");
         this->setStyleSheet("QPushButton{"
@@ -164,7 +165,7 @@ void MyselfWidget::onAttentionBtnClicked()
         return ;
     }
 
-    if (isAttentioned){
+    if (!isAttentioned){
         datacenter->newAttentionAsync(otherUserInfo->userId);
     }else{
         datacenter->delAttentionAsync(otherUserInfo->userId);
@@ -177,15 +178,38 @@ void MyselfWidget::newAttention(const QString &userId)
     auto otherUserInfo = datacenter->getOtherInfo();
 
     // 更新界面
-    int64_t attention = otherUserInfo->followedCount + 1;
-    ui->attentionCountLabel->setText(int2String2(attention));
+    int64_t attention = otherUserInfo->followerCount + 1;
+    ui->fansCountLabel->setText(int2String2(attention));
     // 跟新datacenter
-    otherUserInfo->followedCount = attention;
+    otherUserInfo->followerCount = attention;
 }
 
 void MyselfWidget::delAttention(const QString &userId)
 {
+    auto datacenter = model::DataCenter::getInstance();
+    auto otherUserInfo = datacenter->getOtherInfo();
 
+    // 更新界面
+    int64_t attention = otherUserInfo->followerCount - 1;
+    ui->fansCountLabel->setText(int2String2(attention));
+    // 跟新datacenter
+    otherUserInfo->followerCount = attention;
+}
+
+void MyselfWidget::onNickNameBtnClicked()
+{
+    // 如果当前用户显示登录窗口
+    auto datacenter = model::DataCenter::getInstance();
+    auto myselfInfo = datacenter->getMyselfInfo();
+    if (myselfInfo->isTempUser())
+    {
+        login->show();
+    }
+}
+
+void MyselfWidget::onQuitBtnClicked()
+{
+    LOG() << "退出登录";
 }
 void MyselfWidget::initUi()
 {
@@ -240,6 +264,14 @@ void MyselfWidget::initSlots()
     connect(dataCenter, &model::DataCenter::getOtherUserInfoDone, this, &MyselfWidget::getOtherUserInfoDone);
     // 绑定关注按钮的点击槽函数
     connect(ui->attentionBtn, &QPushButton::clicked, this, &MyselfWidget::onAttentionBtnClicked);
+    // 关注用户
+    connect(dataCenter, &model::DataCenter::newAttentionDone, this, &MyselfWidget::newAttention);
+    // 取消关注用户
+    connect(dataCenter, &model::DataCenter::delAttentionDone, this, &MyselfWidget::delAttention);
+    // 昵称按钮点击
+    connect(ui->nicknameBtn, &QPushButton::clicked, this, &MyselfWidget::onNickNameBtnClicked);
+    // 退出按钮按下
+    connect(ui->quitBtn, &QPushButton::clicked, this, &MyselfWidget::onQuitBtnClicked);
 }
 
 void MyselfWidget::hideWidget(bool isHide)

@@ -195,7 +195,7 @@ void UserInfo::loadUserInfo(const QJsonObject &userInfoJson)
     followedCount = userInfoJson["followedCount"].toInteger();// 关注数
     followerCount = userInfoJson["followerCount"].toInteger();// 粉丝数
     userStatus = userInfoJson["userStatus"].toInt(); // 用户状态：管理员用户需要用到
-    isFollwoing = userInfoJson["isFollwoing"].toInt(); // 是否被关注： 主要在其他的用户信息下会用到这样的数据
+    isFollwoing = userInfoJson["isFollowing"].toInt(); // 是否被关注： 主要在其他的用户信息下会用到这样的数据
     userMemo = userInfoJson["userMemo"].toString();   // 用户备注信息：新增管理员时需要！！
     userCTime = userInfoJson["userCTime"].toString();   // 用户创建的我
     avatarFileId = userInfoJson["avatarFileId"].toString();   // 用户头像Id
@@ -228,7 +228,8 @@ void UserInfo::buildTempUserInfo()
     userId = "";
     phoneNum = 0;
     nickName = "临时用户";
-    roleType.append(TempUser);    // 角色类型， 普通用户， 普通管理员， 超级管理员， 临时用户
+    // roleType.append(TempUser);    // 角色类型， 普通用户， 普通管理员， 超级管理员， 临时用户
+    roleType.append(User);
     identityType.append(CUser); // 身份类型： B端用户 C端用户
     likeCount = 0;  // 点赞量
     playCount = 0;  //播放量

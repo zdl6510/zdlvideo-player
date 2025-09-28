@@ -1,5 +1,5 @@
-#ifndef ZDLPLAYERSERVER_H
-#define ZDLPLAYERSERVER_H
+#ifndef BITPLAYERSERVER_H
+#define BITPLAYERSERVER_H
 
 #include <QWidget>
 
@@ -20,4 +20,4 @@ public:
 private:
     Ui::BitPlayerServer *ui;
 };
-#endif // ZDLPLAYERSERVER_H
+#endif // BITPLAYERSERVER_H

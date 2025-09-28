@@ -23,10 +23,12 @@ qt_add_executable(ZDLPlayer
     model/data.cpp
     netclient/network.h netclient/network.cpp
     test/testHttp.h
+    confirmdialog.h confirmdialog.cpp
 
 )
 find_package(Qt6 REQUIRED COMPONENTS Network)
 find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
 target_link_libraries(ZDLPlayer PRIVATE Qt6::Network)
 target_link_libraries(ZDLPlayer
     PRIVATE
@@ -37,6 +39,7 @@ set(MPV_DLL ${CMAKE_CURRENT_SOURCE_DIR}/mpv/dll/libmpv-2.dll) #设置mpv库⽬�
 target_link_libraries(ZDLPlayer PRIVATE Qt${QT_VERSION_MAJOR}::Widgets
 ${MPV_DLL})
 target_link_libraries(ZDLPlayer PRIVATE Qt6::Core)
+target_link_libraries(ZDLPlayer PRIVATE Qt6::Widgets)
 include(GNUInstallDirs)
 
 install(TARGETS ZDLPlayer

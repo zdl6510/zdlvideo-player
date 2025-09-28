@@ -53,25 +53,4 @@ static inline void writeByteArrayToFile(const QString fileName, const QByteArray
     file.close();
 }
 
-template<class K, class V>
-void printHash(const QHash<K, V> hash)
-{
-    auto it = hash.begin();
-    while (it != hash.end())
-    {
-        LOG() << it.key() << ":" << it.value();
-        it++;
-    }
-}
-
-template<class K, class V>
-void printHash(const QHash<K, QList<V>> hash)
-{
-    auto it = hash.begin();
-    while (it != hash.end())
-    {
-        LOG() << it.key() << ":" << it.value()[0];
-        it++;
-    }
-}
 #endif // UTIL_H

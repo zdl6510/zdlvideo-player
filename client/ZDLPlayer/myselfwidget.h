@@ -16,7 +16,7 @@ public:
     bool isAttention()const;
     void changeStatus(bool isattentioned);
 private:
-    bool isAtentionStatus = false;// 是否被关注
+    bool isAtentionStatus = false ;// 是否被关注
 };
 
 
@@ -81,6 +81,9 @@ private slots:
     void newAttention(const QString& userId);
     // 取消关注成功
     void delAttention(const QString& userId);
+    void onNickNameBtnClicked();
+    // 退出登录
+    void onQuitBtnClicked();
 };
 
 #endif // MYSELFWIDGET_H

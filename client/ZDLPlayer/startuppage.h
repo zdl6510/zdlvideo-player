@@ -14,7 +14,7 @@ private:
     void initSlots();
 
 private:
-    bool loginSuccess;
+    bool loginSuccess = false;
 signals:
 };
 

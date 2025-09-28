@@ -11,6 +11,8 @@ startupPage::startupPage(QDialog *parent)
     QLabel* imageLabel = new QLabel(this);
     imageLabel->setPixmap(QPixmap(":/images/startupPage/biteshipin.png"));
     imageLabel->move(524, 374);
+    initSlots();
+
 }
 
 void startupPage::startTimer()
@@ -20,7 +22,7 @@ void startupPage::startTimer()
     // 定时器在时间达到之后会重复触发信号
     timer->setSingleShot(false);
     connect(timer, &QTimer::timeout, this, [=](){
-        if (!loginSuccess)
+        if (loginSuccess)
         {
             timer->stop();
             delete timer;
@@ -36,6 +38,7 @@ void startupPage::startTimer()
     // 发送临时用户的登录请求
     auto dataCenter = model::DataCenter::getInstance();
     dataCenter->loginTempUserAsync();
+
 }
 
 void startupPage::initSlots()
