@@ -26,6 +26,48 @@ public:
     VideoList* getVideoListPtr();
     void setVideoListPtr(QJsonObject& videoListPtr);
     const QString& getServiceUrl() const;
+
+    // 设置用户头像Id
+    void setAvatar(const QString& fileId);
+    // 获取和设置用户的视频列表
+    void setUserVideoList(const QJsonObject& videoListJson);
+    VideoList* getUserVideoList();
+    // 获取和设置当前用户的信息
+    void setMyselfInfo(const QJsonObject& myselfJson);
+    const UserInfo* getMyselfInfo() const;
+    // 获取和设置其他用户的信息
+    void setOtherUserInfo(const QJsonObject& otherJson);
+    UserInfo* getOtherInfo();
+    // 构建临时用户的个人信息
+    void bulidTempUserInfo();
+public:
+    void printBarrages();
+private:
+    explicit DataCenter(QObject *parent = nullptr);
+
+private:
+    static DataCenter* instance;
+    KindAndTag* kindAndTag = nullptr;
+
+
+    // 当前客户端登录的服务器对应的当前的登录会话Id
+    QString loginSessionId = "";
+    VideoList* videoListPtr = nullptr;
+    const QString serviceUrl = "http://127.0.0.1:8000";
+    network::NetClient httpClient;
+
+    // 弹幕信息
+    // key: 在现在的播放时间， value: 该时间下所有的弹幕信息
+    QHash<int64_t, QList<BarrageInfo>> barrages;
+
+    // 保存当前用户的个人信息
+    UserInfo* myselfInfo = nullptr;
+    // 保存其他用户的信息
+    UserInfo* otherUserInfo = nullptr;
+
+    // 保存指定用户的视频列表： 我的视频列表 或 其他用户的视频列表
+    VideoList* userVideoList = nullptr;
+
 public:
     // 对应的请求方法
     void helloAsync();
@@ -43,6 +85,8 @@ public:
     void getAllVideolistSearchAsync(const QString& searchText);
     // 下载图片
     void downLoadPhotoAsync(const QString& photoFileId);
+    // 上传图片
+    void uploadPhotoAsync(const QByteArray& photoData);
     // 下载视频
     void downLoadVideoAsync(const QString& videoFileId);
     // 设置和获取弹幕数据
@@ -68,37 +112,19 @@ public:
     void getMyselfInfoAsync();
     // 获取其他用户的信息
     void getOtherUserInfoAsync(const QString& userId);
-public:
 
-    // 获取和设置当前用户的信息
-    void setMyselfInfo(const QJsonObject& myselfJson);
-    const UserInfo* getMyselfInfo() const;
-    // 获取和设置其他用户的信息
-    void setOtherUserInfo(const QJsonObject& otherJson);
-    const UserInfo* getOtherInfo() const ;
-    void printBarrages();
-private:
-    explicit DataCenter(QObject *parent = nullptr);
+    // 设置用户的头像ID
+    void setAvatarAsync(const QString& fileId);
 
-private:
-    static DataCenter* instance;
-    KindAndTag* kindAndTag = nullptr;
-
-
-    // 当前客户端登录的服务器对应的当前的登录会话Id
-    QString loginSessionId = "";
-    VideoList* videoListPtr = nullptr;
-    const QString serviceUrl = "http://127.0.0.1:8000";
-    network::NetClient httpClient;
-
-    // 弹幕信息
-    // key: 在现在的播放时间， value: 该时间下所有的弹幕信息
-    QHash<int64_t, QList<BarrageInfo>> barrages;
-
-    // 保存当前用户的个人信息
-    UserInfo* myselfInfo = nullptr;
-    // 保存其他用户的信息
-    UserInfo* otherUserInfo = nullptr;
+    // 获取当前用户的视频列表
+    // 当前用户或者是其他用户
+    void getUserVideoListAsync(const QString& usreId, int pageIndex);
+    // 删除视频
+    void deleteVideoAsync(const QString& videoId);
+    // 关注
+    void newAttentionAsync(const QString& userId);
+    // 取消关注
+    void delAttentionAsync(const QString& userId);
 signals:
     void helloDone();
     void pingDone();
@@ -115,6 +141,8 @@ signals:
     void getAllVideolistSearchDone();
     // 下载图片完成
     void downLoadPhotoDone(const QString& photoFile, QByteArray imageData);
+    // 上传图片成功
+    void uploadPhotoDone(const QString& fileId);
     // 下载视频完成
     void downLoadVideoDone(const QString& m3u8path, const QString& videoFileId);
     // 获取弹幕完成
@@ -125,6 +153,16 @@ signals:
     void getMyselfInfoDone();
     // 获取其他用户的信息
     void getOtherUserInfoDone();
+    // 设置用户头像
+    void setAvatarDone();
+    // 获取用户视频列表完成
+    void getUserVideoListDone(const QString& usreId);
+    // 删除视频成功
+    void deleteVideoDone(const QString& videoId);
+    // 关注
+    void newAttentionDone(const QString& userId);
+    // 取消关注
+    void delAttentionDone(const QString& userId);
 };
 }
 

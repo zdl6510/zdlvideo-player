@@ -8,7 +8,7 @@
 #include "login.h"
 #include "toast.h"
 #include "./model/DataCenter.h"
-
+#include "zdlplayer.h"
 
 PlayerPage::PlayerPage(model::VideoInfo& videoInfo, QWidget *parent)
     : QWidget(parent)
@@ -87,6 +87,8 @@ PlayerPage::PlayerPage(model::VideoInfo& videoInfo, QWidget *parent)
         this->isLike = isLike;
     });
     datacenter->getIsLikeAsync(videoInfo.videoId);
+    // 当头像按钮被点击
+    connect(ui->userAvatar, &QPushButton::clicked, this, &PlayerPage::onUserAvatarBtnClicked);
 }
 
 PlayerPage::~PlayerPage()
@@ -316,6 +318,14 @@ void PlayerPage::onQuitBtnClicked()
         emit updateLikeNum(likeCount);
     }
     this->deleteLater();
+}
+
+void PlayerPage::onUserAvatarBtnClicked()
+{
+    // 关闭当前窗口
+    onQuitBtnClicked();
+    // 让zdlPlayer切换页面
+    ZDLPlayer::getInstance()->switchToUserInfoPage(videoInfo.userId);
 }
 
 void PlayerPage::moveWindows(const QPoint &point)

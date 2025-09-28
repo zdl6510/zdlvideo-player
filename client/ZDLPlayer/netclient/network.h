@@ -33,6 +33,8 @@ public:
     void getAllVideolistSearch(const QString& searchText);
     // 获取下载的图片
     void downLoadPhoto(const QString& photoFileId);
+    // 上传图片
+    void uploadPhoto(const QByteArray& photoData);
     // 下载m3u8
     void downloadVideo(const QString& videoFileId);
     // 下载弹幕数据
@@ -48,6 +50,17 @@ public:
 
     // 获取用户的信息
     void getUserInfo(const QString& userId);
+    // 设置用户的头像Id
+    void setAvatar(const QString& fileId);
+    // 获取用户的视频列表
+    void getUserVideoList(const QString& usreId, int pageIndex);
+    // 删除用户视频
+    void deleteVideo(const QString& videoId);
+    // 新关注
+    void newAttention(const QString& userId);
+    // 取消关注
+    void delAttention(const QString& userId);
+
 private:
 
     // 用于生成 uuid

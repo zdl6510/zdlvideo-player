@@ -44,5 +44,6 @@ void startupPage::initSlots()
     auto dataCenter = model::DataCenter::getInstance();
     connect(dataCenter, &model::DataCenter::loginTempUserDone, this, [=](){
         loginSuccess = true;
+        dataCenter->bulidTempUserInfo();
     });
 }

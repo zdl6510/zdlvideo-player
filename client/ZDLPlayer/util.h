@@ -98,6 +98,7 @@ static QString secondsToTime(int64_t sec)
 
     return time;
 }
+
 template<class K, class V>
 void printHash(const QHash<K, V> hash)
 {
@@ -127,7 +128,17 @@ static QString int2String(int64_t value)
         return QString::number(value);
     }
     else{
-        return QString::asprintf(".1lf万", value / 1000.0);
+        return QString::asprintf("%.1lf万", value / 1000.0);
+    }
+}
+static QString int2String2(int64_t value)
+{
+    if (value < 10000)
+    {
+        return QString::number(value);
+    }
+    else{
+        return QString::asprintf("%.2lf万", value / 1000.0);
     }
 }
 #endif // UTIL_H

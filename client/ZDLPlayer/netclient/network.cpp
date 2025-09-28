@@ -312,6 +312,43 @@ void NetClient::downLoadPhoto(const QString &photoFileId)
     });
 }
 
+void NetClient::uploadPhoto(const QByteArray &photoData)
+{
+    // 1. 构造请求
+    QString queryString;
+    queryString += "requestId=";
+    queryString += makeRquestID();
+    queryString += "&";
+    queryString += "sessionId";
+    queryString += dataCenter->getLoginSessionId();
+
+    // 2. 发送请求
+    QNetworkRequest httpReq;
+    httpReq.setUrl(HTTP_URL + "/HttpService/uploadPhoto?" + queryString);
+    // 现在需要传送的是二进制字节流
+    httpReq.setHeader(QNetworkRequest::ContentTypeHeader, "application/octet-stream");
+    QNetworkReply* httpReply = httpClient.post(httpReq, photoData);
+    // 3. 处理响应请求
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // a. 解析http响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj = handleHttpResponse(httpReply, ok, reason);
+        // b. 判定响应是否出错
+        if (!ok){
+
+            LOG ( ) << "uploadPhoto 请求出错，reason = " << reason;
+            return ;
+        }
+        const QString &requestId = replyObj["requestId"].toString();
+        QJsonObject resultJson = replyObj["result"].toObject();
+        const QString &fileId = resultJson["fileId"].toString();
+
+        emit dataCenter->uploadPhotoDone(fileId);
+        LOG() << "uploadPhoto: 上传完成，requestId: " << requestId << ", fileId: " << fileId;
+    });
+}
+
 void NetClient::downloadVideo(const QString &videoFileId)
 {
     // 1. 构造请求
@@ -542,14 +579,181 @@ void NetClient::getUserInfo(const QString &userId)
         QJsonObject resultJson = replyObj["result"].toObject();
         auto userInfoJson = resultJson["userInfo"].toObject();
         if (userId.isEmpty()){
-         // 现在获取的是当前用户的信息
-        dataCenter->setMyselfInfo(userInfoJson);
-         emit dataCenter->getMyselfInfoDone();
+            // 现在获取的是当前用户的信息
+            dataCenter->setMyselfInfo(userInfoJson);
+            emit dataCenter->getMyselfInfoDone();
         }else{
             dataCenter->setOtherUserInfo(userInfoJson);
             dataCenter->getOtherUserInfoDone();
         }
         LOG() << "/HttpService/getUserInfo 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::setAvatar(const QString& fileId)
+{
+
+    // 注意：修改用户的头像的 ID 之前，确保用户的头像已经上传服务器
+    // 此时的fileId就是服务器返回的， 该图片的 Id
+
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["fileId"] = fileId;
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/setAvatar", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "setAvatar, 错误原因 " << reason;
+            return ;
+        }
+
+        // 将个人信息保存在 datacenter中
+        dataCenter->setAvatar(fileId);
+        // 发射信号 通知界面更新
+        emit dataCenter->setAvatarDone();
+        LOG() << "/HttpService/setAvatar 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::getUserVideoList(const QString &userId, int pageIndex)
+{
+    // 注意：修改用户的头像的 ID 之前，确保用户的头像已经上传服务器
+    // 此时的fileId就是服务器返回的， 该图片的 Id
+
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    if (userId.isEmpty()){
+        LOG() << "获取当前用户的视频列表";
+    }else{
+        reqBody["userId"] = userId;
+        LOG() << "获取" << userId << "用户自己的视频列表";
+    }
+    reqBody["pageIndex"] = pageIndex;
+    reqBody["pageCount"] = model::VideoList::PAGE_COUNT;
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/userVideoList", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "userVideoList, 错误原因 " << reason;
+            return ;
+        }
+
+        // 将个人信息保存在 datacenter中
+        auto resultJson = replyObj["result"].toObject();
+        dataCenter->setUserVideoList(resultJson);
+
+        // 发射信号 通知界面更新
+        emit dataCenter->getUserVideoListDone(userId);
+        LOG() << "/HttpService/userVideoList 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::deleteVideo(const QString &videoId)
+{
+    // 注意：修改用户的头像的 ID 之前，确保用户的头像已经上传服务器
+    // 此时的fileId就是服务器返回的， 该图片的 Id
+
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoId;
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/removeVideo", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "removeVideo, 错误原因 " << reason;
+            return ;
+        }
+
+        // 发射信号 通知界面更新
+        emit dataCenter->deleteVideoDone(videoId);
+        LOG() << "/HttpService/removeVideo 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::newAttention(const QString &userId)
+{
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["userId"] = userId;
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/newAttention", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "newAttention, 错误原因 " << reason;
+            return ;
+        }
+
+        // 发射信号 通知界面更新
+        emit dataCenter->newAttentionDone(userId);
+        LOG() << "/HttpService/newAttention 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::delAttention(const QString &userId)
+{
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["userId"] = userId;
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/delAttention", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "delAttention, 错误原因 " << reason;
+            return ;
+        }
+
+        // 发射信号 通知界面更新
+        emit dataCenter->delAttentionDone(userId);
+        LOG() << "/HttpService/delAttention 成功, requestId = " << replyObj["requestId"].toString();
     });
 }
 
@@ -613,8 +817,8 @@ QJsonObject NetClient::handleHttpResponse(QNetworkReply *httpReply, bool &ok, QS
     return replyObj;
 }
 // 请求 id : 以 “R”开头截取 12位UUid得到
-    const QString NetClient::makeRquestID()
-    {
-        return "R" + QUuid::createUuid().toString().sliced(25, 12);
-    }
+const QString NetClient::makeRquestID()
+{
+    return "R" + QUuid::createUuid().toString().sliced(25, 12);
+}
 }

@@ -20,10 +20,37 @@ ZDLPlayer::~ZDLPlayer()
     delete ui;
 }
 
-void ZDLPlayer::onSwitchPage(int pageId)
+void ZDLPlayer::showSystemPageBtn(bool isShow)
+{
+    if (isShow){
+        ui->sysPageBtn->show();
+    }else{
+        ui->sysPageBtn->hide();
+    }
+}
+
+void ZDLPlayer::switchToUserInfoPage(const QString &userId)
+{
+    onSwitchPageUI(StackedWidgetPage::mypage);
+    // 加载其他用户的信息
+    ui->myPage->loadOtherUser(userId);
+}
+
+void ZDLPlayer::onSwitchPageUI(int pageId)
 {
     ui->stackedWidget->setCurrentIndex(pageId);
     resetSwitchBtnInfo(pageId);
+}
+
+void ZDLPlayer::onSwitchPage(int pageId)
+{
+    onSwitchPageUI(pageId);
+
+    // 如果切换的page是我的页面，那就需要去加载个人的信息
+    if (pageId == StackedWidgetPage::mypage)
+    {
+        ui->myPage->loadMyself();
+    }
 }
 
 void ZDLPlayer::InitUI()

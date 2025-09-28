@@ -43,6 +43,14 @@ private:
 /// 视频信息的结构
 /////////////////////////////////////////////////
 ///
+// 视频状态
+enum VideoStatus{
+    noStatus = 0,   // 无状态
+    waitForChecking,    // 待审核
+    putAway,  // 审核上架 or 通过
+    reject, // 审核驳回
+    discard // 已下架
+};
 
 class VideoInfo{
 public:
@@ -59,7 +67,10 @@ public:
     int64_t videoDuration; // 视频的持续时间
     QString videoUpTime; // 视频上传时间
     QString videoTitle; //视频的标题
-
+    int videoStatus; // 视频状态
+    QString checkerId; // 审核者状态
+    QString checkerName; // 审核者昵称
+    QString checkerAvatar; //审核者用户头像
     // 通过将json独享转换为视频信息
     void loadVideoInfo(const QJsonObject& videoInfoJson);
     // 重载==
@@ -151,7 +162,7 @@ public:
     int isFollwoing; // 是否被关注： 主要在其他的用户信息下会用到这样的数据
     QString userMemo;   // 用户备注信息：新增管理员时需要！！
     QString userCTime; // 用户的创建时间
-    QString acatarFileId;   // 用户头像Id
+    QString avatarFileId;   // 用户头像Id
 
     // 还需要提供一个方法，将 json转化为 UserInfo对象
     void loadUserInfo(const QJsonObject& userInfoJson);
@@ -160,6 +171,8 @@ public:
     bool isBUser() const;
     // 检测用户是否为临时用户
     bool isTempUser() const;
+    // 构建临时用户信息
+    void buildTempUserInfo();
 };
 }
 #endif // DATA_H

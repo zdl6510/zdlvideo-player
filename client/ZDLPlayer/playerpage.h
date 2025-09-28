@@ -83,6 +83,8 @@ private slots:
     void onEndOfPlayList();
     // 关闭按钮点击时
     void onQuitBtnClicked();
+    // 用户头像点击
+    void onUserAvatarBtnClicked();
 private:
     void moveWindows(const QPoint& point);
 

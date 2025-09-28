@@ -63,11 +63,54 @@ void model::DataCenter::setVideoListPtr(QJsonObject &videoListJsonObject)
         videoListPtr->addVideo(videoInfo);
     }
     videoListPtr->setVideoTotalCount(videoListJsonObject["totalCount"].toInteger());
+    if (0 == videoListArray.size()){
+        videoListPtr->setPageIndex(videoListPtr->getPageIndex() - 1);
+    }
 }
 
 const QString &DataCenter::getServiceUrl()const
 {
     return serviceUrl;
+}
+
+void model::DataCenter::setAvatar(const QString &fileId)
+{
+    myselfInfo->avatarFileId = fileId;
+}
+
+void model::DataCenter::setUserVideoList(const QJsonObject &videoListJson)
+{
+    getUserVideoList();
+    // 解析视频的信息
+    QJsonArray videoListArray = videoListJson["videoList"].toArray();
+    for (int i = 0; i < videoListArray.size(); i++)
+    {
+        // 解析出单个视频的信息
+        auto videoInfoJson = videoListArray[i].toObject();
+        VideoInfo videoInfo;
+        videoInfo.loadVideoInfo(videoInfoJson);
+
+        // 将视频的信息添加到用户视频列表中
+        userVideoList->videoInfos.emplaceBack(videoInfo);
+    }
+    int videoTotalCount = videoListJson["totalCount"].toInt();
+    LOG() << "视频的总个数： " << videoTotalCount;
+    userVideoList->setVideoTotalCount(videoTotalCount);
+
+    // 如果本次没有获取到新视频，说明后续已经没有新视频了，页面索引不需要+1
+    if (0 == videoListArray.size()){
+        userVideoList->setPageIndex(videoListPtr->getPageIndex() - 1);
+    }
+
+}
+
+VideoList *model::DataCenter::getUserVideoList()
+{
+    if (nullptr == this->userVideoList){
+        userVideoList = new VideoList();
+    }
+
+    return userVideoList;
 }
 
 void model::DataCenter::helloAsync()
@@ -110,14 +153,19 @@ void model::DataCenter::downLoadPhotoAsync(const QString &photoFileId)
     httpClient.downLoadPhoto(photoFileId);
 }
 
+void model::DataCenter::uploadPhotoAsync(const QByteArray &photoData)
+{
+    httpClient.uploadPhoto(photoData);
+}
+
 void DataCenter::downLoadVideoAsync(const QString &videoFileId)
 {
     httpClient.downloadVideo(videoFileId);
 }
 
- QHash<int64_t, QList<BarrageInfo> > &DataCenter::getBarrageData()
+QHash<int64_t, QList<BarrageInfo> > &DataCenter::getBarrageData()
 {
-     // printHash(barrages);
+    // printHash(barrages);
     return barrages;
 }
 
@@ -190,6 +238,31 @@ void model::DataCenter::getOtherUserInfoAsync(const QString &userId)
     httpClient.getUserInfo(userId);
 }
 
+void model::DataCenter::setAvatarAsync(const QString &fileId)
+{
+    httpClient.setAvatar(fileId);
+}
+
+void model::DataCenter::getUserVideoListAsync(const QString &usreId, int pageIndex)
+{
+    httpClient.getUserVideoList(usreId, pageIndex);
+}
+
+void DataCenter::deleteVideoAsync(const QString &videoId)
+{
+    httpClient.deleteVideo(videoId);
+}
+
+void model::DataCenter::newAttentionAsync(const QString& userId)
+{
+    httpClient.newAttention(userId);
+}
+
+void DataCenter::delAttentionAsync(const QString& userId)
+{
+    httpClient.delAttention(userId);
+}
+
 void model::DataCenter::setMyselfInfo(const QJsonObject &myselfJson)
 {
     if (!this->myselfInfo){
@@ -211,9 +284,18 @@ void model::DataCenter::setOtherUserInfo(const QJsonObject &otherJson)
     otherUserInfo->loadUserInfo(otherJson);
 }
 
-const UserInfo *model::DataCenter::getOtherInfo() const
+UserInfo *model::DataCenter::getOtherInfo()
 {
     return otherUserInfo;
+}
+
+void model::DataCenter::bulidTempUserInfo()
+{
+    if (myselfInfo == nullptr){
+        myselfInfo = new UserInfo();
+    }
+    // 用户没有个人信息，服务器权限受限，无法从服务器获取用户的个人信息
+    myselfInfo->buildTempUserInfo();
 }
 
 DataCenter::DataCenter(QObject *parent)

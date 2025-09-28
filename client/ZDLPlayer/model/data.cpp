@@ -72,9 +72,13 @@ void VideoInfo::loadVideoInfo(const QJsonObject &videoInfoJson)
     playCount =     videoInfoJson["playCount"].toInteger();   // 播放量
     videoSize =     videoInfoJson["videoSize"].toInteger();  // 视频的大小
     videoDesc =     videoInfoJson["videoDesc"].toString();// 视频描述
-    videoDuration = videoInfoJson["videoDuration"].toInteger();  // 视频的持续时间
+    videoDuration = videoInfoJson["videoDuration"].toInt();  // 视频的持续时间
     videoUpTime =   videoInfoJson["videoUpTime"].toString(); // 视频上传时间
     videoTitle =    videoInfoJson["videoTitle"].toString(); //视频的标题
+    videoStatus = videoInfoJson["videoStatus"].toInteger();// 视频状态
+    checkerId = videoInfoJson["checkerId"].toString(); // 审核者状态
+    checkerName = videoInfoJson["checkerName"].toString(); // 审核者昵称
+    checkerAvatar = videoInfoJson["checkerAvatar"].toString(); //审核者用户头像
 }
 
 /////////////////////////////////////////////////
@@ -173,7 +177,7 @@ void UserInfo::loadUserInfo(const QJsonObject &userInfoJson)
 {
     userId  = userInfoJson["userId"].toString();
     phoneNum = userInfoJson["phoneNum"].toString();
-    nickName = userInfoJson["nickName"].toString();
+    nickName = userInfoJson["nickname"].toString();
     auto roleTypeArray = userInfoJson["roleType"].toArray();
     for (int i = 0; i < roleTypeArray.size(); i++)
     {
@@ -194,7 +198,7 @@ void UserInfo::loadUserInfo(const QJsonObject &userInfoJson)
     isFollwoing = userInfoJson["isFollwoing"].toInt(); // 是否被关注： 主要在其他的用户信息下会用到这样的数据
     userMemo = userInfoJson["userMemo"].toString();   // 用户备注信息：新增管理员时需要！！
     userCTime = userInfoJson["userCTime"].toString();   // 用户创建的我
-    acatarFileId = userInfoJson["acatarFileId"].toString();   // 用户头像Id
+    avatarFileId = userInfoJson["avatarFileId"].toString();   // 用户头像Id
 }
 
 bool UserInfo::isBUser() const
@@ -217,6 +221,24 @@ bool UserInfo::isTempUser() const
         }
     }
     return false;
+}
+
+void UserInfo::buildTempUserInfo()
+{
+    userId = "";
+    phoneNum = 0;
+    nickName = "临时用户";
+    roleType.append(TempUser);    // 角色类型， 普通用户， 普通管理员， 超级管理员， 临时用户
+    identityType.append(CUser); // 身份类型： B端用户 C端用户
+    likeCount = 0;  // 点赞量
+    playCount = 0;  //播放量
+    followedCount = 0;// 关注数
+    followerCount = 0;// 粉丝数
+    userStatus = 0; // 用户状态：管理员用户需要用到
+    isFollwoing = 0; // 是否被关注： 主要在其他的用户信息下会用到这样的数据
+    userMemo = "";   // 用户备注信息：新增管理员时需要！！
+    userCTime = ""; // 用户的创建时间
+    avatarFileId = "";   // 用户头像Id
 }
 
 
