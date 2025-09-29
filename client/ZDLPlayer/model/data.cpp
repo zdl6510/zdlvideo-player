@@ -229,7 +229,7 @@ void UserInfo::buildTempUserInfo()
     phoneNum = 0;
     nickName = "临时用户";
     // roleType.append(TempUser);    // 角色类型， 普通用户， 普通管理员， 超级管理员， 临时用户
-    roleType.append(User);
+    roleType.append(TempUser);
     identityType.append(CUser); // 身份类型： B端用户 C端用户
     likeCount = 0;  // 点赞量
     playCount = 0;  //播放量

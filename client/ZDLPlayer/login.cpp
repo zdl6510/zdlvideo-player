@@ -3,6 +3,8 @@
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
 #include <QGraphicsDropShadowEffect>
+#include "toast.h"
+#include "./model/datacenter.h"
 Login::Login(QWidget *parent)
     : QDialog(parent)
     , ui(new Ui::Login)
@@ -76,12 +78,67 @@ void Login::setDropShadow()
 
     ui->LoginBg->setGraphicsEffect(dropShadow);
 }
+
+void Login::onAuthcodeBtnClicked()
+{
+    auto phoneNum = ui->phoneNum->text();
+    if (phoneNum.isEmpty()){
+        Toast::showMessage("请输入手机号!");
+    }else{
+        auto datacenter = model::DataCenter::getInstance();
+        datacenter->getAuthcodeAsync(phoneNum);
+    }
+}
+
+void Login::onAuthcodeDone(const QString &authcodeId)
+{
+    this->authcodeId = authcodeId;
+    LOG() << "获取短信验证码成功， 短信验证码的Id: " << authcodeId;
+}
+
+void Login::onLoginAndRegisterBtnClicked()
+{
+    // 检测手机号或者验证码是否输入
+    auto phoneNum = ui->phoneNum->text();
+    auto authcode = ui->authCode->text();
+
+    if (phoneNum.isEmpty() || authcode.isEmpty())
+    {
+        Toast::showMessage("手机号 或 验证码 不能为空");
+        return ;
+    }
+
+    // 发送短信登录请求
+    auto datacenter = model::DataCenter::getInstance();
+    // 异步请求使用短信登录
+    datacenter->loginWithMessageAsync(phoneNum, authcode, authcodeId);
+
+}
 void Login::initSlots()
 {
     connect(ui->minBtn, &QPushButton::clicked, this, &QWidget::showMinimized);
     connect(ui->quitBtn, &QPushButton::clicked, this, &QWidget::close);
     connect(ui->messageBtn, &QPushButton::clicked, this, &Login::onMessageBtnClicked);
     connect(ui->passwdBtn, &QPushButton::clicked, this, &Login::onPasswdBtnClicked);
+    connect(ui->authCodeBtn, &QPushButton::clicked, this, &Login::onAuthcodeBtnClicked);
+    connect(ui->loginOrRegister, &QPushButton::clicked, this, &Login::onLoginAndRegisterBtnClicked);
+    // 获取短信验证码成功的槽函数
+    auto datacenter = model::DataCenter::getInstance();
+    connect(datacenter, &model::DataCenter::getAuthcodeDone, this, &Login::onAuthcodeDone);
+
+    // 短信登录成功
+    connect(datacenter, &model::DataCenter::loginWithMessageDone, this, [=](){
+        // 用户登录成功之后还需要由myselfWidget来获取对应用户的信息，来更新界面
+        emit loginSuccess();
+        close();
+    });
+    // 短信登录失败
+    connect(datacenter, &model::DataCenter::loginWithMessageFailed, this, [=](const QString& errorInfo){
+        emit loginFailed();
+        Toast::showMessage(errorInfo);
+        close();
+    });
+
 }
 
 void Login::setRegularInput()
@@ -112,9 +169,9 @@ void Login::onPasswdBtnClicked()
                                  "font-size:22px;}");
 
     ui->messageBtn->setStyleSheet("QPushButton{"
-                                 "color:#222222;"
-                                 "border:none;"
-                                 "border-bottom:2px solid #b5ecff;"
+                                  "color:#222222;"
+                                  "border:none;"
+                                  "border-bottom:2px solid #b5ecff;"
                                   "font-size:22px;}");
 }
 
@@ -123,15 +180,15 @@ void Login::onMessageBtnClicked()
     ui->messageWidget->show();
     ui->passwdWidget->hide();
     ui->messageBtn->setStyleSheet("QPushButton{"
-                                 "color:#3ecefe;"
-                                 "font-weight:bold;"
-                                 "border:none;"
-                                 "border-bottom:6px solid #3ecefe;"
+                                  "color:#3ecefe;"
+                                  "font-weight:bold;"
+                                  "border:none;"
+                                  "border-bottom:6px solid #3ecefe;"
                                   "font-size:22px;}");
 
     ui->passwdBtn->setStyleSheet("QPushButton{"
-                                  "color:#222222;"
-                                  "border:none;"
-                                  "border-bottom:2px solid #b5ecff;"
+                                 "color:#222222;"
+                                 "border:none;"
+                                 "border-bottom:2px solid #b5ecff;"
                                  "font-size:22px;}");
 }

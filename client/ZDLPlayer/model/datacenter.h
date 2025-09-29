@@ -40,6 +40,9 @@ public:
     UserInfo* getOtherInfo();
     // 构建临时用户的个人信息
     void bulidTempUserInfo();
+
+    // 清除个人用户信息
+    void clearUserInfo();
 public:
     void printBarrages();
 private:
@@ -125,6 +128,10 @@ public:
     void newAttentionAsync(const QString& userId);
     // 取消关注
     void delAttentionAsync(const QString& userId);
+    // 获取验证码
+    void getAuthcodeAsync(const QString& phoneNum);
+    // 短信登录
+    void loginWithMessageAsync(const QString& phoneNum, const QString& authCode, const QString& authcodeId);
 signals:
     void helloDone();
     void pingDone();
@@ -163,6 +170,12 @@ signals:
     void newAttentionDone(const QString& userId);
     // 取消关注
     void delAttentionDone(const QString& userId);
+    // 获取验证码成功
+    void getAuthcodeDone(const QString& phoneNum);
+    // 短信登录成功
+    void loginWithMessageDone();
+    // 短信登录失败
+    void loginWithMessageFailed(const QString& err);
 };
 }
 

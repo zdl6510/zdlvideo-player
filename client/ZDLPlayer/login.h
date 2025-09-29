@@ -4,6 +4,7 @@
 #include <QWidget>
 #include <QDialog>
 #include <QMouseEvent>
+#include "util.h"
 namespace Ui {
 class Login;
 }
@@ -19,6 +20,7 @@ public:
 private:
     Ui::Login *ui;
     QPoint dragPos;
+    QString authcodeId;
 
     void initSlots();
     void setRegularInput();
@@ -29,6 +31,15 @@ private slots:
     void onPasswdBtnClicked();
     void onMessageBtnClicked();
     void setDropShadow();
+    void onAuthcodeBtnClicked();
+
+    // 获取短信验证成功
+    void onAuthcodeDone(const QString& authcodeId);
+    // 登录注册按钮点击之后
+    void onLoginAndRegisterBtnClicked();
+signals:
+    void loginSuccess();
+    void loginFailed();
 };
 
 #endif // LOGIN_H

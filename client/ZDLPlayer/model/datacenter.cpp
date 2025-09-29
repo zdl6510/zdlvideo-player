@@ -263,6 +263,16 @@ void DataCenter::delAttentionAsync(const QString& userId)
     httpClient.delAttention(userId);
 }
 
+void model::DataCenter::getAuthcodeAsync(const QString &phoneNum)
+{
+    httpClient.getAuthcode(phoneNum);
+}
+
+void model::DataCenter::loginWithMessageAsync(const QString &phoneNum, const QString &authCode, const QString &authcodeId)
+{
+    httpClient.loginWithMessage(phoneNum, authCode, authcodeId);
+}
+
 void model::DataCenter::setMyselfInfo(const QJsonObject &myselfJson)
 {
     if (!this->myselfInfo){
@@ -296,6 +306,14 @@ void model::DataCenter::bulidTempUserInfo()
     }
     // 用户没有个人信息，服务器权限受限，无法从服务器获取用户的个人信息
     myselfInfo->buildTempUserInfo();
+}
+
+void model::DataCenter::clearUserInfo()
+{
+    if (myselfInfo){
+        delete myselfInfo;
+        myselfInfo = nullptr;
+    }
 }
 
 DataCenter::DataCenter(QObject *parent)

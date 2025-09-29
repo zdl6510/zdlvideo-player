@@ -7,7 +7,7 @@
 #include "zdlplayer.h"
 #include "./model/DataCenter.h"
 #include "toast.h"
-
+#include "confirmdialog.h"
 //////////////////// AttentionButton类///////////////////////////
 AttentionButton::AttentionButton(QWidget *parent):
     QPushButton(parent)
@@ -209,7 +209,17 @@ void MyselfWidget::onNickNameBtnClicked()
 
 void MyselfWidget::onQuitBtnClicked()
 {
-    LOG() << "退出登录";
+    // 显示取消对话框
+    ConfirmDialog confirmDlg;
+    confirmDlg.setText("确认登录么？");
+    confirmDlg.exec();
+
+    // 如果用户选择确定退出
+    if (confirmDlg.isConfirm())
+    {
+        LOG() << "退出登录";
+    }
+
 }
 void MyselfWidget::initUi()
 {
@@ -272,6 +282,13 @@ void MyselfWidget::initSlots()
     connect(ui->nicknameBtn, &QPushButton::clicked, this, &MyselfWidget::onNickNameBtnClicked);
     // 退出按钮按下
     connect(ui->quitBtn, &QPushButton::clicked, this, &MyselfWidget::onQuitBtnClicked);
+    // 短信登录成功
+    connect(login, &Login::loginSuccess, this, [=](){
+        // dataCenter->getMyselfInfoAsync();
+        //此时我们需要重新加载 个人用户的信息 清空之前临时用户的信息
+        dataCenter->clearUserInfo();
+        loadMyself();
+    });
 }
 
 void MyselfWidget::hideWidget(bool isHide)
@@ -295,7 +312,7 @@ void MyselfWidget::hideWidget(bool isHide)
         ui->attentionLabel->hide();
     }else{
         ui->attentionBtn->show();
-        ui->attentionCountLabel->show();
+        ui->attentionLabel->show();
         ui->attentionCountLabel->show();
         ui->fansCountLabel->show();
         ui->fansLabel->show();

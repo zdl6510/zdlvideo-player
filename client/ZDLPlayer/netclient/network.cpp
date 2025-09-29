@@ -751,9 +751,73 @@ void NetClient::delAttention(const QString &userId)
             return ;
         }
 
-        // 发射信号 通知界面更新
+        // 发射信号 通知界面更新，取消关注
         emit dataCenter->delAttentionDone(userId);
         LOG() << "/HttpService/delAttention 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::getAuthcode(const QString &phoneNum)
+{
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["phoneNumber"] = phoneNum;
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/getCode", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "getCode, 错误原因 " << reason;
+            return ;
+        }
+
+        // 发射信号 通知界面更新验证码
+        auto resultJson = replyObj["result"].toObject();
+        QString authcodeId = resultJson["codeId"].toString();
+
+        emit dataCenter->getAuthcodeDone(authcodeId);
+        LOG() << "/HttpService/getCode 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+// 短信登录
+void NetClient::loginWithMessage(const QString &phoneNum, const QString &authCode, const QString &authcodeId)
+{
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["phoneNumber"] = phoneNum;
+    reqBody["verifyCode"] = authCode;
+    reqBody["codeId"] = authcodeId;
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/vcodeLogin", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "vcodeLogin, 错误原因 " << reason;
+            emit dataCenter->loginWithMessageFailed(reason);
+            return ;
+        }
+
+        // 发射信号 通知界面更新验证码
+        emit dataCenter->loginWithMessageDone();
+        LOG() << "/HttpService/vcodeLogin 成功, requestId = " << replyObj["requestId"].toString();
     });
 }
 

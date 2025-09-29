@@ -60,7 +60,10 @@ public:
     void newAttention(const QString& userId);
     // 取消关注
     void delAttention(const QString& userId);
-
+    // 获取验证码
+    void getAuthcode(const QString& phoneNum);
+    // 用短信登录
+    void loginWithMessage(const QString &phoneNum, const QString &authCode, const QString &authcodeId);
 private:
 
     // 用于生成 uuid
