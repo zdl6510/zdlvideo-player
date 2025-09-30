@@ -1237,7 +1237,7 @@ QHttpServerResponse HttpServer::vcodeLogin(const QHttpServerRequest &request)
 
     int errorCode = 0;
     QString errorMsg;
-    if(phoneNum != "15012345678"){
+    if(phoneNum != "19183751812"){
         errorCode = 600;
         errorMsg = "手机号输入有误";
     }
@@ -1282,7 +1282,7 @@ QHttpServerResponse HttpServer::passwdLogin(const QHttpServerRequest &request)
 
     int errorCode = 0;
     QString errorMsg;
-    if(phoneNum != "15012345678"){
+    if(phoneNum != "19183751812"){
         errorCode = 603;
         errorMsg = "手机号输入有误";
     }

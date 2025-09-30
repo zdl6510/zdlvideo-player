@@ -1,6 +1,7 @@
 #include "datacenter.h"
+#include <QDir>
 #include "../netclient/network.h"
-
+#include <QStandardPaths>
 namespace model {
 
 DataCenter* DataCenter::instance = nullptr;
@@ -25,6 +26,66 @@ const KindAndTag *DataCenter::getKindAndTagClassPtr()
 DataCenter::~DataCenter()
 {
     delete kindAndTag;
+}
+
+void model::DataCenter::initDataFile()
+{
+    // 构造出要保存文件的路径 保存到文件的appdata目录
+    QString basePath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QString filePath = basePath + "/ZDLPlayer.json";
+    //检测路径是否存在
+    QDir dir;
+    if (!dir.exists(filePath)){
+        dir.mkpath(filePath);
+    }
+
+    // 在构造好的路径中创建文件
+    QFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    {
+        LOG() << "打开文件失败" << file.errorString();
+        return ;
+    }
+    // 打开文件成功
+    QString data = "{\n\n}";
+    file.write(data.toUtf8());
+    file.close();
+}
+
+void DataCenter::saveDataFile()
+{
+    QString basePath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QString filePath = basePath + "/ZDLPlayer.json";
+    QFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    {
+        LOG() << "打开文件失败" << file.errorString();
+        return ;
+    }
+    // 按照json的方式写入
+    // seessionId
+    QJsonObject jsonObj;
+    jsonObj["loginSessionId"] = loginSessionId;
+    // 用户信息类型： 用户类型 和 用户身份
+    QJsonArray roleTypeArray;
+    for (auto& role : myselfInfo->roleType)
+    {
+        roleTypeArray.append(role);
+    }
+    jsonObj["roleType"] = roleTypeArray;
+
+    QJsonArray identityTypeArray;
+    for (auto& id : myselfInfo->identityType)
+    {
+        identityTypeArray.append(id);
+    }
+    jsonObj["identityType"] = roleTypeArray;
+    file.close();
+}
+
+void DataCenter::loadDataFile()
+{
+
 }
 
 void model::DataCenter::setSessionId(const QString sessionId)
@@ -271,6 +332,11 @@ void model::DataCenter::getAuthcodeAsync(const QString &phoneNum)
 void model::DataCenter::loginWithMessageAsync(const QString &phoneNum, const QString &authCode, const QString &authcodeId)
 {
     httpClient.loginWithMessage(phoneNum, authCode, authcodeId);
+}
+
+void DataCenter::loginWithPasswdAsync(const QString &phoneNum, const QString &passwd)
+{
+    httpClient.loginWithPasswd(phoneNum, passwd);
 }
 
 void model::DataCenter::setMyselfInfo(const QJsonObject &myselfJson)

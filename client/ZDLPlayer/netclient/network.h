@@ -64,6 +64,8 @@ public:
     void getAuthcode(const QString& phoneNum);
     // 用短信登录
     void loginWithMessage(const QString &phoneNum, const QString &authCode, const QString &authcodeId);
+    //使用密码登录
+    void loginWithPasswd(const QString& phoneNum, const QString& passwd);
 private:
 
     // 用于生成 uuid

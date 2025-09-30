@@ -18,6 +18,13 @@ public:
     // 析构函数
     ~DataCenter();
 
+    // 初始化数据文件
+    void initDataFile();
+    // 存储数据到文件
+    void saveDataFile();
+    // 从文件中加载数据到内存
+    void loadDataFile();
+
     // 获取和设置sessionId
     void setSessionId(const QString sessionId);
     const QString & getLoginSessionId()const ;                                                                                                                                                                                             ion() const;                                 ;
@@ -132,6 +139,8 @@ public:
     void getAuthcodeAsync(const QString& phoneNum);
     // 短信登录
     void loginWithMessageAsync(const QString& phoneNum, const QString& authCode, const QString& authcodeId);
+    // 密码登录
+    void loginWithPasswdAsync(const QString& phoneNum, const QString& passwd);
 signals:
     void helloDone();
     void pingDone();
@@ -176,6 +185,10 @@ signals:
     void loginWithMessageDone();
     // 短信登录失败
     void loginWithMessageFailed(const QString& err);
+    // 密码登录成功
+    void loginWithPasswdDone();
+    // 密码登录失败
+    void loginWithPasswdFailed(const QString& err);
 };
 }
 

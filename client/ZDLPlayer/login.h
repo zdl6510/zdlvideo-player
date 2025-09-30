@@ -32,11 +32,15 @@ private slots:
     void onMessageBtnClicked();
     void setDropShadow();
     void onAuthcodeBtnClicked();
-
-    // 获取短信验证成功
-    void onAuthcodeDone(const QString& authcodeId);
     // 登录注册按钮点击之后
     void onLoginAndRegisterBtnClicked();
+    // 立即注册按钮
+    void onRegisterBtnClicked();
+    // 获取短信验证成功
+    void onAuthcodeDone(const QString& authcodeId);
+    // 密码登录
+    void onLoginNowBtnClicked();
+
 signals:
     void loginSuccess();
     void loginFailed();

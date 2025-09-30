@@ -821,6 +821,37 @@ void NetClient::loginWithMessage(const QString &phoneNum, const QString &authCod
     });
 }
 
+void NetClient::loginWithPasswd(const QString &phoneNum, const QString &passwd)
+{
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["phoneNumber"] = phoneNum;
+    reqBody["password"] = passwd;
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/passwdLogin", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "passwdLogin, 错误原因 " << reason;
+            emit dataCenter->loginWithPasswdFailed(reason);
+            return ;
+        }
+
+        // 发射信号 通知界面更新验证码
+        emit dataCenter->loginWithPasswdDone();
+        LOG() << "/HttpService/passwdLogin 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
 QNetworkReply *NetClient::sendHttpRequest(const QString &resourcePath, QJsonObject &reqBody)
 {
     reqBody["requestId"] = makeRquestID();

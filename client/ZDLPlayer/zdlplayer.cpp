@@ -62,8 +62,8 @@ void ZDLPlayer::InitUI()
     //设置窗口的图标
     setWindowIcon(QIcon(":/images/homePage/logo.png"));
 
-    // 给窗口添加阴影效果
-    //! 注意：边框阴影生效还有两个前提，宿主窗口必须没有边框，宿主窗口必须透明
+    // // 给窗口添加阴影效果
+    // //! 注意：边框阴影生效还有两个前提，宿主窗口必须没有边框，宿主窗口必须透明
     auto dropShadow = new QGraphicsDropShadowEffect(this);
     dropShadow->setColor(Qt::black);
     dropShadow->setBlurRadius(5);
