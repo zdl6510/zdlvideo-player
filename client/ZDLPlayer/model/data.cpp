@@ -187,9 +187,9 @@ void UserInfo::loadUserInfo(const QJsonObject &userInfoJson)
     auto identityTypeArray = userInfoJson["identityType"].toArray();
     for (int i = 0; i < identityTypeArray.size(); i++)
     {
-        roleType.append(identityTypeArray[i].toInt());
+        identityType.append(identityTypeArray[i].toInt());
     }
-    ; // 身份类型： B端用户 C端用户
+     // 身份类型： B端用户 C端用户
     likeCount =userInfoJson["likeCount"].toInteger() ;  // 点赞量
     playCount = userInfoJson["playCount"].toInteger();  //播放量
     followedCount = userInfoJson["followedCount"].toInteger();// 关注数

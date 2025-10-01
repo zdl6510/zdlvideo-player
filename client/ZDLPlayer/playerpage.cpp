@@ -5,7 +5,6 @@
 #include <QPoint>
 #include <QMouseEvent>
 #include <QShortcut>
-#include "login.h"
 #include "toast.h"
 #include "./model/DataCenter.h"
 #include "zdlplayer.h"
@@ -21,7 +20,7 @@ PlayerPage::PlayerPage(model::VideoInfo& videoInfo, QWidget *parent)
 
     volumeBox = new Volume(this);
     mpvplayer = new MpvPlayer(ui->screen);
-
+    login = new Login();
     updateVideoInfoUI();
 
     /*************设置快捷键, 空格快捷键--> 播放和暂停切换**************************/
@@ -79,7 +78,7 @@ PlayerPage::PlayerPage(model::VideoInfo& videoInfo, QWidget *parent)
             return ;
         }
         if (isLike)
-            {
+        {
             ui->likeImageBtn->setStyleSheet("border-image:url(:/images/PlayPage/dianzan.png);");
         }else{
             ui->likeImageBtn->setStyleSheet("border-image:url(:/images/PlayPage/quxiaodianzan.png);");
@@ -95,6 +94,7 @@ PlayerPage::~PlayerPage()
 {
     delete ui;
     delete mpvplayer;
+    delete login;
 }
 
 void PlayerPage::mousePressEvent(QMouseEvent *event)
@@ -171,9 +171,13 @@ void PlayerPage::onlikeImageBtnClicked()
     // auto loginPage = new Login();
     // loginPage->exec();
     // Toast::showMessage("用户对视频点赞");
-
-    auto login = new Login();
-    Toast::showMessage("先登录，登录完成之后才能点赞", login);
+    auto datacenter = model::DataCenter::getInstance();
+    auto myselfInfo = datacenter->getMyselfInfo();
+    if (myselfInfo->isTempUser())
+    {
+        Toast::showMessage("先登录，登录完成之后才能点赞", login);
+        return ;
+    }
 
     isLike = !isLike;
     if (isLike)
@@ -264,13 +268,23 @@ void PlayerPage::onBulletScreenBtnClicked()
 void PlayerPage::onSendBulletScreenBtnClicked(const QString &text)
 {
     // 在这之前还需要有一个重要的条件，就是用户必须要登录才能够发送数据
+    auto datacenter = model::DataCenter::getInstance();
+    auto myselfInfo = datacenter->getMyselfInfo();
+    if (myselfInfo->isTempUser())
+    {
+        Toast::showMessage("先登录，登录完成之后才能发送弹幕", login);
+        return ;
+    }
 
     if (!isBullet){
         // 如果弹幕窗口关闭
         Toast::showMessage("请打开弹幕开关....");
         return ;
     }
-
+    if (text.isEmpty()){
+        Toast::showMessage("请先输入弹幕信息");
+        return ;
+    }
     // 构造我们在界面显示额度弹幕元素
     BulletScreenItem* bsItem = new BulletScreenItem(top);
     bsItem->setBulletScreenText(text);
@@ -284,7 +298,6 @@ void PlayerPage::onSendBulletScreenBtnClicked(const QString &text)
     barrageInfo.text = text;
     barrageInfo.userId = videoInfo.userId;
     //barrageInfo.barrageId
-    auto datacenter = model::DataCenter::getInstance();
     datacenter->loadBarrageAsync(videoInfo.videoId, barrageInfo);
 
 }
@@ -434,7 +447,7 @@ void PlayerPage::showBulletScreen()
 
             // 还需要给弹幕设置动画属性, 需要
             bsItem->setBulletScreenAnimation(xBottom + 2 * 18, duartion);
-             // LOG() << bsInfo._playTime << ":" << bsInfo._text << ":" << bsItem->imageLabel->x();
+            // LOG() << bsInfo._playTime << ":" << bsInfo._text << ":" << bsItem->imageLabel->x();
             // 同一行间隔4个汉字，因为每个汉字的大小为18px
             xBottom += 4 * 18 + bsItem->width();
         }

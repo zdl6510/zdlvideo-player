@@ -203,6 +203,7 @@ void MyselfWidget::onNickNameBtnClicked()
     auto myselfInfo = datacenter->getMyselfInfo();
     if (myselfInfo->isTempUser())
     {
+        login->reset();
         login->show();
     }
 }
@@ -217,9 +218,38 @@ void MyselfWidget::onQuitBtnClicked()
     // 如果用户选择确定退出
     if (confirmDlg.isConfirm())
     {
-        LOG() << "退出登录";
+        // 给服务器发送退出登录的请求
+        auto datacenter = model::DataCenter::getInstance();
+        datacenter->logoutAsync();
     }
+}
 
+void MyselfWidget::logoutDone()
+{
+    // 清空界面上的数据, 以及datacenter上的数据
+    clearVideoList();
+    auto datacenter = model::DataCenter::getInstance();
+    datacenter->getVideoListPtr()->clearVideoList();
+
+    // 将当前用户设置为临时用户
+    datacenter->bulidTempUserInfo();
+    loadMyself();
+
+    // 注意界面上的系统界面和按钮要隐藏
+    ZDLPlayer::getInstance()->showSystemPageBtn(false);
+}
+
+void MyselfWidget::setNicknameDone(const QString &nickname)
+{
+    // 修改界面上的昵称
+    ui->nicknameBtn->setText(nickname);
+    ui->nicknameBtn->adjustSize();
+    auto rect = ui->nicknameBtn->geometry();
+    ui->setBtn->move(rect.x() + ui->nicknameBtn->width() + 8, rect.y());
+    // 修改datacenter中的数据
+    auto datacenter = model::DataCenter::getInstance();
+    auto myselfInfo = datacenter->getMyselfInfo();
+    myselfInfo->nickName = nickname;
 }
 void MyselfWidget::initUi()
 {
@@ -289,6 +319,16 @@ void MyselfWidget::initSlots()
         dataCenter->clearUserInfo();
         loadMyself();
     });
+
+    // 退出登录信号的绑定
+    connect(dataCenter, &model::DataCenter::logoutDone, this, &MyselfWidget::logoutDone);
+
+    connect(dataCenter, &model::DataCenter::setPasswdDone, this, [=](){
+        LOG() << "修改密码成功";
+    });
+
+    // 修改昵称成功
+    connect(dataCenter, &model::DataCenter::setNicknameDone, this, &MyselfWidget::setNicknameDone);
 }
 
 void MyselfWidget::hideWidget(bool isHide)

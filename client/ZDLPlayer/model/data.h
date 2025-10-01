@@ -143,7 +143,7 @@ enum RoleType{
 };
 // 身份类型
 enum indentityType{
-    CUser,  // C端用户
+    CUser = 1,  // C端用户
     BUser   // B段用户
 };
 

@@ -1,10 +1,11 @@
 #include "util.h"
 #include "barrageedit.h"
-
+#include "toast.h"
+#include "./model/datacenter.h"
 barrageEdit::barrageEdit(QWidget *parent)
     : QLineEdit{parent}
 {
-
+    login = new Login();
     // 设置编辑框的尺寸
     setFixedSize(1030, 32);
     setPlaceholderText("这个视频在说什么");
@@ -30,10 +31,44 @@ barrageEdit::barrageEdit(QWidget *parent)
 
     sendBtn->move(width() - sendBtn->width() - 2, 2);
     connect(sendBtn, &QPushButton::clicked, this, &barrageEdit::onSendBtnClicked);
+
+    connect(login, &Login::loginSuccess, this, [=](){
+        setPlaceholderText("发个友善的弹幕~~~");
+        sendBtn->setText("发送");
+    });
+
+}
+
+void barrageEdit::mousePressEvent(QMouseEvent *event)
+{
+    // 当用户点击弹幕编辑框时，我们需要显示用户是否登录
+    // 如果是临时用户就需要显示让用户登录
+    auto datacenter = model::DataCenter::getInstance();
+    auto myselfInfo = datacenter->getMyselfInfo();
+    if (myselfInfo->isTempUser()){
+        if (this->placeholderText() != "请先登录或注册!"){
+        this->setPlaceholderText("请先登录或注册!");
+        sendBtn->setText("登录");
+        }else{
+
+            Toast::showMessage("请先登录或注册!", login);
+        }
+    }
+
 }
 
 void barrageEdit::onSendBtnClicked()
 {
-    LOG() << "发送弹幕" << text();
-    emit sendBulletScreen(text());
+    if (sendBtn->text() == "登录")
+    {
+        Toast::showMessage("请先登录或注册!", login);
+    }else{
+        if (text().isEmpty())
+        {
+            Toast::showMessage("请先输入弹幕内容！");
+            return ;
+        }
+        emit sendBulletScreen(text());
+    }
+
 }

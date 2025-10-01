@@ -41,7 +41,7 @@ public:
     VideoList* getUserVideoList();
     // 获取和设置当前用户的信息
     void setMyselfInfo(const QJsonObject& myselfJson);
-    const UserInfo* getMyselfInfo() const;
+    UserInfo* getMyselfInfo() ;
     // 获取和设置其他用户的信息
     void setOtherUserInfo(const QJsonObject& otherJson);
     UserInfo* getOtherInfo();
@@ -141,6 +141,14 @@ public:
     void loginWithMessageAsync(const QString& phoneNum, const QString& authCode, const QString& authcodeId);
     // 密码登录
     void loginWithPasswdAsync(const QString& phoneNum, const QString& passwd);
+    // session登录
+    void loginSeesionAsync();
+    // 退出登录
+    void logoutAsync();
+    // 设置密码
+    void setPasswdAsync(const QString& passwd);
+    // 设置昵称
+    void setNicknameAsync(const QString& nickname);
 signals:
     void helloDone();
     void pingDone();
@@ -189,6 +197,16 @@ signals:
     void loginWithPasswdDone();
     // 密码登录失败
     void loginWithPasswdFailed(const QString& err);
+    // session登录成功
+    void loginSessionDone(bool isTemper);
+    // session登录失败
+    void loginSessionFailed(const QString& errorInfo);
+    // 退出登录成功
+    void logoutDone();
+    // 设置密码成功
+    void setPasswdDone();
+    // 设置昵称成功
+    void setNicknameDone(const QString& nickname);
 };
 }
 

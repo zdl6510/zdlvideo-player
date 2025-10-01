@@ -84,6 +84,10 @@ private slots:
     void onNickNameBtnClicked();
     // 退出登录
     void onQuitBtnClicked();
+    // 退出登录成功
+    void logoutDone();
+    // 修改昵称成功
+    void setNicknameDone(const QString& nickname);
 };
 
 #endif // MYSELFWIDGET_H

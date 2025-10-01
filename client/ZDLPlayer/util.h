@@ -61,9 +61,10 @@ inline static QIcon makeCircleIcon(const QByteArray& imageData, int radius = 30)
 {
     QPixmap pixmap;
     pixmap.loadFromData(imageData);
-    if (pixmap.isNull()) {return QIcon();}
+    if (pixmap.isNull() == true) {return QIcon();}
     // 对图片进行缩放 -- IgnoreAspectRatio 忽略宽高比
     // --SmoothTransformation 平滑的图像拉伸算法
+
     pixmap = pixmap.scaled(radius * 2, radius * 2, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     QIcon icon(pixmap);
 
@@ -141,4 +142,5 @@ static QString int2String2(int64_t value)
         return QString::asprintf("%.2lf万", value / 1000.0);
     }
 }
+
 #endif // UTIL_H

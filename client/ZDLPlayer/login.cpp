@@ -64,6 +64,14 @@ Login::~Login()
 {
     delete ui;
 }
+
+void Login::reset()
+{
+    ui->accountNum->setText("");
+    ui->passwdNum->setText("");
+    ui->authCode->setText("");
+    ui->phoneNum->setText("");
+}
 void Login::setDropShadow()
 {
     // 给窗口添加阴影效果

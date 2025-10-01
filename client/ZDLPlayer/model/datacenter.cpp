@@ -26,6 +26,7 @@ const KindAndTag *DataCenter::getKindAndTagClassPtr()
 DataCenter::~DataCenter()
 {
     delete kindAndTag;
+    saveDataFile();
 }
 
 void model::DataCenter::initDataFile()
@@ -33,10 +34,11 @@ void model::DataCenter::initDataFile()
     // 构造出要保存文件的路径 保存到文件的appdata目录
     QString basePath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QString filePath = basePath + "/ZDLPlayer.json";
+    LOG() << filePath;
     //检测路径是否存在
     QDir dir;
-    if (!dir.exists(filePath)){
-        dir.mkpath(filePath);
+    if (!dir.exists(basePath)){
+        dir.mkpath(basePath);
     }
 
     // 在构造好的路径中创建文件
@@ -79,12 +81,61 @@ void DataCenter::saveDataFile()
     {
         identityTypeArray.append(id);
     }
-    jsonObj["identityType"] = roleTypeArray;
+    jsonObj["identityType"] = identityTypeArray;
+    // 将json写入到文件中
+    QJsonDocument jsonDoc(jsonObj);
+    QString data = jsonDoc.toJson();
+    file.write(data.toUtf8());
     file.close();
 }
 
 void DataCenter::loadDataFile()
 {
+    QString basePath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QString filePath = basePath + "/ZDLPlayer.json";
+    LOG() << "load file: " << filePath;
+    // 判断文件是否存在不存在就创建
+    QFileInfo fileInfo(filePath);
+    if (fileInfo.exists() == false)
+    {
+        initDataFile();
+    }
+
+    // 已读的形式打开文件
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        LOG() << "打开文件失败";
+        return ;
+    }
+    // 读取文件内容
+    // 解析为 json
+    QJsonDocument jsonDoc = QJsonDocument::fromJson(file.readAll());
+    if (jsonDoc.isNull()){
+        LOG() << "解析json失败！ Json格式有误！";
+        return ;
+    }
+
+    // 将json解析出来
+    auto jsonObj = jsonDoc.object();
+    // 先解析 sessionId
+    loginSessionId = jsonObj["loginSessionId"].toString();
+    //roleType
+    if (!myselfInfo){
+        myselfInfo = new UserInfo();
+    }
+    auto roleTypeArray = jsonObj["roleType"].toArray();
+    for (int i = 0; i < roleTypeArray.size(); i++)
+    {
+        myselfInfo->roleType.append(roleTypeArray[i].toInt());
+    }
+
+    // identityType
+    auto identityTypeArray = jsonObj["identityType"].toArray();
+    for (int i = 0; i < identityTypeArray.size(); i++)
+    {
+        myselfInfo->identityType.append(identityTypeArray[i].toInt());
+    }
 
 }
 
@@ -224,6 +275,11 @@ void DataCenter::downLoadVideoAsync(const QString &videoFileId)
     httpClient.downloadVideo(videoFileId);
 }
 
+void model::DataCenter::uploadVideoAsync(const QString &videpPath)
+{
+
+}
+
 QHash<int64_t, QList<BarrageInfo> > &DataCenter::getBarrageData()
 {
     // printHash(barrages);
@@ -339,6 +395,26 @@ void DataCenter::loginWithPasswdAsync(const QString &phoneNum, const QString &pa
     httpClient.loginWithPasswd(phoneNum, passwd);
 }
 
+void model::DataCenter::loginSeesionAsync()
+{
+    httpClient.loginSeesion();
+}
+
+void model::DataCenter::logoutAsync()
+{
+    httpClient.logout();
+}
+
+void DataCenter::setPasswdAsync(const QString &passwd)
+{
+    httpClient.setPasswd(passwd);
+}
+
+void DataCenter::setNicknameAsync(const QString &nickname)
+{
+    httpClient.setNickname(nickname);
+}
+
 void model::DataCenter::setMyselfInfo(const QJsonObject &myselfJson)
 {
     if (!this->myselfInfo){
@@ -347,7 +423,7 @@ void model::DataCenter::setMyselfInfo(const QJsonObject &myselfJson)
     myselfInfo->loadUserInfo(myselfJson);
 }
 
-const UserInfo *model::DataCenter::getMyselfInfo() const
+UserInfo *model::DataCenter::getMyselfInfo()
 {
     return myselfInfo;
 }
@@ -386,7 +462,8 @@ DataCenter::DataCenter(QObject *parent)
     : QObject{parent},
     httpClient(this)
 {
-
+    // 将文件中的数据读取到 datacenter
+    loadDataFile();
 }
 
 }

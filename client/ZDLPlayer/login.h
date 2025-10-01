@@ -16,7 +16,7 @@ class Login : public QDialog
 public:
     explicit Login(QWidget *parent = nullptr);
     ~Login();
-
+    void reset();
 private:
     Ui::Login *ui;
     QPoint dragPos;

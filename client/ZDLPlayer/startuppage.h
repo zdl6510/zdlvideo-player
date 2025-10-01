@@ -15,6 +15,7 @@ private:
 
 private:
     bool loginSuccess = false;
+    bool mySelfInfoSuccess = false;
 signals:
 };
 

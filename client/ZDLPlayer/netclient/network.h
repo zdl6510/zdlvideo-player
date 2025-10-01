@@ -66,6 +66,14 @@ public:
     void loginWithMessage(const QString &phoneNum, const QString &authCode, const QString &authcodeId);
     //使用密码登录
     void loginWithPasswd(const QString& phoneNum, const QString& passwd);
+    // 使用seesion登录
+    void loginSeesion();
+    // 退出登录
+    void logout();
+    // 设置密码
+    void setPasswd(const QString& );
+    // 设置昵称
+    void setNickname(const QString& nickname);
 private:
 
     // 用于生成 uuid

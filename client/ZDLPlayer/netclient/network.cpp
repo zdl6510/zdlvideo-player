@@ -852,6 +852,130 @@ void NetClient::loginWithPasswd(const QString &phoneNum, const QString &passwd)
     });
 }
 
+void NetClient::loginSeesion()
+{
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/sessionLogin", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "sessionLogin, 错误原因 " << reason;
+            emit dataCenter->loginSessionFailed(reason);
+            return ;
+        }
+
+        // 发射信号 通知界面更新验证码
+        auto resultJson = replyObj["result"].toObject ();
+        bool isTemper = resultJson["isGuest"].toBool();
+        emit dataCenter->loginSessionDone(isTemper);
+        LOG() << "/HttpService/sessionLogin 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::logout()
+{
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/logout", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "logout, 错误原因 " << reason;
+            emit dataCenter->loginSessionFailed(reason);
+            return ;
+        }
+
+        // 发射信号 通知界面更新验证码
+        auto resultJson = replyObj["result"].toObject ();
+        auto sessionId = resultJson["sessionId"].toString();
+        dataCenter->setSessionId(sessionId);
+        emit dataCenter->logoutDone();
+        LOG() << "/HttpService/logout 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::setPasswd(const QString& passwd)
+{
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["password"] = passwd;
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/setPassword", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "setPassword, 错误原因 " << reason;
+            emit dataCenter->loginSessionFailed(reason);
+            return ;
+        }
+
+        emit dataCenter->setPasswdDone();
+        LOG() << "/HttpService/setPassword 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::setNickname(const QString &nickname)
+{
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["nickname"] = nickname;
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/setNickname", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "setNickname, 错误原因 " << reason;
+            emit dataCenter->loginSessionFailed(reason);
+            return ;
+        }
+
+        emit dataCenter->setNicknameDone(nickname);
+        LOG() << "/HttpService/setNickname 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::uploadVideo(const QString &videoFileId)
+{
+
+}
+
 QNetworkReply *NetClient::sendHttpRequest(const QString &resourcePath, QJsonObject &reqBody)
 {
     reqBody["requestId"] = makeRquestID();

@@ -80,6 +80,29 @@ void ZDLPlayer::InitUI()
     ui->sysPageBtn->setImageAndText(":/images/homePage/admin.png", "系统", StackedWidgetPage::adminpage);
     ui->myPaegBtn->setTextColor("#999999");
     ui->myPaegBtn->setImageAndText(":/images/homePage/wode.png", "我的", StackedWidgetPage::mypage);
+    // 默认显示首页
+    ui->stackedWidget->setCurrentIndex(homepage);
+    // 如果当前用户是管理员那么需要显示系统页面
+    auto datacenter = model::DataCenter::getInstance();
+    auto myselfInfo = datacenter->getMyselfInfo();
+    if (myselfInfo->isBUser()){
+        ui->sysPageBtn->show();
+    }else{
+        ui->sysPageBtn->hide();
+    }
+}
+
+void ZDLPlayer::connectSignalAndSlot()
+{
+    // 两个按钮的信号 minBtn and quitBtn
+    connect(ui->minBtn, &QPushButton::clicked, this, &QWidget::showMinimized);
+    connect(ui->quitBtn, &QPushButton::clicked, this, [=](){
+        // 在销毁之前还需将数据保存到文件，即要提前调用datacenter的析构函数
+        auto datacenter = model::DataCenter::getInstance();
+        delete datacenter;
+
+        this->close();
+    });
     connect(ui->homePageBtn, &PageSwitchButton::switchPage, this, &ZDLPlayer::onSwitchPage);
     connect(ui->myPaegBtn, &PageSwitchButton::switchPage, this, &ZDLPlayer::onSwitchPage);
     connect(ui->sysPageBtn, &PageSwitchButton::switchPage, this, &ZDLPlayer::onSwitchPage);
@@ -93,13 +116,6 @@ void ZDLPlayer::InitUI()
         LOG() << "由上传视频界面切换到我的界面";
         onSwitchPage(pageId);
     });
-}
-
-void ZDLPlayer::connectSignalAndSlot()
-{
-    // 两个按钮的信号 minBtn and quitBtn
-    connect(ui->minBtn, &QPushButton::clicked, this, &QWidget::showMinimized);
-    connect(ui->quitBtn, &QPushButton::clicked, this, &QWidget::close);
 }
 
 void ZDLPlayer::mousePressEvent(QMouseEvent *event)

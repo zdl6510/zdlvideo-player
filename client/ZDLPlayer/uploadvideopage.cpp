@@ -93,6 +93,7 @@ void UploadVideoPage::onChangeBtnClicked()
     }
     QPixmap pixmap(fileName);
     // 进行伸缩变形
+    if (pixmap.isNull()) return ;
     pixmap = pixmap.scaled(ui->imageLabel->size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     ui->imageLabel->setPixmap(pixmap);
 }
