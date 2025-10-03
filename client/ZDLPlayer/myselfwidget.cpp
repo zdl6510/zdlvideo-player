@@ -477,7 +477,7 @@ void MyselfWidget::onAvatarBtnClicked()
     // ui->avatarbtn->setIcon(makeCircleIcon(fileData, ui->avatarbtn->width() / 2));
     // 4.将图片数据上传到服务器
     datacenter = model::DataCenter::getInstance();
-    datacenter->uploadPhotoAsync(fileData);
+    datacenter->uploadPhotoAsync(fileData, ui->avatarbtn);
 }
 
 void MyselfWidget::onSettingBtnClicked()
@@ -507,8 +507,11 @@ void MyselfWidget::onUploadBtnClicked()
         return ;
     }
     // 上传视频
+    auto datacenter = model::DataCenter::getInstance();
+    datacenter->uploadVideoAsync(fileName);
+
     // 切换到上传视频页面
-    emit switchUploadVideoPage(uploadPage);
+    emit switchUploadVideoPage(uploadPage, fileName);
 
 }
 
@@ -584,8 +587,11 @@ void MyselfWidget::getAvatarDone(const QString &fileId, const QByteArray &avatar
     }
 }
 
-void MyselfWidget::uploadAvatarDone1(const QString &fileId)
+void MyselfWidget::uploadAvatarDone1(const QString &fileId, QWidget* whichPage)
 {
+    if (whichPage != ui->avatarbtn){
+        return ;
+    }
     // 上传图片已经成功，此时需要使用fileId修稿服务器上的用户信息上的头像Id;
     // 发送修改用户头像的id的请求
     auto datacenter = model::DataCenter::getInstance();

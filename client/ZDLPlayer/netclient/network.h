@@ -1,6 +1,6 @@
 #ifndef NETWORK_H
 #define NETWORK_H
-
+#include <QUrlQuery>
 #include <QObject>
 #include <QNetworkAccessManager>
 #include <QJsonDocument>
@@ -34,9 +34,11 @@ public:
     // 获取下载的图片
     void downLoadPhoto(const QString& photoFileId);
     // 上传图片
-    void uploadPhoto(const QByteArray& photoData);
+    void uploadPhoto(const QByteArray& photoData,  QWidget* whichPage);
     // 下载m3u8
     void downloadVideo(const QString& videoFileId);
+    // 上传视频
+    void uploadVideo(const QString& videoPath);
     // 下载弹幕数据
     void getVideoBarrage(const QString& videoId);
     // 跟新视频的返回值
@@ -74,6 +76,8 @@ public:
     void setPasswd(const QString& );
     // 设置昵称
     void setNickname(const QString& nickname);
+    // 上传视频的描述
+    void uploadVideoDesc(const model::videoDesc& videoDesc);
 private:
 
     // 用于生成 uuid

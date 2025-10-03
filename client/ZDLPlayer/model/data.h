@@ -174,5 +174,20 @@ public:
     // 构建临时用户信息
     void buildTempUserInfo();
 };
+/////////////////////////////////////////////////
+/// 上传视频时描述信息
+/////////////////////////////////////////////////
+///
+///
+struct videoDesc{
+    QString videoFileId;
+    QString photoFileId;
+    QString videoTitle;
+    QString videoDesc;
+    QString kind;
+    QList<QString> tags;
+    int64_t duration;
+};
+
 }
 #endif // DATA_H

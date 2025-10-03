@@ -96,9 +96,11 @@ public:
     // 下载图片
     void downLoadPhotoAsync(const QString& photoFileId);
     // 上传图片
-    void uploadPhotoAsync(const QByteArray& photoData);
+    void uploadPhotoAsync(const QByteArray& photoData, QWidget* whichPage);
     // 下载视频
     void downLoadVideoAsync(const QString& videoFileId);
+    // 上传视频
+    void uploadVideoAsync(const QString& videpPath);
     // 设置和获取弹幕数据
     QHash<int64_t, QList<BarrageInfo>>& getBarrageData() ;
     void setBarrageData(const QJsonArray& barrageArray);
@@ -149,6 +151,8 @@ public:
     void setPasswdAsync(const QString& passwd);
     // 设置昵称
     void setNicknameAsync(const QString& nickname);
+    // 新增上传视频描述
+    void uploadVideoDescAsync(const videoDesc& videoDesc);
 signals:
     void helloDone();
     void pingDone();
@@ -166,9 +170,11 @@ signals:
     // 下载图片完成
     void downLoadPhotoDone(const QString& photoFile, QByteArray imageData);
     // 上传图片成功
-    void uploadPhotoDone(const QString& fileId);
+    void uploadPhotoDone(const QString& fileId,  QWidget* whichPage);
     // 下载视频完成
     void downLoadVideoDone(const QString& m3u8path, const QString& videoFileId);
+    // 上传视频成功
+    void uploadVideoDone(const QString& videpPath);
     // 获取弹幕完成
     void getVideoBarrageDone(const QString& videoId);
     //
@@ -207,6 +213,8 @@ signals:
     void setPasswdDone();
     // 设置昵称成功
     void setNicknameDone(const QString& nickname);
+    // 新增上传视频描述完成
+    void uploadVideoDescDone();
 };
 }
 

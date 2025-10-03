@@ -1409,6 +1409,7 @@ QHttpServerResponse HttpServer::setNickname(const QHttpServerRequest &request)
 
 QHttpServerResponse HttpServer::newVideo(const QHttpServerRequest &request)
 {
+    LOG() << "get into newVideo fuction";
     // 1. 获取到请求中数据
     QJsonDocument docReq = QJsonDocument::fromJson(request.body());
     const QJsonObject& jsonReq = docReq.object();

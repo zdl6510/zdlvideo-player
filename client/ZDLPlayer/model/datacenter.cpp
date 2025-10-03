@@ -265,9 +265,9 @@ void model::DataCenter::downLoadPhotoAsync(const QString &photoFileId)
     httpClient.downLoadPhoto(photoFileId);
 }
 
-void model::DataCenter::uploadPhotoAsync(const QByteArray &photoData)
+void model::DataCenter::uploadPhotoAsync(const QByteArray &photoData,  QWidget* whichPage)
 {
-    httpClient.uploadPhoto(photoData);
+    httpClient.uploadPhoto(photoData, whichPage);
 }
 
 void DataCenter::downLoadVideoAsync(const QString &videoFileId)
@@ -277,7 +277,7 @@ void DataCenter::downLoadVideoAsync(const QString &videoFileId)
 
 void model::DataCenter::uploadVideoAsync(const QString &videpPath)
 {
-
+    httpClient.uploadVideo(videpPath);
 }
 
 QHash<int64_t, QList<BarrageInfo> > &DataCenter::getBarrageData()
@@ -413,6 +413,11 @@ void DataCenter::setPasswdAsync(const QString &passwd)
 void DataCenter::setNicknameAsync(const QString &nickname)
 {
     httpClient.setNickname(nickname);
+}
+
+void DataCenter::uploadVideoDescAsync(const videoDesc &videoDesc)
+{
+    httpClient.uploadVideoDesc(videoDesc);
 }
 
 void model::DataCenter::setMyselfInfo(const QJsonObject &myselfJson)

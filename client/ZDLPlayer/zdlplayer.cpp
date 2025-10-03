@@ -106,14 +106,12 @@ void ZDLPlayer::connectSignalAndSlot()
     connect(ui->homePageBtn, &PageSwitchButton::switchPage, this, &ZDLPlayer::onSwitchPage);
     connect(ui->myPaegBtn, &PageSwitchButton::switchPage, this, &ZDLPlayer::onSwitchPage);
     connect(ui->sysPageBtn, &PageSwitchButton::switchPage, this, &ZDLPlayer::onSwitchPage);
-    connect(ui->myPage, &MyselfWidget::switchUploadVideoPage, this, [=](int page){
-        LOG() << "切换界面" << page;
-        LOG() << "有我的界面切换到上传视频的界面";
+    connect(ui->myPage, &MyselfWidget::switchUploadVideoPage, this, [=](int page, const QString& filename){
+        ui->uploadVideoPage->setVideoTitle(filename);
         onSwitchPage(page);
     });
     connect(ui->uploadVideoPage, &UploadVideoPage::switchMyselfPage, this, [=](int pageId){
-        //
-        LOG() << "由上传视频界面切换到我的界面";
+
         onSwitchPage(pageId);
     });
 }

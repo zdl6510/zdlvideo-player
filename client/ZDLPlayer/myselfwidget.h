@@ -48,7 +48,7 @@ private:
 
 signals:
 
-    void switchUploadVideoPage(int pageIndex);
+    void switchUploadVideoPage(int pageIndex, const QString& videoPath);
 private:
     Ui::MyselfWidget *ui;
     QString userId; // 如果为空就是设置自己的信息，是其他的用户则信息不为空！！！
@@ -63,7 +63,7 @@ private slots:
     void getAvatarDone(const QString& fileId, const QByteArray& avatarData);
     // 注意：上传图片文件分为两个阶段完成
     // 1. 上传图片文件 --> 服务器返回fileId;
-    void uploadAvatarDone1(const QString& fileId);
+    void uploadAvatarDone1(const QString& fileId, QWidget* whichPage);
     // 2. 修改个人信息中的fileId;
     void uploadAvatarDone2();
     // 获取用户视频列表成功

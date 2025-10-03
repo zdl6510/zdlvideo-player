@@ -312,7 +312,7 @@ void NetClient::downLoadPhoto(const QString &photoFileId)
     });
 }
 
-void NetClient::uploadPhoto(const QByteArray &photoData)
+void NetClient::uploadPhoto(const QByteArray &photoData,  QWidget* whichPage)
 {
     // 1. 构造请求
     QString queryString;
@@ -344,7 +344,7 @@ void NetClient::uploadPhoto(const QByteArray &photoData)
         QJsonObject resultJson = replyObj["result"].toObject();
         const QString &fileId = resultJson["fileId"].toString();
 
-        emit dataCenter->uploadPhotoDone(fileId);
+        emit dataCenter->uploadPhotoDone(fileId, whichPage);
         LOG() << "uploadPhoto: 上传完成，requestId: " << requestId << ", fileId: " << fileId;
     });
 }
@@ -971,9 +971,98 @@ void NetClient::setNickname(const QString &nickname)
     });
 }
 
-void NetClient::uploadVideo(const QString &videoFileId)
+void NetClient::uploadVideoDesc(const model::videoDesc &videoDesc)
 {
+    // 1. 构造请求体
+    QJsonObject reqBody;
 
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+
+    // 构造视频信息的 json对象
+    QJsonObject videoInfoJson;
+    videoInfoJson["videoFileId"] = videoDesc.videoFileId;
+    videoInfoJson["photoFileId"] = videoDesc.photoFileId;
+    videoInfoJson["videoTitle"] = videoDesc.videoTitle;
+    videoInfoJson["duration"] = videoDesc.duration;
+    videoInfoJson["videoDesc"] = videoDesc.videoDesc;
+    auto kindAndTag = dataCenter->getKindAndTagClassPtr();
+    if (!videoDesc.kind.isEmpty()){
+        // 分类
+        videoInfoJson["videoType"] = kindAndTag->getKindId(videoDesc.kind);
+        // 标签 -- 联调时可能会出现问题
+        QJsonArray tagsArray;
+        for (auto& tag : videoDesc.tags){
+            tagsArray.append(kindAndTag->getTagId(videoDesc.kind, tag));
+        }
+
+        videoInfoJson["videoTag"] = tagsArray;
+    }
+    reqBody["videoInfo"] = videoInfoJson;
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/newVideo", reqBody);
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "newVideo, 错误原因 " << reason;
+            emit dataCenter->loginSessionFailed(reason);
+            return ;
+        }
+
+        emit dataCenter->uploadVideoDescDone();
+        LOG() << "/HttpService/newVideo 成功, requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::uploadVideo(const QString &videoPath)
+{
+    // 1. 构造请求
+    // QString queryString;
+    // queryString += "requestId=";
+    // queryString += makeRquestID();
+    // queryString += "&";
+    // queryString += "sessionId=";
+    // queryString += dataCenter->getLoginSessionId();
+    // 构建 URl对象，并设置Url的基础部分
+    QUrl url(HTTP_URL + "/HttpService/uploadVideo");
+    // 构建请求参数到查询对象中
+    QUrlQuery query;
+    query.addQueryItem("requestId", makeRquestID());
+    query.addQueryItem("sessionId", dataCenter->getLoginSessionId());
+    url.setQuery(query);
+
+    // 读取文件数据
+    auto videoData = loadFileToByteArray(videoPath);
+    // 2. 发送请求
+    QNetworkRequest httpReq(url);
+    httpReq.setHeader(QNetworkRequest::ContentTypeHeader, "multipart/form-data");
+    QNetworkReply* httpReply = httpClient.post(httpReq, videoData);
+    LOG() << "收到了uploadVideo请求";
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 解析响应
+        bool ok = false;
+        QString reason;
+        auto bodyObject = handleHttpResponse(httpReply, ok, reason);
+        if (ok == false){
+            LOG() << "uploadVideo 出错, " << reason;
+            httpReply->deleteLater();
+            return ;
+        }
+
+        // 解析文件ID
+        const QString requestId = bodyObject["requestId"].toString();
+        auto resultJson = bodyObject["result"].toObject();
+        auto fileId = resultJson["fileId"].toString();
+
+        emit dataCenter->uploadVideoDone(fileId);
+        httpReply->deleteLater();
+        LOG() << "uploadVideo: 上传完成，请求视频文件的ID: " << fileId << " request = " << requestId;
+    });
 }
 
 QNetworkReply *NetClient::sendHttpRequest(const QString &resourcePath, QJsonObject &reqBody)
