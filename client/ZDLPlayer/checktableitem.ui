@@ -167,7 +167,7 @@ line-height:16px;</string>
        <string>已审核</string>
       </property>
      </widget>
-     <widget class="QLabel" name="checkeLabel">
+     <widget class="QLabel" name="checkerLabel">
       <property name="geometry">
        <rect>
         <x>1004</x>

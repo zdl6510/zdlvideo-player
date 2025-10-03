@@ -625,7 +625,7 @@ void NetClient::setAvatar(const QString& fileId)
     });
 }
 
-void NetClient::getUserVideoList(const QString &userId, int pageIndex)
+void NetClient::getUserVideoList(const QString &userId, int pageIndex ,const QString& whichPage)
 {
     // 注意：修改用户的头像的 ID 之前，确保用户的头像已经上传服务器
     // 此时的fileId就是服务器返回的， 该图片的 Id
@@ -656,14 +656,24 @@ void NetClient::getUserVideoList(const QString &userId, int pageIndex)
             LOG() << "userVideoList, 错误原因 " << reason;
             return ;
         }
-
         // 将个人信息保存在 datacenter中
         auto resultJson = replyObj["result"].toObject();
-        dataCenter->setUserVideoList(resultJson);
+        if ("mypage" == whichPage){
+            dataCenter->setUserVideoList(resultJson);
+            // 发射信号 通知界面更新
+            emit dataCenter->getUserVideoListDone(userId, whichPage);
+            if (userId.isEmpty()){
+                LOG() << "/HttpService/userVideoList 获取当前用户视频列表成功, requestId = " << replyObj["requestId"].toString();
+            }else{
+                LOG() << "/HttpService/userVideoList 获取其他用户视频列表成功, requestId = " << replyObj["requestId"].toString();
+            }
+        }else if ("checkpage" == whichPage){
+            dataCenter->setStatusVideoList(resultJson);
+            emit dataCenter->getUserVideoListDone(userId, whichPage);
+            LOG() << "/HttpService/userVideoList 获取指定用户视频列表成功, requestId = " << replyObj["requestId"].toString();
+        }
 
-        // 发射信号 通知界面更新
-        emit dataCenter->getUserVideoListDone(userId);
-        LOG() << "/HttpService/userVideoList 成功, requestId = " << replyObj["requestId"].toString();
+
     });
 }
 

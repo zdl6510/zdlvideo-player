@@ -147,6 +147,11 @@ enum indentityType{
     BUser   // B段用户
 };
 
+// 管理员状态
+enum UserStatus{
+    Enable = 1, Disable
+};
+
 struct UserInfo{
 public:
     QString userId;
@@ -173,6 +178,8 @@ public:
     bool isTempUser() const;
     // 构建临时用户信息
     void buildTempUserInfo();
+    // 检测用户是否被禁用
+    bool isUserDisable()const ;
 };
 /////////////////////////////////////////////////
 /// 上传视频时描述信息

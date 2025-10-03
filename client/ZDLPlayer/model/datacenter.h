@@ -36,9 +36,7 @@ public:
 
     // 设置用户头像Id
     void setAvatar(const QString& fileId);
-    // 获取和设置用户的视频列表
-    void setUserVideoList(const QJsonObject& videoListJson);
-    VideoList* getUserVideoList();
+
     // 获取和设置当前用户的信息
     void setMyselfInfo(const QJsonObject& myselfJson);
     UserInfo* getMyselfInfo() ;
@@ -50,6 +48,14 @@ public:
 
     // 清除个人用户信息
     void clearUserInfo();
+
+    // 获取和设置用户的视频列表
+    void setUserVideoList(const QJsonObject& videoListJson);
+    VideoList* getUserVideoList();
+
+    // 获取和设置状态视频列表
+    void setStatusVideoList(const QJsonObject& videoListJson);
+    VideoList* getStatusVideoList();
 public:
     void printBarrages();
 private:
@@ -77,6 +83,8 @@ private:
 
     // 保存指定用户的视频列表： 我的视频列表 或 其他用户的视频列表
     VideoList* userVideoList = nullptr;
+    // 状态视频列表 --  给视频审核页面使用
+    VideoList* statusVideoList = nullptr;
 
 public:
     // 对应的请求方法
@@ -130,7 +138,7 @@ public:
 
     // 获取当前用户的视频列表
     // 当前用户或者是其他用户
-    void getUserVideoListAsync(const QString& usreId, int pageIndex);
+    void getUserVideoListAsync(const QString& usreId, int pageIndex, const QString& whichPage);
     // 删除视频
     void deleteVideoAsync(const QString& videoId);
     // 关注
@@ -186,7 +194,7 @@ signals:
     // 设置用户头像
     void setAvatarDone();
     // 获取用户视频列表完成
-    void getUserVideoListDone(const QString& usreId);
+    void getUserVideoListDone(const QString& usreId, const QString& whichPage);
     // 删除视频成功
     void deleteVideoDone(const QString& videoId);
     // 关注

@@ -136,7 +136,6 @@ void UploadVideoPage::onPlainEditTextChanged()
     if (wordCount <= totalCount)
     {
         ui->briefLeftWord->setText(QString::number(wordCount) + "/" + QString::number((totalCount)));
-
     }
     else
     {

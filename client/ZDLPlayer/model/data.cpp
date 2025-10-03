@@ -235,11 +235,16 @@ void UserInfo::buildTempUserInfo()
     playCount = 0;  //播放量
     followedCount = 0;// 关注数
     followerCount = 0;// 粉丝数
-    userStatus = 0; // 用户状态：管理员用户需要用到
+    userStatus = 1; // 用户状态：管理员用户需要用到
     isFollwoing = 0; // 是否被关注： 主要在其他的用户信息下会用到这样的数据
     userMemo = "";   // 用户备注信息：新增管理员时需要！！
     userCTime = ""; // 用户的创建时间
     avatarFileId = "";   // 用户头像Id
+}
+
+bool UserInfo::isUserDisable() const
+{
+    return UserStatus::Disable == userStatus;
 }
 
 

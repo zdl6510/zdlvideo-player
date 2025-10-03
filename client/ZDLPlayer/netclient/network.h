@@ -55,7 +55,7 @@ public:
     // 设置用户的头像Id
     void setAvatar(const QString& fileId);
     // 获取用户的视频列表
-    void getUserVideoList(const QString& usreId, int pageIndex);
+    void getUserVideoList(const QString& usreId, int pageIndex, const QString& whichPage);
     // 删除用户视频
     void deleteVideo(const QString& videoId);
     // 新关注

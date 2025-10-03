@@ -225,6 +225,36 @@ VideoList *model::DataCenter::getUserVideoList()
     return userVideoList;
 }
 
+void DataCenter::setStatusVideoList(const QJsonObject &videoListJson)
+{
+    getUserVideoList();
+    // 解析视频的信息
+    QJsonArray videoListArray = videoListJson["videoList"].toArray();
+    for (int i = 0; i < videoListArray.size(); i++)
+    {
+        // 解析出单个视频的信息
+        auto videoInfoJson = videoListArray[i].toObject();
+        VideoInfo videoInfo;
+        videoInfo.loadVideoInfo(videoInfoJson);
+
+        // 将视频的信息添加到用户视频列表中
+        statusVideoList->videoInfos.emplaceBack(videoInfo);
+    }
+    int videoTotalCount = videoListJson["totalCount"].toInt();
+    LOG() << "视频的总个数： " << videoTotalCount;
+    statusVideoList->setVideoTotalCount(videoTotalCount);
+
+}
+
+VideoList *DataCenter::getStatusVideoList()
+{
+    if (nullptr == this->statusVideoList){
+        statusVideoList = new VideoList();
+    }
+
+    return statusVideoList;
+}
+
 void model::DataCenter::helloAsync()
 {
     httpClient.hello();
@@ -360,9 +390,9 @@ void model::DataCenter::setAvatarAsync(const QString &fileId)
     httpClient.setAvatar(fileId);
 }
 
-void model::DataCenter::getUserVideoListAsync(const QString &usreId, int pageIndex)
+void model::DataCenter::getUserVideoListAsync(const QString &usreId, int pageIndex, const QString& whichPage)
 {
-    httpClient.getUserVideoList(usreId, pageIndex);
+    httpClient.getUserVideoList(usreId, pageIndex, whichPage);
 }
 
 void DataCenter::deleteVideoAsync(const QString &videoId)
