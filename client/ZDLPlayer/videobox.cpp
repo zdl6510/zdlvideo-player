@@ -22,6 +22,8 @@ VideoBox::VideoBox(model::VideoInfo &videoInfo, QWidget *parent)
     connect(datacenter, &model::DataCenter::downLoadPhotoDone, this, &VideoBox::getUserAvatarDone);
     // 获取弹幕成功
     connect(datacenter, &model::DataCenter::getVideoBarrageDone, this, &VideoBox::getVideoBarrageSuccess);
+    // 当 moreBtn 被点击之后
+    connect(ui->delVideoBtn, &QPushButton::clicked, this, &VideoBox::onMoreBtnClicked);
 
 }
 
@@ -44,6 +46,15 @@ bool VideoBox::eventFilter(QObject *watched, QEvent *event)
     }
 
     return QObject::eventFilter(watched, event);
+}
+
+void VideoBox::showMoreBtn(bool isShow)
+{
+    if (isShow){
+        ui->delVideoBtn->show();
+    }else{
+        ui->delVideoBtn->hide();
+    }
 }
 
 
@@ -200,4 +211,56 @@ void VideoBox::getVideoBarrageSuccess(const QString& videoId)
         this->videoInfo.likeCount = likeCount;
         ui->likeNum->setText(int2String(this->videoInfo.likeCount));
     });
+}
+
+void VideoBox::onMoreBtnClicked()
+{
+    // 创建一个菜单，在菜单中添加一个菜单项并设置他的样式
+    QString style;
+    // 菜单的样式
+    style += "QMenu{"
+             "background-color:#ffffff;"
+             "border:none;"
+             "border-radius:6px;"
+             "padding:0px;"
+             "}";
+
+    // 设置菜单项的样式
+    style += "QMenu::item{"
+             "background-color:#ffffff;"
+             "border:none;"
+             "border-radius:6px;"
+             "min-width:50px;"
+             "min-height:32px;"
+             "color:#222222;"
+             "padding-left:24px;"
+             "}";
+    // 菜单项被选中时的样式
+    style += "QMenu::item:selected{"
+             "background-color:rgb(62, 206, 254);"
+             "color : #ffffff;"
+             "}";
+    // 创建一个菜单
+    QMenu menu(this);
+    menu.setStyleSheet(style);
+    // 如果想要窗口的圆角效果生效，就必须要清除窗口框架上默认的阴影， 并且将菜单设置为透明
+    menu.setWindowFlags(menu.windowFlags() | Qt::FramelessWindowHint |
+                        Qt::NoDropShadowWindowHint);
+    menu.setAttribute(Qt::WA_TranslucentBackground, true);
+    // 在菜单中添加一个菜单项，名字为删除
+    menu.addAction("删除");
+    // 在鼠标点击位置弹出上下文菜单
+    // 1. 获取鼠标点击时的位置
+    auto point = QCursor::pos();
+    QAction* action = menu.exec(point);
+    // action: 用户对菜单中指定的action进行点击之后，exec会返回被操作菜单对应的 QAction
+    // 否则就返回空
+    if (action->text() == "删除"){
+        // 点击了删除菜单项
+        // 删除操作不能直接在videoBox界面处理
+        // 因为删除之后还需要处理界面数据的更新
+        emit deleteVideo(videoInfo.videoId);
+    }
+    // 当删除选用你想被点击之后就发射删除信号
+
 }

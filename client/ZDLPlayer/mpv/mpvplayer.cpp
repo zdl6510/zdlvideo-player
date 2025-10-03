@@ -1,6 +1,9 @@
 #include <cerrno>
 #include "mpvplayer.h"
 #include "util.h"
+#include <QProcess>
+#include <QDir>
+#include <QStringList>
 #include <cstdio>
 #include <cstring>
 static void wakeup(void* ctx)
@@ -24,11 +27,23 @@ MpvPlayer::MpvPlayer( QWidget* videoRenderWnd , QObject *parent)
         return ;
     }
     // 设置视频的渲染窗口 -- 将窗口的id告知mpv
-    int64_t wid = videoRenderWnd->winId();
-    mpv_set_option(mpv, "wid", MPV_FORMAT_INT64, &wid);
+    if (videoRenderWnd){
+        int64_t wid = videoRenderWnd->winId();
+        mpv_set_option(mpv, "wid", MPV_FORMAT_INT64, &wid);
+    }else{
+        // 此处不需要进行播放视频，让视频在后台加载成功即可
+        // 禁止视频画面以及输出
+        // vo: 表示视频输出 ao:表示音频输出
+        // vo : null 表示禁止视频输出
+        // ao : 表示设置音频输出
+        mpv_set_option_string(mpv, "vo", "null");
+        mpv_set_option_string(mpv, "ao", "null");
+    }
 
     // 实现界面的视频播放信号的同步，我们需要订阅 time-pos的属性
     mpv_observe_property(mpv, 0, "time-pos", MPV_FORMAT_INT64);
+    // 订阅duration 属性
+    mpv_observe_property(mpv, 0, "duration", MPV_FORMAT_DOUBLE);
     // 设置mpv施加能触发时的回调函数
     mpv_set_wakeup_callback(mpv, wakeup, this);
 
@@ -86,6 +101,9 @@ void MpvPlayer::handleMpvEvent(mpv_event *event)
             // int64_t secs = *seconds;
             // 发生信号，通知界面更新当前的播放时间；
             emit playPositionChanged(curPlayTime);
+        }else if (0 == strcmp(eventProperty->name, "duration")){
+            auto duration = static_cast<int64_t>(*static_cast<double*>(eventProperty->data));
+            emit durationChanged(duration);
         }
         break;
     }
@@ -163,6 +181,28 @@ void MpvPlayer::setCurrentPlayPosition(int64_t seconds)
 int64_t MpvPlayer::getCurPlayTime() const
 {
     return curPlayTime;
+}
+
+QString MpvPlayer::getVideoFirstFrame(const QString &videoPath)
+{
+    QString firstFrame = QDir::currentPath() + "/firstFrame.png";
+    // 构造截图命令
+    QStringList cmd;
+    cmd << "-ss" << "00:00:00"
+        << "-i" << videoPath
+        << "-vframes" << "1"
+        << firstFrame;
+    // 创建进程，让这个进程调用 ffmpeg工具完成截图
+    QProcess ffmpegProcess;
+    ffmpegProcess.start("D:/SoftWare/ffmpeg/bin/ffmpeg.exe", cmd);
+    // 这个地方有Bug!!
+    // 等待进程截图完成, -1 就表示无限等待，直到进程结束
+    if (!ffmpegProcess.waitForFinished(-1)){
+        LOG() << "ffmpeg 进程失败";
+        return "";
+    }
+    // 返回视频首帧图的路径
+    return firstFrame;
 }
 
 void MpvPlayer::onMpvEvents()

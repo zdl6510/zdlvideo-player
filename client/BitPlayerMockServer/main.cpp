@@ -1,4 +1,4 @@
-#include "zdlplayerserver.h"
+#include "bitplayerserver.h"
 
 #include <QApplication>
 #include "httpserver.h"

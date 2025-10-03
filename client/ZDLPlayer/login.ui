@@ -371,10 +371,12 @@ background-color: rgb(245, 244, 245);
               </rect>
              </property>
              <property name="styleSheet">
-              <string notr="true">color:#ffffff;
+              <string notr="true">#LoginNow{
+color:#ffffff;
 border-radius:36px;
 font-size:22px;
-background-color: rgb(62, 206, 254);</string>
+background-color: rgb(62, 206, 254);
+}</string>
              </property>
              <property name="text">
               <string>立即登录</string>
@@ -390,11 +392,13 @@ background-color: rgb(62, 206, 254);</string>
               </rect>
              </property>
              <property name="styleSheet">
-              <string notr="true">color:#222222;
+              <string notr="true">#registeNow{
+color:#222222;
 border-radius:36px;
 border:1px solid #c2c9d9;
 font-size:22px;
-</string>
+
+}</string>
              </property>
              <property name="text">
               <string>立即注册</string>

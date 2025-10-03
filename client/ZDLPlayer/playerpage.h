@@ -2,6 +2,7 @@
 #define PLAYERPAGE_H
 #include <QFrame>
 #include "bulletscreenitem.h"
+#include "login.h"
 #include "./mpv/mpvplayer.h"
 #include <QWidget>
 #include <QDialog>
@@ -44,6 +45,8 @@ private:
     playSpeed* speedBox;
     // 添加MpvPlayer的对象
     MpvPlayer* mpvplayer = nullptr;
+    // 添加登录页面对象
+    Login* login;
 
     // 判断当前的播放状态
     bool isPlay = false;
@@ -83,6 +86,8 @@ private slots:
     void onEndOfPlayList();
     // 关闭按钮点击时
     void onQuitBtnClicked();
+    // 用户头像点击
+    void onUserAvatarBtnClicked();
 private:
     void moveWindows(const QPoint& point);
 

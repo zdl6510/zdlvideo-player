@@ -669,7 +669,7 @@ QHttpServerResponse HttpServer::uploadPhoto(const QHttpServerRequest &request)
     QUrlQuery query(request.url());
     QString requestId = query.queryItemValue("requestId");
     QString sessionId = query.queryItemValue("sessionId");
-    LOG()<<"[uploadPhoto] 收到 uploadPhoto 请求， requestId="<<requestId<<", sessionId="<<sessionId;
+    LOG()<<"[uploadPhoto] 收到 uploadPhoto 请求， requestId="<<requestId<<", sessionId="<< sessionId;
 
     // 解析出图片数据
     QByteArray imageData = request.body();
@@ -789,10 +789,9 @@ QHttpServerResponse HttpServer::uploadVideo(const QHttpServerRequest &request)
     httpResp.setHeader("Content-Type", "application/json; charset=utf-8");
     return httpResp;
 }
-// 构造弹幕数据，进行交互
+
 QHttpServerResponse HttpServer::getBarrage(const QHttpServerRequest &request)
 {
-    LOG() << "get into get";
     // 1. 获取到请求中数据
     QJsonDocument docReq = QJsonDocument::fromJson(request.body());
     const QJsonObject& jsonReq = docReq.object();
@@ -804,14 +803,13 @@ QHttpServerResponse HttpServer::getBarrage(const QHttpServerRequest &request)
     // 构造不同时间点的弹幕数据
     QList<BarrageInfo> barrageList;
     for(int i = 0; i < 3; ++i){
-        int64_t playTime = i + 2;
+        int playTime = i + 2;
         BarrageInfo barrageInfo("100001", playTime, "我是弹幕"+QString::number(i));
         barrageList.append(barrageInfo);
     }
-
     // 构造相同时间点的弹幕数据
     for(int i = 0; i < 5; ++i){
-        int playTime = 3;
+            int playTime = 3;
         BarrageInfo barrageInfo("100001", playTime, "我是第"+QString::number(playTime)+"秒的弹幕"+QString::number(i));
         barrageList.append(barrageInfo);
     }
@@ -841,6 +839,7 @@ QHttpServerResponse HttpServer::getBarrage(const QHttpServerRequest &request)
     // 3. 返回响应
     QJsonDocument docResp;
     docResp.setObject(jsonResp);
+
     QHttpServerResponse httpResp(docResp.toJson(), QHttpServerResponse::StatusCode::Ok);
     httpResp.setHeader("Content-Type", "application/json; charset=utf-8");
     return httpResp;
@@ -1238,7 +1237,7 @@ QHttpServerResponse HttpServer::vcodeLogin(const QHttpServerRequest &request)
 
     int errorCode = 0;
     QString errorMsg;
-    if(phoneNum != "15012345678"){
+    if(phoneNum != "19183751812"){
         errorCode = 600;
         errorMsg = "手机号输入有误";
     }
@@ -1283,7 +1282,7 @@ QHttpServerResponse HttpServer::passwdLogin(const QHttpServerRequest &request)
 
     int errorCode = 0;
     QString errorMsg;
-    if(phoneNum != "15012345678"){
+    if(phoneNum != "19183751812"){
         errorCode = 603;
         errorMsg = "手机号输入有误";
     }
@@ -1410,6 +1409,7 @@ QHttpServerResponse HttpServer::setNickname(const QHttpServerRequest &request)
 
 QHttpServerResponse HttpServer::newVideo(const QHttpServerRequest &request)
 {
+    LOG() << "get into newVideo fuction";
     // 1. 获取到请求中数据
     QJsonDocument docReq = QJsonDocument::fromJson(request.body());
     const QJsonObject& jsonReq = docReq.object();

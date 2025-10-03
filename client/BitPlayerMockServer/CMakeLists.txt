@@ -14,9 +14,9 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets HttpServer)
 
 set(PROJECT_SOURCES
         main.cpp
-        zdlplayerserver.cpp
-        zdlplayerserver.h
-        zdlplayerserver.ui
+        bitplayerserver.cpp
+        bitplayerserver.h
+        bitplayerserver.ui
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

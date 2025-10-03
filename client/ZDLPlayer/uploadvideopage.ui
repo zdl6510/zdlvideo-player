@@ -454,7 +454,7 @@ background-color: rgba(0, 0, 0, 0.0);
                  </rect>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">border-image: url(:/images/homePage/videoImage.png);</string>
+                 <string notr="true"/>
                 </property>
                 <property name="text">
                  <string/>
