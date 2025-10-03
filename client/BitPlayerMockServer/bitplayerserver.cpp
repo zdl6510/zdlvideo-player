@@ -1,5 +1,5 @@
-#include "zdlplayerserver.h"
-#include "./ui_zdlplayerserver.h"
+#include "bitplayerserver.h"
+#include "./ui_bitplayerserver.h"
 
 BitPlayerServer::BitPlayerServer(QWidget *parent)
     : QWidget(parent)

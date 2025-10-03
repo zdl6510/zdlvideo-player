@@ -30,6 +30,9 @@ public:
 
     // 获取当前视频的播放时间
     int64_t getCurPlayTime()const ;
+
+    // 获取视频的首帧图片
+    static QString getVideoFirstFrame(const QString& videoPath);
 private slots:
     void onMpvEvents();
 signals:
@@ -41,6 +44,9 @@ signals:
 
     // 分片播放列表结束
     void endOfPlayList();
+
+    // 总时长变化
+    void durationChanged(int64_t duration);
 private:
     mpv_handle* mpv = nullptr;
     // 保存整个视频的当前播放时间

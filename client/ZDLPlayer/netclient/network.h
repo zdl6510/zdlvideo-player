@@ -1,6 +1,6 @@
 #ifndef NETWORK_H
 #define NETWORK_H
-
+#include <QUrlQuery>
 #include <QObject>
 #include <QNetworkAccessManager>
 #include <QJsonDocument>
@@ -33,8 +33,12 @@ public:
     void getAllVideolistSearch(const QString& searchText);
     // 获取下载的图片
     void downLoadPhoto(const QString& photoFileId);
+    // 上传图片
+    void uploadPhoto(const QByteArray& photoData,  QWidget* whichPage);
     // 下载m3u8
     void downloadVideo(const QString& videoFileId);
+    // 上传视频
+    void uploadVideo(const QString& videoPath);
     // 下载弹幕数据
     void getVideoBarrage(const QString& videoId);
     // 跟新视频的返回值
@@ -45,6 +49,35 @@ public:
     void setLikeNum(const QString&videoId);
     //弹幕数据新增
     void loadBarrage(const QString &videoId, const model::BarrageInfo &barrageInfo);
+
+    // 获取用户的信息
+    void getUserInfo(const QString& userId);
+    // 设置用户的头像Id
+    void setAvatar(const QString& fileId);
+    // 获取用户的视频列表
+    void getUserVideoList(const QString& usreId, int pageIndex);
+    // 删除用户视频
+    void deleteVideo(const QString& videoId);
+    // 新关注
+    void newAttention(const QString& userId);
+    // 取消关注
+    void delAttention(const QString& userId);
+    // 获取验证码
+    void getAuthcode(const QString& phoneNum);
+    // 用短信登录
+    void loginWithMessage(const QString &phoneNum, const QString &authCode, const QString &authcodeId);
+    //使用密码登录
+    void loginWithPasswd(const QString& phoneNum, const QString& passwd);
+    // 使用seesion登录
+    void loginSeesion();
+    // 退出登录
+    void logout();
+    // 设置密码
+    void setPasswd(const QString& );
+    // 设置昵称
+    void setNickname(const QString& nickname);
+    // 上传视频的描述
+    void uploadVideoDesc(const model::videoDesc& videoDesc);
 private:
 
     // 用于生成 uuid

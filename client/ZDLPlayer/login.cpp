@@ -3,6 +3,8 @@
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
 #include <QGraphicsDropShadowEffect>
+#include "toast.h"
+#include "./model/datacenter.h"
 Login::Login(QWidget *parent)
     : QDialog(parent)
     , ui(new Ui::Login)
@@ -12,7 +14,6 @@ Login::Login(QWidget *parent)
     // 去除窗口的边框，并设置窗口为模态对话框
     setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
     setAttribute(Qt::WA_ShowModal, true);
-
     // 默认显示短信登陆
     ui->messageWidget->show();
     ui->passwdWidget->hide();
@@ -63,10 +64,19 @@ Login::~Login()
 {
     delete ui;
 }
+
+void Login::reset()
+{
+    ui->accountNum->setText("");
+    ui->passwdNum->setText("");
+    ui->authCode->setText("");
+    ui->phoneNum->setText("");
+}
 void Login::setDropShadow()
 {
     // 给窗口添加阴影效果
     //! 注意：边框阴影生效还有两个前提，宿主窗口必须没有边框，宿主窗口必须透明
+    setAttribute(Qt::WA_TranslucentBackground);
     auto dropShadow = new QGraphicsDropShadowEffect(this);
     dropShadow->setColor(Qt::black);
     dropShadow->setBlurRadius(3);
@@ -75,6 +85,91 @@ void Login::setDropShadow()
     // this->setGraphicsEffect(dropShadow);
 
     ui->LoginBg->setGraphicsEffect(dropShadow);
+
+}
+
+void Login::onAuthcodeBtnClicked()
+{
+    auto phoneNum = ui->phoneNum->text();
+    if (phoneNum.isEmpty()){
+        Toast::showMessage("请输入手机号!");
+    }else{
+        auto datacenter = model::DataCenter::getInstance();
+        datacenter->getAuthcodeAsync(phoneNum);
+    }
+}
+
+void Login::onAuthcodeDone(const QString &authcodeId)
+{
+    this->authcodeId = authcodeId;
+    LOG() << "获取短信验证码成功， 短信验证码的Id: " << authcodeId;
+}
+
+void Login::onLoginNowBtnClicked()
+{
+    // 切换立即注册和立即登录按钮的样式
+    ui->LoginNow->setStyleSheet("#LoginNow{"
+                                  "background-color:#3ecefe;"
+                                  "color:#ffffff;"
+                                  "border-radius:36px;"
+                                  "font-size:22px;"
+                                  "}"
+                                  "");
+    ui->registeNow->setStyleSheet("#registeNow{"
+                                "background-color:#ffffff;"
+                                "color:#222222;"
+                                "border-radius:36px;"
+                                "border:1px solid #c2c9d9;"
+                                "font-size:22px;"
+                                "}");
+
+    // 获取手机号和密码
+    QString accountNum = ui->accountNum->text();
+    QString passwd = ui->passwdNum->text();
+    // 发送密码登录请求
+    auto datacenter = model::DataCenter::getInstance();
+    datacenter->loginWithPasswdAsync(accountNum, passwd);
+}
+
+void Login::onLoginAndRegisterBtnClicked()
+{
+    // 检测手机号或者验证码是否输入
+    auto phoneNum = ui->phoneNum->text();
+    auto authcode = ui->authCode->text();
+
+    if (phoneNum.isEmpty() || authcode.isEmpty())
+    {
+        Toast::showMessage("手机号 或 验证码 不能为空");
+        return ;
+    }
+
+    // 发送短信登录请求
+    auto datacenter = model::DataCenter::getInstance();
+    // 异步请求使用短信登录
+    datacenter->loginWithMessageAsync(phoneNum, authcode, authcodeId);
+
+}
+
+void Login::onRegisterBtnClicked()
+{
+    // 切换立即注册和立即登录按钮的样式
+    ui->registeNow->setStyleSheet("#registeNow{"
+                                  "background-color:#3ecefe;"
+                                  "color:#ffffff;"
+                                  "border-radius:36px;"
+                                  "font-size:22px;"
+                                  "}"
+                                  "");
+    ui->LoginNow->setStyleSheet("#LoginNow{"
+                                "background-color:#ffffff;"
+                                "color:#222222;"
+                                "border-radius:36px;"
+                                "border:1px solid #c2c9d9;"
+                                "font-size:22px;"
+                                "}");
+
+    // 切换到短信登录界面
+    onMessageBtnClicked();
 }
 void Login::initSlots()
 {
@@ -82,6 +177,40 @@ void Login::initSlots()
     connect(ui->quitBtn, &QPushButton::clicked, this, &QWidget::close);
     connect(ui->messageBtn, &QPushButton::clicked, this, &Login::onMessageBtnClicked);
     connect(ui->passwdBtn, &QPushButton::clicked, this, &Login::onPasswdBtnClicked);
+    connect(ui->authCodeBtn, &QPushButton::clicked, this, &Login::onAuthcodeBtnClicked);
+    connect(ui->loginOrRegister, &QPushButton::clicked, this, &Login::onLoginAndRegisterBtnClicked);
+    // 立即注册按钮点击
+    connect(ui->registeNow, &QPushButton::clicked, this, &Login::onRegisterBtnClicked);
+    // 立即登录按钮点击
+    connect(ui->LoginNow, &QPushButton::clicked, this, &Login::onLoginNowBtnClicked);
+
+    // 获取短信验证码成功的槽函数
+    auto datacenter = model::DataCenter::getInstance();
+    connect(datacenter, &model::DataCenter::getAuthcodeDone, this, &Login::onAuthcodeDone);
+
+    // 短信登录成功
+    connect(datacenter, &model::DataCenter::loginWithMessageDone, this, [=](){
+        // 用户登录成功之后还需要由myselfWidget来获取对应用户的信息，来更新界面
+        emit loginSuccess();
+        close();
+    });
+    // 短信登录失败
+    connect(datacenter, &model::DataCenter::loginWithMessageFailed, this, [=](const QString& errorInfo){
+        emit loginFailed();
+        Toast::showMessage(errorInfo);
+    });
+    // 密码登录成功
+    connect(datacenter, &model::DataCenter::loginWithPasswdDone, this, [=](){
+        // 用户登录成功之后还需要由myselfWidget来获取对应用户的信息，来更新界面
+        emit loginSuccess();
+        close();
+    });
+    // 密码登录失败
+    connect(datacenter, &model::DataCenter::loginWithPasswdFailed, this, [=](const QString& errorInfo){
+        emit loginFailed();
+        Toast::showMessage(errorInfo);
+    });
+
 }
 
 void Login::setRegularInput()
@@ -112,9 +241,9 @@ void Login::onPasswdBtnClicked()
                                  "font-size:22px;}");
 
     ui->messageBtn->setStyleSheet("QPushButton{"
-                                 "color:#222222;"
-                                 "border:none;"
-                                 "border-bottom:2px solid #b5ecff;"
+                                  "color:#222222;"
+                                  "border:none;"
+                                  "border-bottom:2px solid #b5ecff;"
                                   "font-size:22px;}");
 }
 
@@ -123,15 +252,15 @@ void Login::onMessageBtnClicked()
     ui->messageWidget->show();
     ui->passwdWidget->hide();
     ui->messageBtn->setStyleSheet("QPushButton{"
-                                 "color:#3ecefe;"
-                                 "font-weight:bold;"
-                                 "border:none;"
-                                 "border-bottom:6px solid #3ecefe;"
+                                  "color:#3ecefe;"
+                                  "font-weight:bold;"
+                                  "border:none;"
+                                  "border-bottom:6px solid #3ecefe;"
                                   "font-size:22px;}");
 
     ui->passwdBtn->setStyleSheet("QPushButton{"
-                                  "color:#222222;"
-                                  "border:none;"
-                                  "border-bottom:2px solid #b5ecff;"
+                                 "color:#222222;"
+                                 "border:none;"
+                                 "border-bottom:2px solid #b5ecff;"
                                  "font-size:22px;}");
 }

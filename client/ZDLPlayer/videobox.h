@@ -1,6 +1,6 @@
 #ifndef VIDEOBOX_H
 #define VIDEOBOX_H
-
+#include <QMenu>
 #include <QWidget>
 #include "playerpage.h"
 #include "util.h"
@@ -19,6 +19,8 @@ public:
     explicit VideoBox(model::VideoInfo& videoInfo, QWidget *parent = nullptr);
     ~VideoBox();
     bool eventFilter(QObject* watched, QEvent* event);
+    // 是否显示 ... 按钮， 该按主要是删除我的界面中的视频
+    void showMoreBtn(bool isShow);
 
 private:
 
@@ -63,6 +65,12 @@ private slots:
     void getUserAvatarDone(const QString&, QByteArray imageData);;
     // 获取弹幕成功的槽函数
     void getVideoBarrageSuccess(const QString& videoId);
+    // ...按钮的菜单显示
+    void onMoreBtnClicked();
+signals:
+    // 发送删除视频数据的信号，让 myselfWidget and MainPage来处理这样的操作
+    void deleteVideo(const QString& videoId);
+
 };
 
 #endif // VIDEOBOX_H

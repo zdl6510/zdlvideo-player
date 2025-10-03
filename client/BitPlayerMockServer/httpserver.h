@@ -165,9 +165,8 @@ private:
     RoleTyep roleType = TempUser;  // 默认临时用户
     // 存放资源id和路径的映射关系
     QMap<QString, QString> idPathTable;
-    // 保存视频的弹幕数据, 直接使用qlist
-    QList<QString> barrages;
-    // QList<QString> barrages;
+    // 保存视频的弹幕数据
+    QList<BarrageInfo> barrages;
 };
 
 #endif // HTTPSERVER_H

@@ -30,6 +30,13 @@ public:
         }
         return instance;
     }
+
+    // 是否显示系统页面的切换按钮，
+    void showSystemPageBtn(bool isShow);
+
+    //切换到其他用户界面，即我的用户界面显示其他用户的信息
+    void switchToUserInfoPage(const QString& userId);
+    void onSwitchPageUI(int page);
 private slots:
     void onSwitchPage(int pageId);
 private:
