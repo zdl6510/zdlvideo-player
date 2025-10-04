@@ -66,9 +66,14 @@ CheckTableItem::CheckTableItem(const model::VideoInfo& videoInfo, QWidget *paren
         // 将视频封面图更新到界面
         QPixmap pixmap;
         pixmap.loadFromData(imageData);
+        pixmap = pixmap.scaled(ui->videoBtn->size(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
         ui->videoBtn->setIcon(QIcon(pixmap));
     });
+
     datacenter->downLoadPhotoAsync(videoInfo.photoFileId);
+
+    // 点击视频按钮播放视频
+    connect(ui->videoBtn, &QPushButton::clicked, this, &CheckTableItem::onVideoBtnClicked);
 }
 
 CheckTableItem::~CheckTableItem()
@@ -137,4 +142,28 @@ void CheckTableItem::initStyleSheet()
                          "font-size:14px;"
                          "color:#222222;"
                          "}";
+}
+
+void CheckTableItem::onVideoBtnClicked()
+{
+    // 播放视频
+    playerPage = new PlayerPage(videoInfo);
+    // 设置用户头像
+    if (videoInfo.userAvatarId.isEmpty()){
+        // 加载默认的头像
+        userAvatar.loadFromData(loadFileToByteArray(":/images/myself/defaultAvatar.png"));
+        playerPage->setUserAvatar(userAvatar);
+    }else{
+        // 用户已经设置头像了
+        auto datacenter = model::DataCenter::getInstance();
+        connect(datacenter, &model::DataCenter::downLoadPhotoDone, this, [=](const QString& avatarId, QByteArray avatarData){
+            if (avatarId != videoInfo.userAvatarId) return ;
+            userAvatar.loadFromData(avatarData);
+            playerPage->setUserAvatar(userAvatar);
+
+        });
+        datacenter->downLoadPhotoAsync(videoInfo.userAvatarId);
+    }
+    playerPage->show();
+    playerPage->startPlaying();
 }

@@ -450,6 +450,11 @@ void DataCenter::uploadVideoDescAsync(const videoDesc &videoDesc)
     httpClient.uploadVideoDesc(videoDesc);
 }
 
+void DataCenter::getStatusVideoListAsync(model::VideoStatus videoStatus, int pageIndex)
+{
+    httpClient.getStatusVideoList(videoStatus, pageIndex);
+}
+
 void model::DataCenter::setMyselfInfo(const QJsonObject &myselfJson)
 {
     if (!this->myselfInfo){

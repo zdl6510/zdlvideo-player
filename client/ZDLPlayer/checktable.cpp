@@ -29,15 +29,21 @@ checkTable::checkTable(QWidget *parent)
     ui->userIdEdit->setValidator(validator);
 
     // 创建分页器
-    paginator = new Paginator(10, ui->paginatorArea);
+    paginator = new Paginator(0, ui->paginatorArea);
     paginator->move(0, 15);
     paginator->show();
+
     // 绑定 reset and query 的槽函数
     connect(ui->resetBtn, &QPushButton::clicked, this, &checkTable::onResetBtnClicked);
     connect(ui->queryBtn, &QPushButton::clicked, this, &checkTable::onQueryBtnClicked);
     // 获取用户视频列表成功
     auto datacenter = model::DataCenter::getInstance();
     connect(datacenter, &model::DataCenter::getUserVideoListDone, this, &checkTable::updateCheckTable);
+
+    // 获取状态视频列表成功
+    connect(datacenter, &model::DataCenter::getStatusVideoListDone, this, [&](){
+        updateCheckTable("", "checkpage");
+    });
 }
 
 checkTable::~checkTable()
@@ -114,7 +120,20 @@ void checkTable::updateCheckTable(const QString& userId, const QString& whichPag
     if (nullptr == statusVideoList){
         return ;
     }
+    //如果获取的是第一页的视频，需要根据这种条件下的视频总数 以及 一页显示的视频总数，需要重新计算分页器上的总数
+    int totalVideoCount = statusVideoList->getVideoTotalCount();
+    int videoCountOfPage = model::VideoList::PAGE_COUNT;
 
+    if (page == 1){
+        int pageCount = 0;
+        if (0 == totalVideoCount % videoCountOfPage){
+            pageCount = totalVideoCount / videoCountOfPage;
+        }
+        else{
+            pageCount = (totalVideoCount + videoCountOfPage - 1) / videoCountOfPage;
+        }
+        resetPaginator(pageCount);
+    }
     auto videoList = statusVideoList->videoInfos;
     for (int i = 0; i < videoList.size(); i++){
         auto videoItem = new CheckTableItem(videoList[i], this);
@@ -139,5 +158,20 @@ void checkTable::getVideoList(int page)
         datacenter->getUserVideoListAsync(userId, page, "checkpage");
     }else{
         // 获取状态视频
+        model::VideoStatus videoStatus = static_cast<model::VideoStatus>(ui->videoStatus->currentIndex());
+        datacenter->getStatusVideoListAsync(videoStatus, page);
     }
+}
+
+void checkTable::resetPaginator(int pageCount)
+{
+    // 因为总页数发生变化，分页器上显示的页数也需要重新更新，所以可以先将旧的分页器删除重建
+    if (paginator) delete paginator;
+
+    paginator = new Paginator(pageCount, ui->paginatorArea);;
+    paginator->move(0, 15);
+    paginator->show();
+    connect(paginator, &Paginator::pageChanged, this, [=](int page){
+        getVideoList(page);
+    });
 }

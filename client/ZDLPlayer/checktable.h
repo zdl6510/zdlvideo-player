@@ -27,6 +27,7 @@ private:
 private:
 
     void getVideoList(int page);
+    void resetPaginator(int pageCount);
 };
 
 #endif // CHECKTABLE_H

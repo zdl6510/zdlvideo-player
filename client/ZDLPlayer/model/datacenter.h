@@ -161,6 +161,8 @@ public:
     void setNicknameAsync(const QString& nickname);
     // 新增上传视频描述
     void uploadVideoDescAsync(const videoDesc& videoDesc);
+    // 获取状态视频列表
+    void getStatusVideoListAsync(model::VideoStatus videoStatus, int pageCount);
 signals:
     void helloDone();
     void pingDone();
@@ -223,6 +225,8 @@ signals:
     void setNicknameDone(const QString& nickname);
     // 新增上传视频描述完成
     void uploadVideoDescDone();
+    // 获取状态视频列表成功
+    void getStatusVideoListDone();
 };
 }
 

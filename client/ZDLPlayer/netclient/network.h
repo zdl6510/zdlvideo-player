@@ -78,6 +78,8 @@ public:
     void setNickname(const QString& nickname);
     // 上传视频的描述
     void uploadVideoDesc(const model::videoDesc& videoDesc);
+    // 获取状态视频列表
+    void getStatusVideoList(model::VideoStatus videoStatus, int pageIndex);
 private:
 
     // 用于生成 uuid

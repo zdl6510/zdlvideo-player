@@ -35,6 +35,8 @@ private slots:
     void prevPage();
     void nextPage();
     void pageBtnClicked();
+signals:
+    void pageChanged(int page);
 };
 
 #endif // PAGINATOR_H

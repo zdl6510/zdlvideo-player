@@ -1028,6 +1028,40 @@ void NetClient::uploadVideoDesc(const model::videoDesc &videoDesc)
     });
 }
 
+void NetClient::getStatusVideoList(model::VideoStatus videoStatus, int pageIndex)
+{
+    // 注意：修改用户的头像的 ID 之前，确保用户的头像已经上传服务器
+    // 此时的fileId就是服务器返回的， 该图片的 Id
+
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["pageIndex"] = pageIndex;
+    reqBody["videoStatus"] = videoStatus;
+    reqBody["pageCount"] = model::VideoList::PAGE_COUNT;
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/statusVideoList", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "statusVideoList, 错误原因 " << reason;
+            return ;
+        }
+        // 将个人信息保存在 datacenter中
+        auto resultJson = replyObj["result"].toObject();
+        dataCenter->setStatusVideoList(resultJson);
+        emit dataCenter->getStatusVideoListDone();
+        LOG() << "statusVideoList 指定用户视频列表获取成功， requestId = " << replyObj["requestId"].toString();
+    });
+}
+
 void NetClient::uploadVideo(const QString &videoPath)
 {
     // 1. 构造请求
