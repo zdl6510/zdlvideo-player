@@ -163,6 +163,13 @@ public:
     void uploadVideoDescAsync(const videoDesc& videoDesc);
     // 获取状态视频列表
     void getStatusVideoListAsync(model::VideoStatus videoStatus, int pageCount);
+
+    // 视频审核
+    void checkVideoAsync(const QString& videoid, bool result);
+    // 视频上架
+    void saleVideoAsync(const QString& videoid);
+    // 视频下架
+    void discardVideoAsync(const QString& videoid);
 signals:
     void helloDone();
     void pingDone();
@@ -227,6 +234,12 @@ signals:
     void uploadVideoDescDone();
     // 获取状态视频列表成功
     void getStatusVideoListDone();
+    // 视频审核
+    void checkVideoDone();
+    // 视频上架
+    void saleVideoDone();
+    // 视频下架
+    void discardVideoDone();
 };
 }
 

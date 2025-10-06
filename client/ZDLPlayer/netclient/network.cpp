@@ -1062,6 +1062,95 @@ void NetClient::getStatusVideoList(model::VideoStatus videoStatus, int pageIndex
     });
 }
 
+void NetClient::checkVideo(const QString &videoid, bool result)
+{
+
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoid;
+    reqBody["checkResult"] = result;
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/checkVideo", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "checkVideo, 错误原因 " << reason;
+            return ;
+        }
+
+        emit dataCenter->checkVideoDone();
+        LOG() << "checkVideo , requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::saleVideo(const QString &videoid)
+{
+
+
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoid;
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/saleVideo", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "saleVideo, 错误原因 " << reason;
+            return ;
+        }
+
+        emit dataCenter->saleVideoDone();
+        LOG() << "saleVideo , requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::discardVideo(const QString &videoid)
+{
+
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["videoId"] = videoid;
+
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/discardVideo", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "discardVideo, 错误原因 " << reason;
+            return ;
+        }
+
+        emit dataCenter->discardVideoDone();
+        LOG() << "discardVideo , requestId = " << replyObj["requestId"].toString();
+    });
+}
+
 void NetClient::uploadVideo(const QString &videoPath)
 {
     // 1. 构造请求

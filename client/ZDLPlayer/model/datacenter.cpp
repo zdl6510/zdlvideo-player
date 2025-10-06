@@ -455,6 +455,21 @@ void DataCenter::getStatusVideoListAsync(model::VideoStatus videoStatus, int pag
     httpClient.getStatusVideoList(videoStatus, pageIndex);
 }
 
+void DataCenter::checkVideoAsync(const QString &videoid, bool result)
+{
+    httpClient.checkVideo(videoid, result);
+}
+
+void model::DataCenter::saleVideoAsync(const QString &videoid)
+{
+    httpClient.saleVideo(videoid);
+}
+
+void model::DataCenter::discardVideoAsync(const QString &videoid)
+{
+    httpClient.discardVideo(videoid);
+}
+
 void model::DataCenter::setMyselfInfo(const QJsonObject &myselfJson)
 {
     if (!this->myselfInfo){

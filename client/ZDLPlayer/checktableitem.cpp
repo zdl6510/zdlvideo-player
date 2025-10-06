@@ -167,3 +167,13 @@ void CheckTableItem::onVideoBtnClicked()
     playerPage->show();
     playerPage->startPlaying();
 }
+
+void CheckTableItem::onOperatorBtnClicked()
+{
+
+}
+
+void CheckTableItem::onOperationBtnClicked()
+{
+
+}

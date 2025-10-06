@@ -80,6 +80,12 @@ public:
     void uploadVideoDesc(const model::videoDesc& videoDesc);
     // 获取状态视频列表
     void getStatusVideoList(model::VideoStatus videoStatus, int pageIndex);
+    // 视频审核
+    void checkVideo(const QString& videoid, bool result);
+    // 视频上架
+    void saleVideo(const QString& videoid);
+    // 下架视频
+    void discardVideo(const QString& videoid);
 private:
 
     // 用于生成 uuid
