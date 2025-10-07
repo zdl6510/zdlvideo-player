@@ -1,6 +1,6 @@
 #include "checktableitem.h"
 #include "ui_checktableitem.h"
-
+#include "confirmdialog.h"
 CheckTableItem::CheckTableItem(const model::VideoInfo& videoInfo, QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::CheckTableItem)
@@ -74,6 +74,9 @@ CheckTableItem::CheckTableItem(const model::VideoInfo& videoInfo, QWidget *paren
 
     // 点击视频按钮播放视频
     connect(ui->videoBtn, &QPushButton::clicked, this, &CheckTableItem::onVideoBtnClicked);
+    // 两个操作按钮的槽函数设置
+    connect(ui->operationBtn, &QPushButton::clicked, this, &CheckTableItem::onOperatorBtnClicked);
+    connect(ui->operationBtn2, &QPushButton::clicked, this, &CheckTableItem::onOperator2BtnClicked);
 }
 
 CheckTableItem::~CheckTableItem()
@@ -137,7 +140,7 @@ void CheckTableItem::initStyleSheet()
                            "border-radius:10px;"
                            ""
                            "}";
-    styleSheet["上架"] = "#operationBtn{"
+    styleSheet["--"] = "#operationBtn{"
                          "border:none;"
                          "font-size:14px;"
                          "color:#222222;"
@@ -170,10 +173,106 @@ void CheckTableItem::onVideoBtnClicked()
 
 void CheckTableItem::onOperatorBtnClicked()
 {
+    // 操作按钮，操作按钮上的文本可能是： 通过，待审核，上架，下架
+    QString btnText = ui->operationBtn->text();
+    auto datacenter = model::DataCenter::getInstance();
+    ConfirmDialog* confirmDlg = new ConfirmDialog();
 
+    auto videoStatus = static_cast<model::VideoStatus>(videoInfo.videoStatus);
+
+    if ("通过" == btnText){
+        confirmDlg->setText("确定审核通过么？");
+        confirmDlg->exec();
+        if (confirmDlg->isConfirm()){
+            // 视频审核成功， 更近UI界面 发送视频审核请求
+            ui->statusBtn->setText("已审核");
+            ui->operationBtn->setText("下架");
+            ui->operationBtn2->hide();
+            ui->operationBtn->move(1186, 51);
+            videoStatus = model::VideoStatus::putAway;
+            datacenter->checkVideoAsync(videoInfo.videoId, true);
+        }
+    }else if ("上架" == btnText){
+        confirmDlg->setText("确定上架视频么？");
+        confirmDlg->exec();
+        if (confirmDlg->isConfirm()){
+            // 视频上架成功
+            ui->statusBtn->setText("已审核");
+            ui->operationBtn->setText("下架");
+            ui->operationBtn2->hide();
+            ui->operationBtn->move(1186, 51);
+            videoStatus = model::VideoStatus::putAway;
+            datacenter->saleVideoAsync(videoInfo.videoId);
+        }
+    }else if ("下架" == btnText){
+        confirmDlg->setText("确定下架视频么？");
+        confirmDlg->exec();
+        if (confirmDlg->isConfirm()){
+            // 视频下架成功
+            ui->statusBtn->setText("已下架");
+            ui->operationBtn->setText("上架");
+            ui->operationBtn2->hide();
+            ui->operationBtn->move(1186, 51);
+            videoStatus = model::VideoStatus::discard;
+            datacenter->discardVideoAsync(videoInfo.videoId);
+        }
+    }else if ("--" == btnText){
+        LOG() << "视频已经下架，无需进行任何操作";
+    }else{
+        LOG() << "未知操作";
+    }
+    // 修改 checkerTableItem 中对应的视频信息
+    ui->statusBtn->setStyleSheet(styleSheet[ui->statusBtn->text()]);
+    ui->operationBtn->setStyleSheet(styleSheet[ui->operationBtn->text()]);
+    ui->operationBtn2->setStyleSheet(styleSheet[ui->operationBtn2->text()]);
+    auto myselfInfo = datacenter->getMyselfInfo();
+    ui->checkerLabel->setText(myselfInfo->nickName);
+    videoInfo.videoStatus = videoStatus;
+    videoInfo.checkerId = myselfInfo->userId;
+    videoInfo.checkerName = myselfInfo->nickName;
+    videoInfo.checkerAvatar = myselfInfo->avatarFileId;
+    // 修改datacenter中的审核信息
+    auto statusVideoList = datacenter->getStatusVideoList();
+    statusVideoList->updateVideoCheckInfo(
+        videoInfo.videoId, videoStatus,
+        myselfInfo->nickName, myselfInfo->userId,
+       myselfInfo->avatarFileId);
+
+    delete confirmDlg;
 }
 
-void CheckTableItem::onOperationBtnClicked()
+void CheckTableItem::onOperator2BtnClicked()
 {
+    auto datacenter = model::DataCenter::getInstance();
+    ConfirmDialog* confirmDlg = new ConfirmDialog();
+    confirmDlg->setText("确认驳回视频么？");
+    confirmDlg->exec();
+    if (confirmDlg->isConfirm()){
+        ui->statusBtn->setText("已驳回");
+        ui->operationBtn->setText("--");
+        ui->operationBtn->move(1186, 51);
+        ui->operationBtn2->hide();
 
+        // 修改 checkerTableItem 中对应的视频信息
+        ui->statusBtn->setStyleSheet(styleSheet[ui->statusBtn->text()]);
+        ui->operationBtn->setStyleSheet(styleSheet[ui->operationBtn->text()]);
+        ui->operationBtn2->setStyleSheet(styleSheet[ui->operationBtn2->text()]);
+        auto myselfInfo = datacenter->getMyselfInfo();
+        ui->checkerLabel->setText(myselfInfo->nickName);
+        videoInfo.videoStatus = model::VideoStatus::reject;
+        videoInfo.checkerId = myselfInfo->userId;
+        videoInfo.checkerName = myselfInfo->nickName;
+        videoInfo.checkerAvatar = myselfInfo->avatarFileId;
+        // 修改datacenter中的审核信息
+        auto statusVideoList = datacenter->getStatusVideoList();
+        statusVideoList->updateVideoCheckInfo(
+            videoInfo.videoId, model::VideoStatus::reject,
+            myselfInfo->nickName, myselfInfo->userId,
+            myselfInfo->avatarFileId);
+
+        datacenter->checkVideoAsync(videoInfo.videoId, false);
+
+    }
+        delete confirmDlg;
 }
+

@@ -108,6 +108,10 @@ struct VideoList{
     void incrementPlayNum(const QString& videoId);
     void updateLikeNumber(const QString& videoId, int64_t likeCount);
 
+    // 修改视频的状态
+    void updateVideoCheckInfo(const QString& videoId, VideoStatus videoStatus, const QString& checkerName,
+                         const QString& checkerId, const QString& checkerAvatar);
+
     QList<VideoInfo> videoInfos; // 目前从服务器上获取的道德符合要求的视频
     int pageIndex;  //页号
     int64_t videoTotalCount;    // 该条件下包含所有视频的总数

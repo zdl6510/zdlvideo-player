@@ -1132,7 +1132,7 @@ void NetClient::discardVideo(const QString &videoid)
     reqBody["videoId"] = videoid;
 
     // 2. 发送请求
-    auto httpReply = sendHttpRequest("/HttpService/discardVideo", reqBody);
+    auto httpReply = sendHttpRequest("/HttpService/haltVideo", reqBody);
 
     // 3.检测视频是否被点赞
     connect(httpReply, &QNetworkReply::finished, this, [=](){
@@ -1142,12 +1142,11 @@ void NetClient::discardVideo(const QString &videoid)
         QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
         if (!ok)
         {
-            LOG() << "discardVideo, 错误原因 " << reason;
+            LOG() << "haltVideo, 错误原因 " << reason;
             return ;
         }
-
         emit dataCenter->discardVideoDone();
-        LOG() << "discardVideo , requestId = " << replyObj["requestId"].toString();
+        LOG() << "haltVideo , requestId = " << replyObj["requestId"].toString();
     });
 }
 

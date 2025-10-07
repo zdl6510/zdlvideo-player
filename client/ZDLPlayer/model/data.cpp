@@ -157,6 +157,22 @@ void VideoList::updateLikeNumber(const QString &videoId, int64_t likeCount)
     }
     video->likeCount = likeCount;
 }
+
+void VideoList::updateVideoCheckInfo(const QString &videoId, VideoStatus videoStatus, const QString &nickName, const QString &checkerId, const QString &checkerAvatar)
+{
+    auto video = std::find_if(videoInfos.begin(), videoInfos.end(), [videoId](const VideoInfo& video){
+        return videoId == video.videoId;
+    });
+    if (video == videoInfos.end()){
+        LOG() << "没有找到ID = " << videoId << "的视频";
+        return ;
+    }
+    video->videoStatus = videoStatus;
+    video->checkerName = nickName;
+    video->checkerId = checkerId;
+    video->checkerAvatar = checkerAvatar;
+
+}
 /////////////////////////////////////////////////
 /// 弹幕信息
 /////////////////////////////////////////////////

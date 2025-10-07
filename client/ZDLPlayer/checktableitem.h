@@ -16,10 +16,14 @@ class CheckTableItem : public QWidget
 public:
     explicit CheckTableItem(const model::VideoInfo& videoInfo ,QWidget *parent = nullptr);
     ~CheckTableItem();
-private:
+private slots:
     void initStyleSheet();
     // 视频分娩按钮点击
     void onVideoBtnClicked();
+    // 操作按钮点击
+    void onOperatorBtnClicked();
+    // 操作按钮2点击之后
+    void onOperator2BtnClicked();
 private:
     Ui::CheckTableItem *ui;
     model::VideoInfo videoInfo;
