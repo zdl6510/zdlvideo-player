@@ -56,6 +56,10 @@ public:
     // 获取和设置状态视频列表
     void setStatusVideoList(const QJsonObject& videoListJson);
     VideoList* getStatusVideoList();
+
+    // 设置和获取管理员列表
+    void setAdminList(const QJsonObject& resultJson, bool isAdminStatus = true);
+    AdminList* getAdminList();
 public:
     void printBarrages();
 private:
@@ -85,6 +89,9 @@ private:
     VideoList* userVideoList = nullptr;
     // 状态视频列表 --  给视频审核页面使用
     VideoList* statusVideoList = nullptr;
+
+    // 管理员列表
+    AdminList* adminList = nullptr;
 
 public:
     // 对应的请求方法
@@ -170,6 +177,14 @@ public:
     void saleVideoAsync(const QString& videoid);
     // 视频下架
     void discardVideoAsync(const QString& videoid);
+    // 获取管理员信息 by phone
+    void getAdminInfoByPhoneAsync(const QString& phoneNum);
+    // 获取管理员信息 by status
+    void getAdminInfoByStatusAsync(int pageIndex, AdminStatus adminStatus);
+    // 新增管理员
+    void newAdminAsync(const AdminInfo& adminInfo);
+    // 编辑管理员
+    void editAdminAsync(const AdminInfo& adminInfo);
 signals:
     void helloDone();
     void pingDone();
@@ -240,6 +255,14 @@ signals:
     void saleVideoDone();
     // 视频下架
     void discardVideoDone();
+    // 获取管理员信息 by phone
+    void getAdminInfoByPhoneDone();
+    // 获取管理员信息 by status
+    void getAdminInfoByStatusDone();
+    // 新增管理员
+    void newAdminDone();
+    // 编辑管理员
+    void editAdminDone();
 };
 }
 

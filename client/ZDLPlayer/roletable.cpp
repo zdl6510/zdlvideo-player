@@ -9,7 +9,7 @@ RoleTable::RoleTable(QWidget *parent)
     ui->setupUi(this);
     ui->userStatus->addItem("全部分类");
     ui->userStatus->addItem("启用");
-    ui->userStatus->addItem("停用");
+    ui->userStatus->addItem("禁用");
     ui->userStatus->setCurrentIndex(0);
 
     // 限制编辑框只能输入的格式是手机号码
@@ -25,10 +25,24 @@ RoleTable::RoleTable(QWidget *parent)
     connect(ui->resetBtn, &QPushButton::clicked, this, &RoleTable::onRsetBtnClicked);
     connect(ui->queryBtn, &QPushButton::clicked, this, &RoleTable::onQueryBtnClicked);
     connect(ui->insertBtn, &QPushButton::clicked, this, &RoleTable::onInsertBtnClicked);
+    // 获取管理员信息 -- by  phone
+    auto datacenter = model::DataCenter::getInstance();
+    connect(datacenter, &model::DataCenter::getAdminInfoByPhoneDone, this, [&](){
+        updateRoleTable();
+    });
+    // by status
+    connect(datacenter, &model::DataCenter::getAdminInfoByStatusDone, this, [&](){
+        updateRoleTable();
+    });
+    // 新增管理员
+    connect(datacenter, &model::DataCenter::newAdminDone, this, [&](){
+        getAdminList(1);
+    });
     // 设置分页器
-    paginator = new Paginator(20, ui->paginatorArea);
+    paginator = new Paginator(0, ui->paginatorArea);
     paginator->move(0, 15);
     paginator->show();
+    ui->layout->setAlignment(Qt::AlignTop);
 
 }
 
@@ -45,7 +59,14 @@ void RoleTable::onRsetBtnClicked()
     ui->queryBtn->setStyleSheet(styleSheet["未选中"]);
     ui->phone->setText("");
     ui->userStatus->setCurrentIndex(0);
-    LOG() << "重置按钮点击";
+
+    auto datacenter = model::DataCenter::getInstance();
+    auto myselfInfo = datacenter->getMyselfInfo();
+    if (myselfInfo->isAdminDisable()){
+        Toast::showMessage("您已被禁止，无法进行操作!");
+    }else{
+        getAdminList(1);
+    }
 }
 
 void RoleTable::onQueryBtnClicked()
@@ -55,14 +76,27 @@ void RoleTable::onQueryBtnClicked()
     ui->queryBtn->setStyleSheet(styleSheet["选中"]);
 
 
-    LOG() << "查询按钮点击";
+    // 获取管理员列表
+    auto datacenter = model::DataCenter::getInstance();
+    auto myselfInfo = datacenter->getMyselfInfo();
+    if (myselfInfo->isAdminDisable()){
+        Toast::showMessage("您已被禁止，无法进行操作!");
+    }else{
+        getAdminList(1);
+    }
 }
 
 void RoleTable::onInsertBtnClicked()
 {
-    auto editUserDialog = new EditUserDialog(nullptr, "新增后台用户");;
-
+    model::AdminInfo adminInfo;
+    auto editUserDialog = new EditUserDialog(nullptr, "新增后台用户", adminInfo);
+    editUserDialog->setPhoneEditReadOnly(false);
     editUserDialog->exec();
+    if (editUserDialog->getCommitResult()){
+        // 如果用户点击了提交, 向服务器发送新增管理员请求
+        auto datacenter = model::DataCenter::getInstance();
+        datacenter->newAdminAsync(adminInfo);
+    }
     delete editUserDialog;
 }
 
@@ -83,10 +117,64 @@ void RoleTable::initStyle()
 
 void RoleTable::updateRoleTable()
 {
-    // 现在添加 roletabelItem 进入
-    for (int i = 0; i < 20; i++)
-    {
-        auto roleItem = new RoleTableItem(this, i + 1);
-        ui->layout->addWidget(roleItem);
+    // 1. 情况界面中的旧数据
+    QLayoutItem* item = nullptr;
+    while (nullptr != (item = ui->layout->takeAt(0))){
+        delete item->widget();
+        delete item;
     }
+    // 2. 获取管理员列表
+    auto datacenter = model::DataCenter::getInstance();
+    auto adminListptr = datacenter->getAdminList();
+    if (adminListptr == nullptr){
+        return;
+    }
+    // 3. 重置分页器
+    auto adminList = adminListptr->adminInfos;
+    int adminCountPage = model::AdminList::PAGE_COUNT;
+    int totalCount = adminListptr->totalCount;
+    if (page == 1){
+        resetPaginator((totalCount + adminCountPage - 1) / adminCountPage);
+    }
+
+    // 4. 将管理员信息添加到界面中
+    int seqNum = (page - 1) * adminCountPage + 1;
+    for (int i = 0; i < adminList.size(); i++){
+        auto roleTableItem = new RoleTableItem(this, adminList[i], seqNum++);
+        ui->layout->addWidget(roleTableItem);
+    }
+}
+
+void RoleTable::getAdminList(int page)
+{
+    this->page = page;
+    auto datacenter = model::DataCenter::getInstance();
+    auto adminList = datacenter->getAdminList();
+    adminList->adminInfos.clear();
+    // 如果手机号不为空优先按照手机号查找
+    QString phoneNumber = ui->phone->text();
+    if (phoneNumber.isEmpty() == false){
+        if (phoneNumber.size() != 11){
+            Toast::showMessage("输入的手机号有误，请重新输入!");
+            return ;
+        }
+        datacenter->getAdminInfoByPhoneAsync(phoneNumber);
+    }else{
+        // 通过状态来筛选管理员信息
+        model::AdminStatus adminStatus = static_cast<model::AdminStatus>(ui->userStatus->currentIndex());
+        datacenter->getAdminInfoByStatusAsync(page, adminStatus);
+    }
+}
+
+void RoleTable::resetPaginator(int pageCount)
+{
+    // if (paginator) delete paginator;
+
+    paginator = new Paginator(pageCount, ui->paginatorArea);
+    paginator->move(0, 15);
+    paginator->show();
+    // 分页信号
+    connect(paginator, &Paginator::pageChanged, this, [&](int page){
+        getAdminList(page);
+    });
 }

@@ -86,6 +86,14 @@ public:
     void saleVideo(const QString& videoid);
     // 下架视频
     void discardVideo(const QString& videoid);
+    // 获取管理员信息
+    void getAdminInfoByPhone(const QString& phoneNum);
+    // 获取管理员信息 by status
+    void getAdminInfoByStatus(int pageIndex, model::AdminStatus adminStatus);
+    // 新增管理员
+    void newAdmin(const model::AdminInfo &adminInfo);
+    // 编辑管理员
+    void editAdmin(const model::AdminInfo &adminInfo);
 private:
 
     // 用于生成 uuid

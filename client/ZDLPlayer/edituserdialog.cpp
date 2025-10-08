@@ -2,9 +2,10 @@
 #include "ui_edituserdialog.h"
 #include "util.h"
 #include "zdlplayer.h"
-EditUserDialog::EditUserDialog(QWidget *parent, const QString& text)
+EditUserDialog::EditUserDialog(QWidget *parent, const QString& text, model::AdminInfo& adminInfo)
     : QDialog(parent)
     , ui(new Ui::EditUserDialog)
+    ,adminInfo(adminInfo)
 {
     ui->setupUi(this);
     setWindowFlag(Qt::FramelessWindowHint);
@@ -14,6 +15,8 @@ EditUserDialog::EditUserDialog(QWidget *parent, const QString& text)
     // 移动窗口的位置，让其与zdlplayer的左上角对其
 
     auto zdlplayer = ZDLPlayer::getInstance();
+    ui->content->move(ui->bg->mapToGlobal(QPoint((zdlplayer->width() - ui->content->width()) / 2,
+                                                 (zdlplayer->height() - ui->content->height()) / 2)));
     this->move(zdlplayer->mapToGlobal(QPoint(0, 0)));
 
     // 对手机记号进行限制
@@ -24,7 +27,23 @@ EditUserDialog::EditUserDialog(QWidget *parent, const QString& text)
     // 设置管理用户
     ui->roleComboBox->addItem("平台管理员");
     ui->roleComboBox->setCurrentIndex(0);
-
+    // 设置管理员的信息
+    if (adminInfo.userId.isEmpty()){
+        // 编辑管理员信息
+        // 目前角色也只有一个
+        if (model::RoleType::Admin == adminInfo.roleType){
+            ui->roleComboBox->setCurrentIndex(0);
+        }
+        LOG() << "nickname: " << adminInfo.nickname << "--" << "phoneNum: " << adminInfo.phoneNumber;
+        ui->nameEdit->setText(adminInfo.nickname);
+        ui->phoneEdit->setText(adminInfo.phoneNumber);
+        if (model::enable == adminInfo.userStatus){
+            ui->startBtn->setChecked(true);
+        }else{
+            ui->stopBtn->setChecked(true);
+        }
+        ui->commentTextEdit->setPlainText(adminInfo.userMemo);
+    }
     // 编辑框内容改变
     connect(ui->commentTextEdit, &QPlainTextEdit::textChanged, this, [this](){
         auto str = ui->commentTextEdit->toPlainText();
@@ -49,12 +68,45 @@ EditUserDialog::~EditUserDialog()
     delete ui;
 }
 
+bool EditUserDialog::getCommitResult() const
+{
+    return isCommit;
+}
+
 void EditUserDialog::onSubmitBtnClicked()
 {
-    LOG() << ui->titleLabel->text() << "窗口意见按钮已经按下!!!";
+    // 当用户点击提交时，将新增或编辑的管理员信息收集 adminInfo
+    adminInfo.phoneNumber = ui->phoneEdit->text();
+
+    // 角色
+    adminInfo.roleType = model::RoleType::Admin;
+
+    // 昵称
+    adminInfo.nickname = ui->nameEdit->text();
+    //状态
+    model::AdminStatus adminStatus = model::AdminStatus::enable;
+    if (ui->stopBtn->isChecked()) adminStatus = model::AdminStatus::disable;
+    // 注意禁止管理员自己修改自己
+    auto datacenter = model::DataCenter::getInstance();
+    auto myselfInfo = datacenter->getMyselfInfo();
+    if (myselfInfo->userId == adminInfo.userId && adminStatus != adminInfo.userStatus){
+        Toast::showMessage("禁止管理员自己修改自己!");
+        return ;
+    }
+
+    adminInfo.userStatus = adminStatus;
+    adminInfo.userMemo = ui->commentTextEdit->toPlainText();
+    isCommit = true;
+    close();
 }
 
 void EditUserDialog::onCancelBtnClicked()
 {
+    isCommit = false;
     close();
+}
+
+void EditUserDialog::setPhoneEditReadOnly(bool isReadOnly)
+{
+    ui->phoneEdit->setReadOnly(isReadOnly);
 }

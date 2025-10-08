@@ -258,9 +258,24 @@ void UserInfo::buildTempUserInfo()
     avatarFileId = "";   // 用户头像Id
 }
 
-bool UserInfo::isUserDisable() const
+bool UserInfo::isAdminDisable() const
 {
-    return UserStatus::Disable == userStatus;
+    return AdminStatus::disable == userStatus;
+}
+
+void AdminInfo::loadAdminInfo(const QJsonObject &adminJson)
+{
+    userId = adminJson["userId"].toString();
+    nickname = adminJson["nickname"].toString();
+    roleType = static_cast<RoleType>(adminJson["roleType"].toInt());
+    phoneNumber = adminJson["phoneNumber"].toString();
+    userStatus = static_cast<AdminStatus>(adminJson["userStatus"].toInt());
+    userMemo = adminJson["userMemo"].toString();
+}
+
+void AdminList::addAdminInfo(const AdminInfo &adminInfo)
+{
+    adminInfos.append(adminInfo);
 }
 
 

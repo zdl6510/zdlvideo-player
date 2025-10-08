@@ -71,7 +71,7 @@ void checkTable::onResetBtnClicked()
     // 获取视频列表
     auto datacenter = model::DataCenter::getInstance();
     auto myselfInfo = datacenter->getMyselfInfo();
-    if (myselfInfo->isUserDisable()){
+    if (myselfInfo->isAdminDisable()){
         Toast::showMessage("您已经被禁用了， 无法进行操作");
         return ;
     }
@@ -96,7 +96,7 @@ void checkTable::onQueryBtnClicked()
 
     auto datacenter = model::DataCenter::getInstance();
     auto myselfInfo = datacenter->getMyselfInfo();
-    if (myselfInfo->isUserDisable()){
+    if (myselfInfo->isAdminDisable()){
         Toast::showMessage("您已经被禁用了， 无法进行操作");
         return ;
     }
@@ -166,9 +166,12 @@ void checkTable::getVideoList(int page)
 void checkTable::resetPaginator(int pageCount)
 {
     // 因为总页数发生变化，分页器上显示的页数也需要重新更新，所以可以先将旧的分页器删除重建
-    if (paginator) delete paginator;
+    if (paginator != nullptr) {
+        delete paginator;
+        paginator = nullptr;
+    }
 
-    paginator = new Paginator(pageCount, ui->paginatorArea);;
+    paginator = new Paginator(pageCount, ui->paginatorArea);
     paginator->move(0, 15);
     paginator->show();
     connect(paginator, &Paginator::pageChanged, this, [=](int page){

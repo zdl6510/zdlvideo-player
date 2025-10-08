@@ -152,8 +152,8 @@ enum indentityType{
 };
 
 // 管理员状态
-enum UserStatus{
-    Enable = 1, Disable
+enum AdminStatus{
+    noAdminStatus, enable, disable
 };
 
 struct UserInfo{
@@ -183,7 +183,7 @@ public:
     // 构建临时用户信息
     void buildTempUserInfo();
     // 检测用户是否被禁用
-    bool isUserDisable()const ;
+    bool isAdminDisable()const ;
 };
 /////////////////////////////////////////////////
 /// 上传视频时描述信息
@@ -199,6 +199,29 @@ struct videoDesc{
     QList<QString> tags;
     int64_t duration;
 };
-
+/////////////////////////////////////////////////
+/// 管理员信息结构
+/////////////////////////////////////////////////
+///
+///
+struct AdminInfo{
+    QString userId;
+    QString nickname;
+    RoleType roleType;
+    QString phoneNumber;
+    AdminStatus userStatus;
+    QString userMemo;
+    // 还在管理员信息
+    void loadAdminInfo(const QJsonObject& adminJson);
+};
+class AdminList{
+public:
+    // 添加管理员
+    void addAdminInfo(const AdminInfo& adminInfo);
+    //
+    QList<AdminInfo> adminInfos;
+    int64_t totalCount;
+    const static int PAGE_COUNT = 20; // 默认在一个页面显示多少个视频·
+};
 }
 #endif // DATA_H
