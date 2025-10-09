@@ -20,7 +20,7 @@ public:
 private:
     Ui::Login *ui;
     QPoint dragPos;
-    QString authcodeId;
+    QString authcodeId; // 保存从服务器上获取的邮箱验证码Id
 
     void initSlots();
     void setRegularInput();
@@ -29,7 +29,8 @@ private:
     virtual void mouseMoveEvent(QMouseEvent* event);
 private slots:
     void onPasswdBtnClicked();
-    void onMessageBtnClicked();
+    // 邮箱登录
+    void onEmailBtnClicked();
     void setDropShadow();
     void onAuthcodeBtnClicked();
     // 登录注册按钮点击之后

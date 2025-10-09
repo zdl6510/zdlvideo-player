@@ -15,7 +15,7 @@ RoleTableItem::RoleTableItem( QWidget *parent, model::AdminInfo& adminInfo, int 
     connect(ui->delBtn, &QPushButton::clicked, this, &RoleTableItem::onDelBtnClicked);
     auto datacenter = model::DataCenter::getInstance();
     connect(datacenter, &model::DataCenter::editAdminDone, this, [&](){
-        ui->phoneLabel->setText(this->adminInfo.phoneNumber);
+        ui->emailLabel->setText(this->adminInfo.email);
         ui->nameLabel->setText(this->adminInfo.nickname);
         // 状态
         if (model::enable == this->adminInfo.userStatus){
@@ -56,7 +56,7 @@ void RoleTableItem::updateUI(int squenNum)
         ui->editBtn->setStyleSheet(styleSheet[ui->editBtn->text()]);
     }
     // 手机号
-    ui->phoneLabel->setText(adminInfo.phoneNumber);
+    ui->emailLabel->setText(adminInfo.email);
     // 用户昵称
     ui->nameLabel->setText(adminInfo.nickname);
     // 状态

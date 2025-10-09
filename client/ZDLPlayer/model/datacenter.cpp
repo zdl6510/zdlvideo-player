@@ -272,7 +272,7 @@ void DataCenter::setAdminList(const QJsonObject &resultJson, bool isAdminStatus)
             adminList->addAdminInfo(adminInfo);
         }
     }else{
-        // 通过管理员手机号获取管理员的信息 -- 一次性只能获取到一个·或者0个
+        // 通过管理员邮箱获取管理员的信息 -- 一次性只能获取到一个·或者0个
         AdminInfo adminInfo;
         adminInfo.loadAdminInfo(resultJson["userInfo"].toObject());
         adminList->addAdminInfo(adminInfo);
@@ -443,19 +443,19 @@ void DataCenter::delAttentionAsync(const QString& userId)
     httpClient.delAttention(userId);
 }
 
-void model::DataCenter::getAuthcodeAsync(const QString &phoneNum)
+void model::DataCenter::getAuthcodeAsync(const QString &email)
 {
-    httpClient.getAuthcode(phoneNum);
+    httpClient.getAuthcode(email);
 }
 
-void model::DataCenter::loginWithMessageAsync(const QString &phoneNum, const QString &authCode, const QString &authcodeId)
+void model::DataCenter::loginWithEmailAsync(const QString &email, const QString &authCode, const QString &authcodeId)
 {
-    httpClient.loginWithMessage(phoneNum, authCode, authcodeId);
+    httpClient.loginWithEmail(email, authCode, authcodeId);
 }
 
-void DataCenter::loginWithPasswdAsync(const QString &phoneNum, const QString &passwd)
+void DataCenter::loginWithPasswdAsync(const QString &userName, const QString &passwd)
 {
-    httpClient.loginWithPasswd(phoneNum, passwd);
+    httpClient.loginWithPasswd(userName, passwd);
 }
 
 void model::DataCenter::loginSeesionAsync()
@@ -503,9 +503,9 @@ void model::DataCenter::discardVideoAsync(const QString &videoid)
     httpClient.discardVideo(videoid);
 }
 
-void DataCenter::getAdminInfoByPhoneAsync(const QString &phoneNum)
+void DataCenter::getAdminInfoByEmailAsync(const QString &phoneNum)
 {
-    httpClient.getAdminInfoByPhone(phoneNum);
+    httpClient.getAdminInfoByEmail(phoneNum);
 }
 
 void DataCenter::getAdminInfoByStatusAsync(int pageIndex, AdminStatus adminStatus)

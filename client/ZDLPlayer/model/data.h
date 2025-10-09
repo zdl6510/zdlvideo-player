@@ -159,7 +159,7 @@ enum AdminStatus{
 struct UserInfo{
 public:
     QString userId;
-    QString phoneNum;
+    QString email;
     QString nickName;
     QList<int> roleType;    // 角色类型， 普通用户， 普通管理员， 超级管理员， 临时用户
     QList<int> identityType; // 身份类型： B端用户 C端用户
@@ -168,7 +168,7 @@ public:
     int64_t followedCount;// 关注数
     int64_t followerCount;// 粉丝数
     int userStatus; // 用户状态：管理员用户需要用到
-    int isFollwoing; // 是否被关注： 主要在其他的用户信息下会用到这样的数据
+    bool isFollwoing; // 是否被关注： 主要在其他的用户信息下会用到这样的数据
     QString userMemo;   // 用户备注信息：新增管理员时需要！！
     QString userCTime; // 用户的创建时间
     QString avatarFileId;   // 用户头像Id
@@ -208,7 +208,7 @@ struct AdminInfo{
     QString userId;
     QString nickname;
     RoleType roleType;
-    QString phoneNumber;
+    QString email;
     AdminStatus userStatus;
     QString userMemo;
     // 还在管理员信息

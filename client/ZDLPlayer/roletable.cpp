@@ -16,7 +16,7 @@ RoleTable::RoleTable(QWidget *parent)
     //! 正则表达式
     QRegularExpression refExp("^1\\d{10}$");
     auto validator = new QRegularExpressionValidator(refExp, this);
-    ui->phone->setValidator(validator);
+    ui->email->setValidator(validator);
 
     initStyle();
     updateRoleTable();
@@ -27,7 +27,7 @@ RoleTable::RoleTable(QWidget *parent)
     connect(ui->insertBtn, &QPushButton::clicked, this, &RoleTable::onInsertBtnClicked);
     // 获取管理员信息 -- by  phone
     auto datacenter = model::DataCenter::getInstance();
-    connect(datacenter, &model::DataCenter::getAdminInfoByPhoneDone, this, [&](){
+    connect(datacenter, &model::DataCenter::getAdminInfoByEmailDone, this, [&](){
         updateRoleTable();
     });
     // by status
@@ -64,7 +64,7 @@ void RoleTable::onRsetBtnClicked()
     // 设置按钮的样式高亮、查询按钮背景白色
     ui->resetBtn->setStyleSheet(styleSheet["选中"]);
     ui->queryBtn->setStyleSheet(styleSheet["未选中"]);
-    ui->phone->setText("");
+    ui->email->setText("");
     ui->userStatus->setCurrentIndex(0);
 
     auto datacenter = model::DataCenter::getInstance();
@@ -159,13 +159,13 @@ void RoleTable::getAdminList(int page)
     auto adminList = datacenter->getAdminList();
     adminList->adminInfos.clear();
     // 如果手机号不为空优先按照手机号查找
-    QString phoneNumber = ui->phone->text();
+    QString phoneNumber = ui->email->text();
     if (phoneNumber.isEmpty() == false){
         if (phoneNumber.size() != 11){
             Toast::showMessage("输入的手机号有误，请重新输入!");
             return ;
         }
-        datacenter->getAdminInfoByPhoneAsync(phoneNumber);
+        datacenter->getAdminInfoByEmailAsync(phoneNumber);
     }else{
         // 通过状态来筛选管理员信息
         model::AdminStatus adminStatus = static_cast<model::AdminStatus>(ui->userStatus->currentIndex());

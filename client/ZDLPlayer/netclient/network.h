@@ -63,11 +63,11 @@ public:
     // 取消关注
     void delAttention(const QString& userId);
     // 获取验证码
-    void getAuthcode(const QString& phoneNum);
-    // 用短信登录
-    void loginWithMessage(const QString &phoneNum, const QString &authCode, const QString &authcodeId);
+    void getAuthcode(const QString& email);
+    // 用邮箱登录
+    void loginWithEmail(const QString &email, const QString &authCode, const QString &authcodeId);
     //使用密码登录
-    void loginWithPasswd(const QString& phoneNum, const QString& passwd);
+    void loginWithPasswd(const QString& email, const QString& passwd);
     // 使用seesion登录
     void loginSeesion();
     // 退出登录
@@ -87,7 +87,7 @@ public:
     // 下架视频
     void discardVideo(const QString& videoid);
     // 获取管理员信息
-    void getAdminInfoByPhone(const QString& phoneNum);
+    void getAdminInfoByEmail(const QString& phoneNum);
     // 获取管理员信息 by status
     void getAdminInfoByStatus(int pageIndex, model::AdminStatus adminStatus);
     // 新增管理员

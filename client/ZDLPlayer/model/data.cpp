@@ -192,7 +192,7 @@ void BarrageInfo::loadBarrageInfo(const QJsonObject &barrageJson)
 void UserInfo::loadUserInfo(const QJsonObject &userInfoJson)
 {
     userId  = userInfoJson["userId"].toString();
-    phoneNum = userInfoJson["phoneNum"].toString();
+    email = userInfoJson["email"].toString();
     nickName = userInfoJson["nickname"].toString();
     auto roleTypeArray = userInfoJson["roleType"].toArray();
     for (int i = 0; i < roleTypeArray.size(); i++)
@@ -200,7 +200,7 @@ void UserInfo::loadUserInfo(const QJsonObject &userInfoJson)
         roleType.append(roleTypeArray[i].toInt());
     }
     // 角色类型， 普通用户， 普通管理员， 超级管理员， 临时用户
-    auto identityTypeArray = userInfoJson["identityType"].toArray();
+    auto identityTypeArray = userInfoJson["identifyType"].toArray();
     for (int i = 0; i < identityTypeArray.size(); i++)
     {
         identityType.append(identityTypeArray[i].toInt());
@@ -211,7 +211,7 @@ void UserInfo::loadUserInfo(const QJsonObject &userInfoJson)
     followedCount = userInfoJson["followedCount"].toInteger();// 关注数
     followerCount = userInfoJson["followerCount"].toInteger();// 粉丝数
     userStatus = userInfoJson["userStatus"].toInt(); // 用户状态：管理员用户需要用到
-    isFollwoing = userInfoJson["isFollowing"].toInt(); // 是否被关注： 主要在其他的用户信息下会用到这样的数据
+    isFollwoing = userInfoJson["isFollowing"].toBool(); // 是否被关注： 主要在其他的用户信息下会用到这样的数据
     userMemo = userInfoJson["userMemo"].toString();   // 用户备注信息：新增管理员时需要！！
     userCTime = userInfoJson["userCTime"].toString();   // 用户创建的我
     avatarFileId = userInfoJson["avatarFileId"].toString();   // 用户头像Id
@@ -242,7 +242,7 @@ bool UserInfo::isTempUser() const
 void UserInfo::buildTempUserInfo()
 {
     userId = "";
-    phoneNum = 0;
+    email = 0;
     nickName = "临时用户";
     // roleType.append(TempUser);    // 角色类型， 普通用户， 普通管理员， 超级管理员， 临时用户
     roleType.append(TempUser);
@@ -252,7 +252,7 @@ void UserInfo::buildTempUserInfo()
     followedCount = 0;// 关注数
     followerCount = 0;// 粉丝数
     userStatus = 1; // 用户状态：管理员用户需要用到
-    isFollwoing = 0; // 是否被关注： 主要在其他的用户信息下会用到这样的数据
+    isFollwoing = false; // 是否被关注： 主要在其他的用户信息下会用到这样的数据
     userMemo = "";   // 用户备注信息：新增管理员时需要！！
     userCTime = ""; // 用户的创建时间
     avatarFileId = "";   // 用户头像Id
@@ -268,7 +268,7 @@ void AdminInfo::loadAdminInfo(const QJsonObject &adminJson)
     userId = adminJson["userId"].toString();
     nickname = adminJson["nickname"].toString();
     roleType = static_cast<RoleType>(adminJson["roleType"].toInt());
-    phoneNumber = adminJson["phoneNumber"].toString();
+    email = adminJson["email"].toString();
     userStatus = static_cast<AdminStatus>(adminJson["userStatus"].toInt());
     userMemo = adminJson["userMemo"].toString();
 }

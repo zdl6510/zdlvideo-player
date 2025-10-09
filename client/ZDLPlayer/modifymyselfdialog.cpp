@@ -9,10 +9,10 @@ ModifyMyselfDialog::ModifyMyselfDialog(QWidget *parent)
     setWindowFlag(Qt::FramelessWindowHint);
     ui->passwdWidget->hide();
 
-    // 加载用户手机号和昵称到界面设计
+    // 加载用户邮箱和昵称到界面设计
     auto datacenter = model::DataCenter::getInstance();
     auto myselfInfo = datacenter->getMyselfInfo();
-    ui->phoneNumLabel->setText(hidePhoneNum(myselfInfo->phoneNum));
+    ui->emialNumLabel->setText(hidePhoneNum(myselfInfo->email));
     ui->nickNameEdit->setText(myselfInfo->nickName);
 
     // 绑定按钮中的槽函数

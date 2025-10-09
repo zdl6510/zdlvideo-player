@@ -767,13 +767,13 @@ void NetClient::delAttention(const QString &userId)
     });
 }
 
-void NetClient::getAuthcode(const QString &phoneNum)
+void NetClient::getAuthcode(const QString &email)
 {
     // 1. 构造请求体
     QJsonObject reqBody;
 
     reqBody["sessionId"] = dataCenter->getLoginSessionId();
-    reqBody["phoneNumber"] = phoneNum;
+    reqBody["emial"] = email;
 
     // 2. 发送请求
     auto httpReply = sendHttpRequest("/HttpService/getCode", reqBody);
@@ -799,13 +799,13 @@ void NetClient::getAuthcode(const QString &phoneNum)
     });
 }
 // 短信登录
-void NetClient::loginWithMessage(const QString &phoneNum, const QString &authCode, const QString &authcodeId)
+void NetClient::loginWithEmail(const QString &email, const QString &authCode, const QString &authcodeId)
 {
     // 1. 构造请求体
     QJsonObject reqBody;
 
     reqBody["sessionId"] = dataCenter->getLoginSessionId();
-    reqBody["phoneNumber"] = phoneNum;
+    reqBody["email"] = email;
     reqBody["verifyCode"] = authCode;
     reqBody["codeId"] = authcodeId;
 
@@ -821,23 +821,23 @@ void NetClient::loginWithMessage(const QString &phoneNum, const QString &authCod
         if (!ok)
         {
             LOG() << "vcodeLogin, 错误原因 " << reason;
-            emit dataCenter->loginWithMessageFailed(reason);
+            emit dataCenter->loginWithEmailFailed(reason);
             return ;
         }
 
         // 发射信号 通知界面更新验证码
-        emit dataCenter->loginWithMessageDone();
+        emit dataCenter->loginWithEmailDone();
         LOG() << "/HttpService/vcodeLogin 成功, requestId = " << replyObj["requestId"].toString();
     });
 }
 
-void NetClient::loginWithPasswd(const QString &phoneNum, const QString &passwd)
+void NetClient::loginWithPasswd(const QString &userName, const QString &passwd)
 {
     // 1. 构造请求体
     QJsonObject reqBody;
 
     reqBody["sessionId"] = dataCenter->getLoginSessionId();
-    reqBody["phoneNumber"] = phoneNum;
+    reqBody["username"] = userName;
     reqBody["password"] = passwd;
 
     // 2. 发送请求
@@ -1150,16 +1150,16 @@ void NetClient::discardVideo(const QString &videoid)
     });
 }
 
-void NetClient::getAdminInfoByPhone(const QString &phoneNum)
+void NetClient::getAdminInfoByEmail(const QString &email)
 {
     // 1. 构造请求体
     QJsonObject reqBody;
 
     reqBody["sessionId"] = dataCenter->getLoginSessionId();
-    reqBody["phoneNumber"] = phoneNum;
+    reqBody["email"] = email;
 
     // 2. 发送请求
-    auto httpReply = sendHttpRequest("/HttpService/getAdminByPhone", reqBody);
+    auto httpReply = sendHttpRequest("/HttpService/getAdminByEmail", reqBody);
 
     // 3.检测视频是否被点赞
     connect(httpReply, &QNetworkReply::finished, this, [=](){
@@ -1169,16 +1169,16 @@ void NetClient::getAdminInfoByPhone(const QString &phoneNum)
         QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
         if (!ok)
         {
-            LOG() << "getAdminByPhone, 错误原因 " << reason;
+            LOG() << "getAdminByEmail, 错误原因 " << reason;
             return ;
         }
 
-        // 解析出管理员数据，并保存在datacenter 中
+        // 解析出管理员数据，并保存在 datacenter 中
         auto resultJson = replyObj["result"].toObject();
         dataCenter->setAdminList(resultJson, false);
         // 发射信号通知界面更新
-        emit dataCenter->getAdminInfoByPhoneDone();
-        LOG() << "getAdminByPhone , requestId = " << replyObj["requestId"].toString();
+        emit dataCenter->getAdminInfoByEmailDone();
+        LOG() << "getAdminByEmail , requestId = " << replyObj["requestId"].toString();
     });
 }
 
@@ -1228,7 +1228,7 @@ void NetClient::newAdmin(const model::AdminInfo &adminInfo)
     userInfo["nickname"] = adminInfo.nickname;
     userInfo["roleType"] = adminInfo.roleType;
     userInfo["userStatus"] = adminInfo.userStatus;
-    userInfo["phoneNumber"] = adminInfo.phoneNumber;
+    userInfo["email"] = adminInfo.email;
 
     reqBody["userInfo"] = userInfo;
     // 2. 发送请求

@@ -153,11 +153,11 @@ public:
     // 取消关注
     void delAttentionAsync(const QString& userId);
     // 获取验证码
-    void getAuthcodeAsync(const QString& phoneNum);
+    void getAuthcodeAsync(const QString& email);
     // 短信登录
-    void loginWithMessageAsync(const QString& phoneNum, const QString& authCode, const QString& authcodeId);
+    void loginWithEmailAsync(const QString& email, const QString& authCode, const QString& authcodeId);
     // 密码登录
-    void loginWithPasswdAsync(const QString& phoneNum, const QString& passwd);
+    void loginWithPasswdAsync(const QString& userName, const QString& passwd);
     // session登录
     void loginSeesionAsync();
     // 退出登录
@@ -170,7 +170,6 @@ public:
     void uploadVideoDescAsync(const videoDesc& videoDesc);
     // 获取状态视频列表
     void getStatusVideoListAsync(model::VideoStatus videoStatus, int pageCount);
-
     // 视频审核
     void checkVideoAsync(const QString& videoid, bool result);
     // 视频上架
@@ -178,7 +177,7 @@ public:
     // 视频下架
     void discardVideoAsync(const QString& videoid);
     // 获取管理员信息 by phone
-    void getAdminInfoByPhoneAsync(const QString& phoneNum);
+    void getAdminInfoByEmailAsync(const QString& phoneNum);
     // 获取管理员信息 by status
     void getAdminInfoByStatusAsync(int pageIndex, AdminStatus adminStatus);
     // 新增管理员
@@ -231,10 +230,10 @@ signals:
     void delAttentionDone(const QString& userId);
     // 获取验证码成功
     void getAuthcodeDone(const QString& phoneNum);
-    // 短信登录成功
-    void loginWithMessageDone();
-    // 短信登录失败
-    void loginWithMessageFailed(const QString& err);
+    // 邮箱登录成功
+    void loginWithEmailDone();
+    // 邮箱登录失败
+    void loginWithEmailFailed(const QString& err);
     // 密码登录成功
     void loginWithPasswdDone();
     // 密码登录失败
@@ -260,7 +259,7 @@ signals:
     // 视频下架
     void discardVideoDone();
     // 获取管理员信息 by phone
-    void getAdminInfoByPhoneDone();
+    void getAdminInfoByEmailDone();
     // 获取管理员信息 by status
     void getAdminInfoByStatusDone();
     // 新增管理员

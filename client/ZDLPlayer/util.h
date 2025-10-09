@@ -142,5 +142,10 @@ static QString int2String2(int64_t value)
         return QString::asprintf("%.2lf万", value / 1000.0);
     }
 }
+// hide email
+static QString hideEmail(const QString& email){
+    auto pos = email.indexOf("@");
 
+    return email.left(3) + QString(pos - 3, '*') + email.mid(pos);
+}
 #endif // UTIL_H

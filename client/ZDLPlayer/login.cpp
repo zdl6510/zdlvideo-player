@@ -14,8 +14,8 @@ Login::Login(QWidget *parent)
     // 去除窗口的边框，并设置窗口为模态对话框
     setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
     setAttribute(Qt::WA_ShowModal, true);
-    // 默认显示短信登陆
-    ui->messageWidget->show();
+    // 默认显示邮箱登陆
+    ui->emailWidget->show();
     ui->passwdWidget->hide();
     // 槽函数绑定
     initSlots();
@@ -70,7 +70,7 @@ void Login::reset()
     ui->accountNum->setText("");
     ui->passwdNum->setText("");
     ui->authCode->setText("");
-    ui->phoneNum->setText("");
+    ui->emailNum->setText("");
 }
 void Login::setDropShadow()
 {
@@ -90,10 +90,15 @@ void Login::setDropShadow()
 
 void Login::onAuthcodeBtnClicked()
 {
-    auto phoneNum = ui->phoneNum->text();
+    auto phoneNum = ui->emailNum->text();
     if (phoneNum.isEmpty()){
         Toast::showMessage("请输入手机号!");
     }else{
+        // 校验邮箱的输入格式
+        if (!ui->emailNum->hasAcceptableInput()){
+            Toast::showMessage("没有合法的输入邮箱！");
+            return ;
+        }
         auto datacenter = model::DataCenter::getInstance();
         datacenter->getAuthcodeAsync(phoneNum);
     }
@@ -102,7 +107,7 @@ void Login::onAuthcodeBtnClicked()
 void Login::onAuthcodeDone(const QString &authcodeId)
 {
     this->authcodeId = authcodeId;
-    LOG() << "获取短信验证码成功， 短信验证码的Id: " << authcodeId;
+    Toast::showMessage("验证码已经发送!");
 }
 
 void Login::onLoginNowBtnClicked()
@@ -123,7 +128,7 @@ void Login::onLoginNowBtnClicked()
                                 "font-size:22px;"
                                 "}");
 
-    // 获取手机号和密码
+    // 获取邮箱或用户昵称和密码
     QString accountNum = ui->accountNum->text();
     QString passwd = ui->passwdNum->text();
     // 发送密码登录请求
@@ -134,19 +139,29 @@ void Login::onLoginNowBtnClicked()
 void Login::onLoginAndRegisterBtnClicked()
 {
     // 检测手机号或者验证码是否输入
-    auto phoneNum = ui->phoneNum->text();
+    auto phoneNum = ui->emailNum->text();
     auto authcode = ui->authCode->text();
 
     if (phoneNum.isEmpty() || authcode.isEmpty())
     {
-        Toast::showMessage("手机号 或 验证码 不能为空");
+        Toast::showMessage("邮箱 或 验证码 不能为空");
         return ;
     }
 
-    // 发送短信登录请求
+    // 校验邮箱的格式
+    if (ui->emailNum->hasAcceptableInput() == false){
+        Toast::showMessage("请输入合法的邮箱！");
+        return ;
+    }
+    // 校验验证码的格式
+    if (!ui->authCode->hasAcceptableInput()){
+        Toast::showMessage("验证码格式输入错误！");
+        return ;
+    }
+    // 发送邮箱登录请求
     auto datacenter = model::DataCenter::getInstance();
-    // 异步请求使用短信登录
-    datacenter->loginWithMessageAsync(phoneNum, authcode, authcodeId);
+    // 异步请求使用邮箱登录
+    datacenter->loginWithEmailAsync(phoneNum, authcode, authcodeId);
 
 }
 
@@ -168,14 +183,14 @@ void Login::onRegisterBtnClicked()
                                 "font-size:22px;"
                                 "}");
 
-    // 切换到短信登录界面
-    onMessageBtnClicked();
+    // 切换到邮箱登录界面
+    onEmailBtnClicked();
 }
 void Login::initSlots()
 {
     connect(ui->minBtn, &QPushButton::clicked, this, &QWidget::showMinimized);
     connect(ui->quitBtn, &QPushButton::clicked, this, &QWidget::close);
-    connect(ui->messageBtn, &QPushButton::clicked, this, &Login::onMessageBtnClicked);
+    connect(ui->emialBtn, &QPushButton::clicked, this, &Login::onEmailBtnClicked);
     connect(ui->passwdBtn, &QPushButton::clicked, this, &Login::onPasswdBtnClicked);
     connect(ui->authCodeBtn, &QPushButton::clicked, this, &Login::onAuthcodeBtnClicked);
     connect(ui->loginOrRegister, &QPushButton::clicked, this, &Login::onLoginAndRegisterBtnClicked);
@@ -184,18 +199,18 @@ void Login::initSlots()
     // 立即登录按钮点击
     connect(ui->LoginNow, &QPushButton::clicked, this, &Login::onLoginNowBtnClicked);
 
-    // 获取短信验证码成功的槽函数
+    // 获取邮箱验证码成功的槽函数
     auto datacenter = model::DataCenter::getInstance();
     connect(datacenter, &model::DataCenter::getAuthcodeDone, this, &Login::onAuthcodeDone);
 
-    // 短信登录成功
-    connect(datacenter, &model::DataCenter::loginWithMessageDone, this, [=](){
+    // 邮箱登录成功
+    connect(datacenter, &model::DataCenter::loginWithEmailDone, this, [=](){
         // 用户登录成功之后还需要由myselfWidget来获取对应用户的信息，来更新界面
         emit loginSuccess();
         close();
     });
-    // 短信登录失败
-    connect(datacenter, &model::DataCenter::loginWithMessageFailed, this, [=](const QString& errorInfo){
+    // 邮箱登录失败
+    connect(datacenter, &model::DataCenter::loginWithEmailFailed, this, [=](const QString& errorInfo){
         emit loginFailed();
         Toast::showMessage(errorInfo);
     });
@@ -215,10 +230,10 @@ void Login::initSlots()
 
 void Login::setRegularInput()
 {
-    // 手机号的编辑框限制
-    QRegularExpression regExp("^1\\d{10}$");
+    // 邮箱的编辑框限制
+    QRegularExpression regExp(R"([a-zA-Z0-9._%*-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$)");
     auto validator = new QRegularExpressionValidator(regExp, this);
-    ui->phoneNum->setValidator(validator);
+    ui->emailNum->setValidator(validator);
 
     // 验证码设置限制
     auto intValidator = new QIntValidator(0, 999999, ui->authCode);
@@ -230,7 +245,7 @@ void Login::setRegularInput()
 
 void Login::onPasswdBtnClicked()
 {
-    ui->messageWidget->hide();
+    ui->emailWidget->hide();
     ui->passwdWidget->show();
 
     ui->passwdBtn->setStyleSheet("QPushButton{"
@@ -240,18 +255,18 @@ void Login::onPasswdBtnClicked()
                                  "border-bottom:6px solid #3ecefe;"
                                  "font-size:22px;}");
 
-    ui->messageBtn->setStyleSheet("QPushButton{"
+    ui->emialBtn->setStyleSheet("QPushButton{"
                                   "color:#222222;"
                                   "border:none;"
                                   "border-bottom:2px solid #b5ecff;"
                                   "font-size:22px;}");
 }
 
-void Login::onMessageBtnClicked()
+void Login::onEmailBtnClicked()
 {
-    ui->messageWidget->show();
+    ui->emailWidget->show();
     ui->passwdWidget->hide();
-    ui->messageBtn->setStyleSheet("QPushButton{"
+    ui->emialBtn->setStyleSheet("QPushButton{"
                                   "color:#3ecefe;"
                                   "font-weight:bold;"
                                   "border:none;"
