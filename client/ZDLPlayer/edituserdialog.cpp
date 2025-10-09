@@ -27,7 +27,10 @@ EditUserDialog::EditUserDialog(QWidget *parent, const QString& text, model::Admi
     // 设置管理用户
     ui->roleComboBox->addItem("平台管理员");
     ui->roleComboBox->setCurrentIndex(0);
+
     // 设置管理员的信息
+    ui->nameEdit->setText(adminInfo.nickname);
+    ui->phoneEdit->setText(adminInfo.phoneNumber);
     if (adminInfo.userId.isEmpty()){
         // 编辑管理员信息
         // 目前角色也只有一个
@@ -35,8 +38,7 @@ EditUserDialog::EditUserDialog(QWidget *parent, const QString& text, model::Admi
             ui->roleComboBox->setCurrentIndex(0);
         }
         LOG() << "nickname: " << adminInfo.nickname << "--" << "phoneNum: " << adminInfo.phoneNumber;
-        ui->nameEdit->setText(adminInfo.nickname);
-        ui->phoneEdit->setText(adminInfo.phoneNumber);
+
         if (model::enable == adminInfo.userStatus){
             ui->startBtn->setChecked(true);
         }else{

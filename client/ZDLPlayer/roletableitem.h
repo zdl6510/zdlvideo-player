@@ -12,7 +12,7 @@ class RoleTableItem : public QWidget
     Q_OBJECT
 
 public:
-    explicit RoleTableItem(QWidget *parent = nullptr, const model::AdminInfo& admin = {}, int squenNum = 1);
+    explicit RoleTableItem(QWidget *parent, model::AdminInfo& admin, int squenNum);
     ~RoleTableItem();
 
 private:
@@ -22,9 +22,12 @@ private:
 private:
     void updateUI(int);
     void initStyleSheet();
+    bool logUserIsAdminSelf(const QString& text);
 
 private slots:
     void onEditBtnClicked();
+    void onStatusBtnClicked();
+    void onDelBtnClicked();
 };
 
 #endif // ROLETABLEITEM_H

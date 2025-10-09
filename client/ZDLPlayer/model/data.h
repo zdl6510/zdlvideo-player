@@ -218,7 +218,8 @@ class AdminList{
 public:
     // 添加管理员
     void addAdminInfo(const AdminInfo& adminInfo);
-    //
+    // 设置管理员状态
+    void setAdminStatus(const QString& userId, AdminStatus adminStatus);
     QList<AdminInfo> adminInfos;
     int64_t totalCount;
     const static int PAGE_COUNT = 20; // 默认在一个页面显示多少个视频·

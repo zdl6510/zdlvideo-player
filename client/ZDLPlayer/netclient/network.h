@@ -94,6 +94,10 @@ public:
     void newAdmin(const model::AdminInfo &adminInfo);
     // 编辑管理员
     void editAdmin(const model::AdminInfo &adminInfo);
+    // 设置管理员状态
+    void setAdminStatus(const model::AdminInfo &adminInfo);
+    // 删除管理员
+    void delAdmin(const QString &userId);
 private:
 
     // 用于生成 uuid

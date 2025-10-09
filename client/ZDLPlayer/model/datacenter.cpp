@@ -523,6 +523,16 @@ void DataCenter::editAdminAsync(const AdminInfo &adminInfo)
     httpClient.editAdmin(adminInfo);
 }
 
+void DataCenter::setAdminStatusAsync(const AdminInfo &adminInfo)
+{
+    httpClient.setAdminStatus(adminInfo);
+}
+
+void model::DataCenter::delAdminAsync(const QString &userId)
+{
+    httpClient.delAdmin(userId);
+}
+
 void model::DataCenter::setMyselfInfo(const QJsonObject &myselfJson)
 {
     if (!this->myselfInfo){

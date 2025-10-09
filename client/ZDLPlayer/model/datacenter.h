@@ -185,6 +185,10 @@ public:
     void newAdminAsync(const AdminInfo& adminInfo);
     // 编辑管理员
     void editAdminAsync(const AdminInfo& adminInfo);
+    // 修改管理员状态
+    void setAdminStatusAsync(const AdminInfo& adminInfo);
+    // 删除管理员
+    void delAdminAsync(const QString& userId);
 signals:
     void helloDone();
     void pingDone();
@@ -263,6 +267,10 @@ signals:
     void newAdminDone();
     // 编辑管理员
     void editAdminDone();
+    // 修改管理员状态成功
+    void setAdminStatusDone();
+    // 删除管理员
+    void delAdminDone();
 };
 }
 

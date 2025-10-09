@@ -278,5 +278,12 @@ void AdminList::addAdminInfo(const AdminInfo &adminInfo)
     adminInfos.append(adminInfo);
 }
 
+void AdminList::setAdminStatus(const QString &userId, AdminStatus adminStatus)
+{
+    auto aimAdmin = std::find_if(adminInfos.begin(), adminInfos.end(), [&](auto& x){
+        return x.userId == userId;
+    });
+}
+
 
 }

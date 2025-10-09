@@ -1268,8 +1268,6 @@ void NetClient::editAdmin(const model::AdminInfo &adminInfo)
     userInfo["userId"] = adminInfo.userId;
     userInfo["userStatus"] = adminInfo.userStatus;
     userInfo["userMemo"] = adminInfo.userMemo;
-    userInfo["userInfo"] = userInfo;
-
     reqBody["userInfo"] = userInfo;
     // 2. 发送请求
     auto httpReply = sendHttpRequest("/HttpService/setAdministrator", reqBody);
@@ -1289,6 +1287,63 @@ void NetClient::editAdmin(const model::AdminInfo &adminInfo)
         // 发射信号通知界面更新
         emit dataCenter->editAdminDone();
         LOG() << "setAdministrator , requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::setAdminStatus(const model::AdminInfo &adminInfo)
+{
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["userId"] = adminInfo.userId;
+    reqBody["userStatus"] = adminInfo.userStatus;
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/setStatus", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "setStatus, 错误原因 " << reason;
+            return ;
+        }
+
+        // 发射信号通知界面更新
+        emit dataCenter->setAdminStatusDone();
+        LOG() << "setStatus , requestId = " << replyObj["requestId"].toString();
+    });
+}
+
+void NetClient::delAdmin(const QString &userId)
+{
+    // 1. 构造请求体
+    QJsonObject reqBody;
+
+    reqBody["sessionId"] = dataCenter->getLoginSessionId();
+    reqBody["userId"] = userId;
+    // 2. 发送请求
+    auto httpReply = sendHttpRequest("/HttpService/delAdministrator", reqBody);
+
+    // 3.检测视频是否被点赞
+    connect(httpReply, &QNetworkReply::finished, this, [=](){
+        // 收到服务器的响应
+        bool ok = false;
+        QString reason;
+        QJsonObject replyObj  = handleHttpResponse(httpReply, ok, reason);
+        if (!ok)
+        {
+            LOG() << "delAdministrator, 错误原因 " << reason;
+            return ;
+        }
+
+        // 发射信号通知界面更新
+        emit dataCenter->delAdminDone();
+        LOG() << "delAdministrator , requestId = " << replyObj["requestId"].toString();
     });
 }
 

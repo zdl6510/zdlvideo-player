@@ -38,6 +38,13 @@ RoleTable::RoleTable(QWidget *parent)
     connect(datacenter, &model::DataCenter::newAdminDone, this, [&](){
         getAdminList(1);
     });
+    // 设置管理员状态成功
+    // connect(datacenter, &model::DataCenter::setAdminStatusDone, this, [&](){
+    //     getAdminList(page);
+    // });
+    connect(datacenter, &model::DataCenter::delAdminDone, this, [&](){
+        getAdminList(1) ;
+    });
     // 设置分页器
     paginator = new Paginator(0, ui->paginatorArea);
     paginator->move(0, 15);
