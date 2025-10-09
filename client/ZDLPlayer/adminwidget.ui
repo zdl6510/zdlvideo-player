@@ -223,6 +223,8 @@ border-bottom:2px solid #f5f6f8;
              <string notr="true"/>
             </property>
            </widget>
+           <zorder>roletable</zorder>
+           <zorder>checktable</zorder>
           </widget>
          </item>
         </layout>

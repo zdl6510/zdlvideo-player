@@ -225,6 +225,69 @@ VideoList *model::DataCenter::getUserVideoList()
     return userVideoList;
 }
 
+void DataCenter::setStatusVideoList(const QJsonObject &videoListJson)
+{
+    getUserVideoList();
+    // 解析视频的信息
+    QJsonArray videoListArray = videoListJson["videoList"].toArray();
+    for (int i = 0; i < videoListArray.size(); i++)
+    {
+        // 解析出单个视频的信息
+        auto videoInfoJson = videoListArray[i].toObject();
+        VideoInfo videoInfo;
+        videoInfo.loadVideoInfo(videoInfoJson);
+
+        // 将视频的信息添加到用户视频列表中
+        statusVideoList->videoInfos.emplaceBack(videoInfo);
+    }
+    int videoTotalCount = videoListJson["totalCount"].toInt();
+    LOG() << "视频的总个数： " << videoTotalCount;
+    statusVideoList->setVideoTotalCount(videoTotalCount);
+
+}
+
+VideoList *DataCenter::getStatusVideoList()
+{
+    if (nullptr == this->statusVideoList){
+        statusVideoList = new VideoList();
+    }
+
+    return statusVideoList;
+}
+
+void DataCenter::setAdminList(const QJsonObject &resultJson, bool isAdminStatus)
+{
+    getAdminList();
+    if (isAdminStatus){
+        // 通过管理员状态获取管理员信息 -- 一次性可以获取多个
+        int64_t totalAdminCount = resultJson["totalCount"].toInteger();
+        adminList->totalCount = totalAdminCount;
+
+        // 解析一个个管理员信心
+        QJsonArray adminArray = resultJson["userList"].toArray();
+        for (const auto& x : adminArray){
+            auto adminJson = x.toObject();
+            AdminInfo adminInfo;
+            adminInfo.loadAdminInfo(adminJson);
+            adminList->addAdminInfo(adminInfo);
+        }
+    }else{
+        // 通过管理员手机号获取管理员的信息 -- 一次性只能获取到一个·或者0个
+        AdminInfo adminInfo;
+        adminInfo.loadAdminInfo(resultJson["userInfo"].toObject());
+        adminList->addAdminInfo(adminInfo);
+        adminList->totalCount = 1;
+    }
+}
+
+AdminList *DataCenter::getAdminList()
+{
+    if (adminList == nullptr){
+        adminList = new AdminList();
+    }
+    return adminList;
+}
+
 void model::DataCenter::helloAsync()
 {
     httpClient.hello();
@@ -360,9 +423,9 @@ void model::DataCenter::setAvatarAsync(const QString &fileId)
     httpClient.setAvatar(fileId);
 }
 
-void model::DataCenter::getUserVideoListAsync(const QString &usreId, int pageIndex)
+void model::DataCenter::getUserVideoListAsync(const QString &usreId, int pageIndex, const QString& whichPage)
 {
-    httpClient.getUserVideoList(usreId, pageIndex);
+    httpClient.getUserVideoList(usreId, pageIndex, whichPage);
 }
 
 void DataCenter::deleteVideoAsync(const QString &videoId)
@@ -418,6 +481,56 @@ void DataCenter::setNicknameAsync(const QString &nickname)
 void DataCenter::uploadVideoDescAsync(const videoDesc &videoDesc)
 {
     httpClient.uploadVideoDesc(videoDesc);
+}
+
+void DataCenter::getStatusVideoListAsync(model::VideoStatus videoStatus, int pageIndex)
+{
+    httpClient.getStatusVideoList(videoStatus, pageIndex);
+}
+
+void DataCenter::checkVideoAsync(const QString &videoid, bool result)
+{
+    httpClient.checkVideo(videoid, result);
+}
+
+void model::DataCenter::saleVideoAsync(const QString &videoid)
+{
+    httpClient.saleVideo(videoid);
+}
+
+void model::DataCenter::discardVideoAsync(const QString &videoid)
+{
+    httpClient.discardVideo(videoid);
+}
+
+void DataCenter::getAdminInfoByPhoneAsync(const QString &phoneNum)
+{
+    httpClient.getAdminInfoByPhone(phoneNum);
+}
+
+void DataCenter::getAdminInfoByStatusAsync(int pageIndex, AdminStatus adminStatus)
+{
+    httpClient.getAdminInfoByStatus(pageIndex, adminStatus);
+}
+
+void model::DataCenter::newAdminAsync(const AdminInfo &adminInfo)
+{
+    httpClient.newAdmin(adminInfo);
+}
+
+void DataCenter::editAdminAsync(const AdminInfo &adminInfo)
+{
+    httpClient.editAdmin(adminInfo);
+}
+
+void DataCenter::setAdminStatusAsync(const AdminInfo &adminInfo)
+{
+    httpClient.setAdminStatus(adminInfo);
+}
+
+void model::DataCenter::delAdminAsync(const QString &userId)
+{
+    httpClient.delAdmin(userId);
 }
 
 void model::DataCenter::setMyselfInfo(const QJsonObject &myselfJson)

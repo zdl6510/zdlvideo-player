@@ -135,15 +135,33 @@ padding-right:34px;
         <height>88</height>
        </rect>
       </property>
+      <property name="minimumSize">
+       <size>
+        <width>160</width>
+        <height>88</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>160</width>
+        <height>88</height>
+       </size>
+      </property>
       <property name="styleSheet">
        <string notr="true">#videoBtn{
 background-color:transparent;
 border:none;
-	border-image: url(:/images/admin/defaultVideoCover.png);
+
 }</string>
       </property>
       <property name="text">
        <string/>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>160</width>
+        <height>88</height>
+       </size>
       </property>
      </widget>
      <widget class="QPushButton" name="statusBtn">
@@ -167,7 +185,7 @@ line-height:16px;</string>
        <string>已审核</string>
       </property>
      </widget>
-     <widget class="QLabel" name="checkeLabel">
+     <widget class="QLabel" name="checkerLabel">
       <property name="geometry">
        <rect>
         <x>1004</x>

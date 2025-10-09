@@ -29,7 +29,7 @@ Paginator::Paginator(int pageCount, QWidget *parent)
     if (pageCount <= 7)
     {
         //此时不需要折叠按钮
-        for (int i = 1; i < pageCount; ++i)
+        for (int i = 1; i <= pageCount; ++i)
         {
             auto pagebtn = new PageButton(i);
             if (1 == i)
@@ -152,6 +152,7 @@ void Paginator::jumpToPage(int pageNo)
             jumpToCase3(pageNo);
         }
     }
+    emit pageChanged(pageNo);
 }
 
 void Paginator::jumpToCase1(int pageNo)

@@ -178,6 +178,11 @@ void PlayerPage::onlikeImageBtnClicked()
         Toast::showMessage("先登录，登录完成之后才能点赞", login);
         return ;
     }
+    // 如果视频的状态是待审核状态就不需要点赞设置
+    if (videoInfo.videoStatus == model::VideoStatus::waitForChecking){
+        Toast::showMessage("视频审核中，点赞功能禁止！");
+        return ;
+    }
 
     isLike = !isLike;
     if (isLike)
@@ -267,6 +272,12 @@ void PlayerPage::onBulletScreenBtnClicked()
 
 void PlayerPage::onSendBulletScreenBtnClicked(const QString &text)
 {
+    // 如果视频的状态是待审核状态就不需要点赞设置
+    if (videoInfo.videoStatus == model::VideoStatus::waitForChecking){
+        Toast::showMessage("视频审核中弹幕功能禁止！");
+        return ;
+    }
+
     // 在这之前还需要有一个重要的条件，就是用户必须要登录才能够发送数据
     auto datacenter = model::DataCenter::getInstance();
     auto myselfInfo = datacenter->getMyselfInfo();
@@ -321,13 +332,22 @@ void PlayerPage::onQuitBtnClicked()
         datacenter->setLikeNumAsync(videoInfo.videoId);
 
         // 更新视频系列表中的点赞信息 首页和我的页面
+        videoInfo.likeCount = likeCount;
         auto videoListPtr = datacenter->getVideoListPtr();
         videoListPtr->updateLikeNumber(videoInfo.videoId, videoInfo.likeCount);
-        likeCount = videoInfo.likeCount;
 
         // 更新我的页面上的视频列表
+        auto uservideoListPtr = datacenter->getVideoListPtr();
+        if (!uservideoListPtr->videoInfos.isEmpty())
+            videoListPtr->updateLikeNumber(videoInfo.videoId, videoInfo.likeCount);
+        // 更新状态页面的视频状态列表
+        auto statusvideoListPtr = datacenter->getVideoListPtr();
+        if (!statusvideoListPtr->videoInfos.isEmpty())
+            videoListPtr->updateLikeNumber(videoInfo.videoId, videoInfo.likeCount);
 
-        // 通知videoBox更新界面中的点赞数
+
+
+
         emit updateLikeNum(likeCount);
     }
     this->deleteLater();
@@ -480,6 +500,10 @@ void PlayerPage::updateVideoInfoUI()
 
 void PlayerPage::updatePlayNum()
 {
+    // 如果视频的状态是待审核状态就不需要点赞设置
+    if (videoInfo.videoStatus == model::VideoStatus::waitForChecking){
+        return ;
+    }
     videoInfo.playCount++;
     ui->playNum->setText(int2String(videoInfo.playCount));
 
@@ -489,6 +513,15 @@ void PlayerPage::updatePlayNum()
     // 注意：更新datacenter中的视频列表中的播放次数，首先是首页然后是我的页面
     auto videoListPtr = datacenter->getVideoListPtr();
     videoListPtr->incrementPlayNum(videoInfo.videoId);
+    // 我的视频列表
+    auto uservideoListPtr = datacenter->getVideoListPtr();
+    if (!uservideoListPtr->videoInfos.isEmpty())
+        uservideoListPtr->incrementPlayNum(videoInfo.videoId);
+    // 状态视频列表
+    auto statusvideoListPtr = datacenter->getVideoListPtr();
+    if (!statusvideoListPtr->videoInfos.isEmpty())
+        statusvideoListPtr->incrementPlayNum(videoInfo.videoId);
+
     isUpdatePlayNum = true;
 
     emit incrementPlayNumber();

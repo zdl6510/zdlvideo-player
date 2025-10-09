@@ -381,15 +381,16 @@ void MyselfWidget::getUserVideoList(const QString &userId, int pageIndex)
 
     }
 
-    datacenter->getUserVideoListAsync(userId, pageIndex);
+    datacenter->getUserVideoListAsync(userId, pageIndex, "mypage");
 
     // pageIndex + 1， 在获取下一页视频的时候就可以直接使用videoList中的 pageindex
 
     userVideoList->setPageIndex(pageIndex + 1);
 }
 
-void MyselfWidget::getUserListDone(const QString &userId)
+void MyselfWidget::getUserListDone(const QString &userId, const QString& whichPage)
 {
+    if (whichPage != "mypage") return ;
     auto datacenter = model::DataCenter::getInstance();
     auto userVideoList = datacenter->getUserVideoList();
 
@@ -418,7 +419,7 @@ void MyselfWidget::onScrollAreaValueChanged(int value)
     {
         auto datacenter = model::DataCenter::getInstance();
         auto userVideoList = datacenter->getUserVideoList();
-        datacenter->getUserVideoListAsync(userId, userVideoList->getPageIndex());
+        datacenter->getUserVideoListAsync(userId, userVideoList->getPageIndex(), "mypage");
         userVideoList->setPageIndex(userVideoList->getPageIndex() + 1);
     }
 }

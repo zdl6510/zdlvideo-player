@@ -55,7 +55,7 @@ public:
     // 设置用户的头像Id
     void setAvatar(const QString& fileId);
     // 获取用户的视频列表
-    void getUserVideoList(const QString& usreId, int pageIndex);
+    void getUserVideoList(const QString& usreId, int pageIndex, const QString& whichPage);
     // 删除用户视频
     void deleteVideo(const QString& videoId);
     // 新关注
@@ -78,6 +78,26 @@ public:
     void setNickname(const QString& nickname);
     // 上传视频的描述
     void uploadVideoDesc(const model::videoDesc& videoDesc);
+    // 获取状态视频列表
+    void getStatusVideoList(model::VideoStatus videoStatus, int pageIndex);
+    // 视频审核
+    void checkVideo(const QString& videoid, bool result);
+    // 视频上架
+    void saleVideo(const QString& videoid);
+    // 下架视频
+    void discardVideo(const QString& videoid);
+    // 获取管理员信息
+    void getAdminInfoByPhone(const QString& phoneNum);
+    // 获取管理员信息 by status
+    void getAdminInfoByStatus(int pageIndex, model::AdminStatus adminStatus);
+    // 新增管理员
+    void newAdmin(const model::AdminInfo &adminInfo);
+    // 编辑管理员
+    void editAdmin(const model::AdminInfo &adminInfo);
+    // 设置管理员状态
+    void setAdminStatus(const model::AdminInfo &adminInfo);
+    // 删除管理员
+    void delAdmin(const QString &userId);
 private:
 
     // 用于生成 uuid

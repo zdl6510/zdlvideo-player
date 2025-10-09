@@ -67,7 +67,7 @@ private slots:
     // 2. 修改个人信息中的fileId;
     void uploadAvatarDone2();
     // 获取用户视频列表成功
-    void getUserListDone(const QString& userId);
+    void getUserListDone(const QString& userId, const QString& whichPage);
     // 当垂直滚动条滑动到底部的时候，需要获取下一页的视频
     void onScrollAreaValueChanged(int value);
     void deleteVideo(const QString& videoId);

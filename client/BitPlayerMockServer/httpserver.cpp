@@ -977,22 +977,22 @@ QHttpServerResponse HttpServer::getUserInfo(const QHttpServerRequest &request)
     if(userId.isEmpty()){
         // 当前用户个人信息
         userInfoJson["userId"] = "100001";             // 用户id
-        userInfoJson["phoneNum"] = "15012345678";      // 用户手机号
+        userInfoJson["phoneNum"] = "19183751812";      // 用户手机号
         userInfoJson["nickname"] = "张三";             // 用户昵称
         // 角色类型：0-未知用户  1-超级管理员  2-普通管理员  3-普通用户  4-临时用户
         QJsonArray roleTyleArray;
-        roleTyleArray.append(3);
+        roleTyleArray.append(2);
         userInfoJson["roleType"] = roleTyleArray;     // 用户角色
         // 身份类型: 0-位置  1-C端用户   2-B端用户
         QJsonArray identityTypeArray;
-        identityTypeArray.append(1);
+        identityTypeArray.append(2);
         userInfoJson["identityType"] = identityTypeArray;     // 用户身份
         userInfoJson["likeCount"] = 12345;             // 点赞数
         userInfoJson["playCount"] = 12346;             // 播放数
         userInfoJson["followedCount"] = 123;           // 关注数
         userInfoJson["followerCount"] = 123;           // 粉丝数
         // 用户状态：0-无状态  1-启用  2-禁用---用户状态主要是给管理员页面使用
-        userInfoJson["userStatus"] = 0;               // 管理员状态
+        userInfoJson["userStatus"] = 1;               // 管理员状态
         userInfoJson["isFollowing"] = 0;              // 用户是否被关注
         userInfoJson["userMemo"] = "";                // 备注信息
         userInfoJson["userCTime"] = "";               // 用户创建时间
