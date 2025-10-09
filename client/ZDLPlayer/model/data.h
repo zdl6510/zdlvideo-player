@@ -108,6 +108,10 @@ struct VideoList{
     void incrementPlayNum(const QString& videoId);
     void updateLikeNumber(const QString& videoId, int64_t likeCount);
 
+    // 修改视频的状态
+    void updateVideoCheckInfo(const QString& videoId, VideoStatus videoStatus, const QString& checkerName,
+                         const QString& checkerId, const QString& checkerAvatar);
+
     QList<VideoInfo> videoInfos; // 目前从服务器上获取的道德符合要求的视频
     int pageIndex;  //页号
     int64_t videoTotalCount;    // 该条件下包含所有视频的总数
@@ -147,6 +151,11 @@ enum indentityType{
     BUser   // B段用户
 };
 
+// 管理员状态
+enum AdminStatus{
+    noAdminStatus, enable, disable
+};
+
 struct UserInfo{
 public:
     QString userId;
@@ -173,6 +182,8 @@ public:
     bool isTempUser() const;
     // 构建临时用户信息
     void buildTempUserInfo();
+    // 检测用户是否被禁用
+    bool isAdminDisable()const ;
 };
 /////////////////////////////////////////////////
 /// 上传视频时描述信息
@@ -188,6 +199,30 @@ struct videoDesc{
     QList<QString> tags;
     int64_t duration;
 };
-
+/////////////////////////////////////////////////
+/// 管理员信息结构
+/////////////////////////////////////////////////
+///
+///
+struct AdminInfo{
+    QString userId;
+    QString nickname;
+    RoleType roleType;
+    QString phoneNumber;
+    AdminStatus userStatus;
+    QString userMemo;
+    // 还在管理员信息
+    void loadAdminInfo(const QJsonObject& adminJson);
+};
+class AdminList{
+public:
+    // 添加管理员
+    void addAdminInfo(const AdminInfo& adminInfo);
+    // 设置管理员状态
+    void setAdminStatus(const QString& userId, AdminStatus adminStatus);
+    QList<AdminInfo> adminInfos;
+    int64_t totalCount;
+    const static int PAGE_COUNT = 20; // 默认在一个页面显示多少个视频·
+};
 }
 #endif // DATA_H

@@ -159,7 +159,7 @@ line-height:16px;
 }</string>
       </property>
       <property name="text">
-       <string>启用</string>
+       <string/>
       </property>
      </widget>
      <widget class="QLabel" name="commentLabel">

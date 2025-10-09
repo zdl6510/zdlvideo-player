@@ -157,6 +157,22 @@ void VideoList::updateLikeNumber(const QString &videoId, int64_t likeCount)
     }
     video->likeCount = likeCount;
 }
+
+void VideoList::updateVideoCheckInfo(const QString &videoId, VideoStatus videoStatus, const QString &nickName, const QString &checkerId, const QString &checkerAvatar)
+{
+    auto video = std::find_if(videoInfos.begin(), videoInfos.end(), [videoId](const VideoInfo& video){
+        return videoId == video.videoId;
+    });
+    if (video == videoInfos.end()){
+        LOG() << "没有找到ID = " << videoId << "的视频";
+        return ;
+    }
+    video->videoStatus = videoStatus;
+    video->checkerName = nickName;
+    video->checkerId = checkerId;
+    video->checkerAvatar = checkerAvatar;
+
+}
 /////////////////////////////////////////////////
 /// 弹幕信息
 /////////////////////////////////////////////////
@@ -235,11 +251,38 @@ void UserInfo::buildTempUserInfo()
     playCount = 0;  //播放量
     followedCount = 0;// 关注数
     followerCount = 0;// 粉丝数
-    userStatus = 0; // 用户状态：管理员用户需要用到
+    userStatus = 1; // 用户状态：管理员用户需要用到
     isFollwoing = 0; // 是否被关注： 主要在其他的用户信息下会用到这样的数据
     userMemo = "";   // 用户备注信息：新增管理员时需要！！
     userCTime = ""; // 用户的创建时间
     avatarFileId = "";   // 用户头像Id
+}
+
+bool UserInfo::isAdminDisable() const
+{
+    return AdminStatus::disable == userStatus;
+}
+
+void AdminInfo::loadAdminInfo(const QJsonObject &adminJson)
+{
+    userId = adminJson["userId"].toString();
+    nickname = adminJson["nickname"].toString();
+    roleType = static_cast<RoleType>(adminJson["roleType"].toInt());
+    phoneNumber = adminJson["phoneNumber"].toString();
+    userStatus = static_cast<AdminStatus>(adminJson["userStatus"].toInt());
+    userMemo = adminJson["userMemo"].toString();
+}
+
+void AdminList::addAdminInfo(const AdminInfo &adminInfo)
+{
+    adminInfos.append(adminInfo);
+}
+
+void AdminList::setAdminStatus(const QString &userId, AdminStatus adminStatus)
+{
+    auto aimAdmin = std::find_if(adminInfos.begin(), adminInfos.end(), [&](auto& x){
+        return x.userId == userId;
+    });
 }
 
 

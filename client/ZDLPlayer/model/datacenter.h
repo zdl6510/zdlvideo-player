@@ -36,9 +36,7 @@ public:
 
     // 设置用户头像Id
     void setAvatar(const QString& fileId);
-    // 获取和设置用户的视频列表
-    void setUserVideoList(const QJsonObject& videoListJson);
-    VideoList* getUserVideoList();
+
     // 获取和设置当前用户的信息
     void setMyselfInfo(const QJsonObject& myselfJson);
     UserInfo* getMyselfInfo() ;
@@ -50,6 +48,18 @@ public:
 
     // 清除个人用户信息
     void clearUserInfo();
+
+    // 获取和设置用户的视频列表
+    void setUserVideoList(const QJsonObject& videoListJson);
+    VideoList* getUserVideoList();
+
+    // 获取和设置状态视频列表
+    void setStatusVideoList(const QJsonObject& videoListJson);
+    VideoList* getStatusVideoList();
+
+    // 设置和获取管理员列表
+    void setAdminList(const QJsonObject& resultJson, bool isAdminStatus = true);
+    AdminList* getAdminList();
 public:
     void printBarrages();
 private:
@@ -77,6 +87,11 @@ private:
 
     // 保存指定用户的视频列表： 我的视频列表 或 其他用户的视频列表
     VideoList* userVideoList = nullptr;
+    // 状态视频列表 --  给视频审核页面使用
+    VideoList* statusVideoList = nullptr;
+
+    // 管理员列表
+    AdminList* adminList = nullptr;
 
 public:
     // 对应的请求方法
@@ -130,7 +145,7 @@ public:
 
     // 获取当前用户的视频列表
     // 当前用户或者是其他用户
-    void getUserVideoListAsync(const QString& usreId, int pageIndex);
+    void getUserVideoListAsync(const QString& usreId, int pageIndex, const QString& whichPage);
     // 删除视频
     void deleteVideoAsync(const QString& videoId);
     // 关注
@@ -153,6 +168,27 @@ public:
     void setNicknameAsync(const QString& nickname);
     // 新增上传视频描述
     void uploadVideoDescAsync(const videoDesc& videoDesc);
+    // 获取状态视频列表
+    void getStatusVideoListAsync(model::VideoStatus videoStatus, int pageCount);
+
+    // 视频审核
+    void checkVideoAsync(const QString& videoid, bool result);
+    // 视频上架
+    void saleVideoAsync(const QString& videoid);
+    // 视频下架
+    void discardVideoAsync(const QString& videoid);
+    // 获取管理员信息 by phone
+    void getAdminInfoByPhoneAsync(const QString& phoneNum);
+    // 获取管理员信息 by status
+    void getAdminInfoByStatusAsync(int pageIndex, AdminStatus adminStatus);
+    // 新增管理员
+    void newAdminAsync(const AdminInfo& adminInfo);
+    // 编辑管理员
+    void editAdminAsync(const AdminInfo& adminInfo);
+    // 修改管理员状态
+    void setAdminStatusAsync(const AdminInfo& adminInfo);
+    // 删除管理员
+    void delAdminAsync(const QString& userId);
 signals:
     void helloDone();
     void pingDone();
@@ -186,7 +222,7 @@ signals:
     // 设置用户头像
     void setAvatarDone();
     // 获取用户视频列表完成
-    void getUserVideoListDone(const QString& usreId);
+    void getUserVideoListDone(const QString& usreId, const QString& whichPage);
     // 删除视频成功
     void deleteVideoDone(const QString& videoId);
     // 关注
@@ -215,6 +251,26 @@ signals:
     void setNicknameDone(const QString& nickname);
     // 新增上传视频描述完成
     void uploadVideoDescDone();
+    // 获取状态视频列表成功
+    void getStatusVideoListDone();
+    // 视频审核
+    void checkVideoDone();
+    // 视频上架
+    void saleVideoDone();
+    // 视频下架
+    void discardVideoDone();
+    // 获取管理员信息 by phone
+    void getAdminInfoByPhoneDone();
+    // 获取管理员信息 by status
+    void getAdminInfoByStatusDone();
+    // 新增管理员
+    void newAdminDone();
+    // 编辑管理员
+    void editAdminDone();
+    // 修改管理员状态成功
+    void setAdminStatusDone();
+    // 删除管理员
+    void delAdminDone();
 };
 }
 
