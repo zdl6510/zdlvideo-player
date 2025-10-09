@@ -1620,7 +1620,7 @@ QHttpServerResponse HttpServer::getAdminByPhone(const QHttpServerRequest &reques
     userInfo["nickname"] = "王五";
     userInfo["roleType"] = 2;
     userInfo["phoneNumber"] = phoneNumber;
-    userInfo["userStatu"] = rand()%2 + 1;    // 状态：1表示启用  2表示禁用
+    userInfo["userStatus"] = rand()%2 + 1;    // 状态：1表示启用  2表示禁用
     userInfo["userMemo"] = "视频审核管理员";
 
     QJsonObject resultJson;
@@ -1672,13 +1672,12 @@ QHttpServerResponse HttpServer::getAdminListByStatus(const QHttpServerRequest &r
         adminInfoJson["roleType"] = 2;
         adminInfoJson["phoneNumber"] = phoneNumber;
         if(0 == adminStatus){
-            adminInfoJson["userStatu"] = rand()%2 + 1;    // 状态：1表示启用  2表示禁用
+            adminInfoJson["userStatus"] = rand()%2 + 1;    // 状态：1表示启用  2表示禁用
         }else{
-            adminInfoJson["userStatu"] = adminStatus;
+            adminInfoJson["userStatus"] = adminStatus;
         }
 
         adminInfoJson["userMemo"] = remarks[rand()%3];
-
         userList.append(adminInfoJson);
     }
 
@@ -1712,7 +1711,7 @@ QHttpServerResponse HttpServer::newAdministrator(const QHttpServerRequest &reque
     }else if(2 == roleType){
         LOG()<<"管理员角色：平台管理员";
     }
-    int adminStatus = adminJson["userStatu"].toInt();
+    int adminStatus = adminJson["userStatus"].toInt();
     if(1 == adminStatus){
         LOG()<<"管理员状态：启用";
     }else if(2 == adminStatus){
