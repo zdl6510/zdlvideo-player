@@ -1,0 +1,6 @@
+syntax = "proto3";
+package api_message;
+option cc_generic_services = true;
+
+import "base.proto";
+

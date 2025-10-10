@@ -1,0 +1,26 @@
+syntax = "proto3";
+package api_message;
+option cc_generic_services = true;
+
+import "base.proto";
+import "file.proto";
+import "user.proto";
+import "video.proto";
+
+// 请求路径 /HttpService/tempLogin...
+service HttpService{
+    rpc tempLogin(TempLoginReq) returns (TempLoginRsp);
+    rpc sessionLogin(SessionReq) returns (SessionLoginRsp);
+    rpc codeLogin(CodeLoginReq) returns (CodeLoginRsp);
+    rpc passwordLogin(PasswordLoginReq) returns (PasswordLoginRsp);
+    rpc logout(LogoutReq) returns (LogoutRsp);
+    rpc setAvatar(SetAvatarReq) returns (SetAvatarRsp);
+    rpc setNickname(SetNicknameReq) returns (SetNicknameRsp);
+    rpc getVideoList(GetVideoListReq) returns (GetVideoListRsp);
+    rpc getVideoInfo(GetVideoInfoReq) returns (GetVideoInfoRsp);
+    rpc uploadFile(UploadFileReq) returns (UploadFileRsp);
+    rpc downloadFile(DownloadFileReq) returns (DownloadFileRsp);
+    rpc deleteFile(DeleteFileReq) returns (DeleteFileRsp);
+    rpc setAdministrator(SetAdminReq) returns (SetAdminRsp);
+    rpc getAdminByPhone(GetAdminByPhoneReq) returns (GetAdminByPhoneRsp);
+}
