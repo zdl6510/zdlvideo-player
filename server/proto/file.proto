@@ -4,3 +4,22 @@ option cc_generic_services = true;
 
 import "base.proto";
 
+
+// 图片上传
+message UploadImageReq{
+    optional string requestId = 1;
+    optional string sessionId = 2;
+    optional string fileMime = 3;
+    optional bytes imageData = 4;
+};
+
+message UploadImageResult{
+    optional string fileId = 1;
+};
+
+message UploadImageRsp{
+    optional string requestId = 1;
+    optional int32 errorCode = 2;
+    optional string errorMsg = 3;
+    UploadImageResult result = 4;
+};
