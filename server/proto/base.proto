@@ -95,3 +95,44 @@ message AdminInfo{
     optional string userMemo  = 5;
     optional string phoneNumber = 6;
 };
+
+
+// 文件信息结构
+message FileInfo{
+    optional string fileId = 1;
+    optional string fileMime = 2;
+    optional bytes fileData = 3;
+    optional string uploader = 4;
+};
+
+message VideoInfo{
+    optional string videoId = 1;
+    optional string userId = 2;
+    optional string userAvatarId = 3;
+    optional string nickname = 4;
+    optional int32 videoType = 5;
+    optional int32 videoTag = 6;
+    optional string videoFileId = 7;
+    optional string photoFileId = 8;
+    optional int32 likeCount = 9;
+    optional int32 playCount = 10;
+    optional int32 videoSize = 11;
+    optional string videoDesc = 12;
+    optional string videoTitle = 13;
+    optional int32 videoDuration = 14;
+    optional string videoUpTime = 15;
+    optional string checkerId = 16;
+    optional string checkerName = 17;
+    optional string checkerAvatar = 18;
+    optional VideoStatus videoStatus = 19;
+};
+
+
+// 弹幕信息
+message BarrageInfo{
+    optional string barrageId = 1;
+    optional string videoId = 2;
+    optional string userId = 3;
+    optional string barrageContent = 6;
+    optional string barrageTime = 7;
+}
