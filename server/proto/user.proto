@@ -285,3 +285,4 @@ service UserService{
     rpc getAdminByPhone(GetAdminByPhoneReq) returns (GetAdminByPhoneRsp);
     rpc getAdminListByStatus(GetAdminListReq) returns (GetAdminListRsp);
 };
+// 现在我想要加入了解语句

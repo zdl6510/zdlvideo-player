@@ -103,6 +103,7 @@ message FileInfo{
     optional string fileMime = 2;
     optional bytes fileData = 3;
     optional string uploader = 4;
+    optional int32 fileSize = 5;
 };
 
 message VideoInfo{
@@ -124,7 +125,7 @@ message VideoInfo{
     optional string checkerId = 16;
     optional string checkerName = 17;
     optional string checkerAvatar = 18;
-    optional VideoStatus videoStatus = 19;
+    VideoStatus videoStatus = 19;
 };
 
 

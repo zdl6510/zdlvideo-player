@@ -1,0 +1,12 @@
+syntax = "proto3";
+package api_message;
+option cc_generic_services = true;
+
+
+message DeleteCacheMsg{
+    string key = 1;
+}
+
+message DeleteFileMsg{
+    string file_id = 1;
+}
