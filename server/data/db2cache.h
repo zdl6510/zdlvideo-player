@@ -10,7 +10,9 @@
 
 #include "data.h"
 #include <bite_scaffold/mq.h>
-#include <sw/redis++/redis++.h>
+#include <bite_scaffold/redis.h>
+#include <bite_scaffold/log.h>
+
 
 namespace vp_data{
 
@@ -18,12 +20,21 @@ namespace vp_data{
 
         public:
 
-        DB2Cache(bitmq::MQClient::ptr& client, std::shared_ptr<sw::redis::Redis>& redis);
+        using ptr = std::shared_ptr<DB2Cache>;
+        /*
+            1. 通过 mq_client对象，构造消息的发布者和订阅者对象，以及通过redis对象初始化redis操作对象
+            2. 函数内部定义固定的交换机和队列，并进行绑定和消息订阅
+        */
+        DB2Cache(bitemq::MQClient::ptr& client, std::shared_ptr<sw::redis::Redis>& redis);
+        //  缓存同步接口，传入缓存 key发布时拿出消息
+        bool syncCache(const std::vector<std::string>& keys);
+        private:
+        // 消息订阅回调函数，收到key之后会进行缓存数据删除
+        void callback(const char* body, size_t len);
         private:
         std::shared_ptr<sw::redis::Redis> _redis;
-        bitemq::Publisher _publisher;
-        bitemq::Subscriber _subscriber;
-
+        bitemq::Publisher::ptr _publisher;
+        bitemq::Subscriber::ptr _subscriber;
     };
 
 }

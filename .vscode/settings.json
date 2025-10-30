@@ -68,5 +68,6 @@
         "cinttypes": "cpp",
         "typeinfo": "cpp",
         "variant": "cpp"
-    }
+    },
+    "cmake.sourceDirectory": "/home/dev/workspace/zdlvidoe-player/client/ZDLPlayer"
 }

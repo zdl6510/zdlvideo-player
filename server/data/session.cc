@@ -38,7 +38,7 @@ namespace vp_data{
         // 定义私有结构
         // * 1. 向数据库添加会话信息
         void SessionData::insertToDb(Session& session){
-
+            _db.persist(session);
         }
         // * 2. 从数据库获取会话id
         Session::ptr SessionData::selectFromDb(const std::string& sid){
@@ -69,12 +69,12 @@ namespace vp_data{
 
         }
         // *9. 发布会话删除消息
-        void SessionData::publishDeleteMsg(const std::string& sid){
+        // void SessionData::publishDeleteMsg(const std::string& sid){
 
-        }
+        // }
         // *10.通过会话id获取缓存key
         std::string SessionData::getCacheKey(const std::string& sid){
-
+            return _cache_prefix + sid;
         }
 
 }

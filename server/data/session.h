@@ -5,11 +5,11 @@
 
 #include <data.h>
 #include <data-odb.hxx>
-
+#include "db2cache.h"
 namespace vp_data{
     class SessionData{
         public:
-        SessionData(odb::database& db, sw::redis::Redis& redis, bitmq::Publisher::ptr& mq);
+        SessionData(odb::database& db, sw::redis::Redis& redis, DB2Cache::ptr& sync);
 
         // 1. 新增数据库会话
         void insert(Session& session);
@@ -42,7 +42,7 @@ namespace vp_data{
         // *8. 从redis删除会话缓存
         void removeFromRedis(const std::string& sid);
         // *9. 发布会话删除消息
-        void publishDeleteMsg(const std::string& sid);
+        // void publishDeleteMsg(const std::string& sid);
         // *10.通过会话id获取缓存key
         std::string getCacheKey(const std::string& sid);
 
@@ -53,7 +53,7 @@ namespace vp_data{
         static const std::string _field_user_id = "userId";
         odb::database& _db;
         sw::redis::Redis& _redis;
-        bitmq::Publisher::ptr _mq;
+         DB2Cache::ptr& sync;
     }
 }
 
