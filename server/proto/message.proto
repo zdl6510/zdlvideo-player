@@ -4,9 +4,9 @@ option cc_generic_services = true;
 
 
 message DeleteCacheMsg{
-    string key = 1;
+    repeated string key = 1;
 }
-
+// 可重复发送的message
 message DeleteFileMsg{
-    string file_id = 1;
+    repeated string file_id = 1;
 }

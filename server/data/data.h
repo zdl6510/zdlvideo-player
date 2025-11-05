@@ -7,7 +7,7 @@
 #include <odb/nullable.hxx>
 #include <odb/core.hxx>
 namespace vp_data{
-#pragma db object table("tbl_session_meta");
+#pragma db object table("tbl_session_meta")
 class Session{
 public:
     using ptr  = std::shared_ptr<Session>;
@@ -25,14 +25,23 @@ public:
 
 private:
     friend class odb::access;
-    #pragma db id auto; // 自增索引
+    #pragma db id auto // 自增索引
     size_t _id;
-    #pragma db unique;
+    #pragma db unique  type("VARCHAR(64)")
     std::string _session_id;
-    #pragma db index;
+    #pragma db index type("VARCHAR(64)")
     odb::nullable<std::string> _user_id;    // 用户Id可能不存在
 };
-#pragma db object table("tbl_file_meta");
+
+// 通过view来获取智能指针对象
+#pragma db view object(Session) \
+    query((?))
+struct SessionPtr{
+    using ptr = std::shared_ptr<SessionPtr>;
+    std::shared_ptr<Session> session;
+};
+
+#pragma db object table("tbl_file_meta")
 class File{
 public:
     using ptr = std::shared_ptr<File>;
@@ -55,14 +64,16 @@ public:
     void set_mime(const std::string& mime);
 private:
     friend class odb::access;
-    #pragma db id auto; // 自增索引
+    #pragma db id auto // 自增索引
     size_t _id;
-    #pragma db unique;
+    #pragma db unique type("VARCHAR(64)")
     std::string _file_id;
-    #pragma db index;
+    #pragma db index type("VARCHAR(64)")
     std::string _uploader_uid;
+    #pragma db type("VARCHAR(64)")
     std::string _path;
     size_t _size;
+    #pragma db type("VARCHAR(32)")
     std::string _mime;
 };
 }

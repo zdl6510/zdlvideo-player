@@ -3,72 +3,135 @@
 
 
 namespace vp_data{
-    SessionData::SessionData(odb::database& db, sw::redis::Redis& redis, bitmq::Publisher::ptr& mq)
-        : _db(db), _redis(redis), _mq(mq)
+
+         const std::string SessionData::_cache_prefix = "vp_session_";
+         const size_t SessionData::_cache_expire = 3600;
+         const std::string SessionData::_field_session_id = "sessionId";;
+         const std::string SessionData::_field_user_id = "userId";
+
+    SessionData::SessionData(odb::database& db, sw::redis::Redis& redis, RemoveCache::ptr& sync)
+        : _db(db), _redis(redis), _sync(sync)
     {}
 
-    void SessionData::insert(Session& session)
-    {
-        insertToDb(session);
-        insertToRedis(session);
-    }
+
         // 1. 新增数据库会话
         void SessionData::insert(Session& session){
-
+            insertToDb(session);
         }
         // 2. 更新数据库会话，并删除会话缓存，发布删除消息
         void SessionData::update(Session& session){
-
+            auto ss = this->selectFromDb(session.session_id());
+            updateToDb(session);
+            _sync->syncCache({this->getCacheKey(session.session_id())});
+            
         }
         // 3. 通过会话 id删除数据库， 删除会话缓存，发布删除消息
         void SessionData::removeBySid(const std::string& sid){
-
+            removeBySidFromDb(sid);
+            _sync->syncCache({this->getCacheKey(sid)});
         }
         // 4. 通过用户 id删除数据库， 删除会话缓存，发布删除消息
         void SessionData::removeByUid(const std::string& uid){
-
+            // 1. 通过用户id获取会话id
+            auto list = selectFromDbByUid(uid);
+            if (list.empty()) return ;
+            // 2. 删除所有会话缓存
+            std::vector<std::string> sids;
+            for (auto& session : list){
+                DBG("删除用户{}, 原有的会话: {}", *session->user_id(), session->session_id());
+                sids.emplace_back(this->getCacheKey(session->session_id()));
+            }
+            // 3. 发布删除消息
+            _sync->syncCache(sids);
+            // 4. 删除数据库会话
+            removeByUidFromDb(uid);
         }
         // 5. 通过会话 id获取会话(优先从缓存获取，缓存未命中，从数据库获取)
         Session::ptr SessionData::selectBySid(const std::string& sid){
-
+            Session::ptr session = selectFromRedis(sid);
+            if (session) return session;
+            session = selectFromDb(sid);
+            if (session) insertToRedis(*session);
+            return session;
         }
 
 
-        private:
-        // 定义私有结构
+
+         // * 0. 通过用户 id 来获取该用户所有的会话 id（一个我用户可能存在多个会话id）;
+        std::vector<Session::ptr> SessionData::selectFromDbByUid(const std::string& uid){
+            using Query = odb::query<SessionPtr>;
+            using Result = odb::result<SessionPtr>;
+            Result res = _db.query<SessionPtr>(Query::user_id == uid);
+            std::vector<Session::ptr> sessions;
+            for (auto& r : res){
+                sessions.push_back(r.session);
+            }
+            return sessions;
+        }
+
         // * 1. 向数据库添加会话信息
         void SessionData::insertToDb(Session& session){
             _db.persist(session);
         }
         // * 2. 从数据库获取会话id
         Session::ptr SessionData::selectFromDb(const std::string& sid){
-
+            using Query = odb::query<Session>;
+            Session::ptr res(_db.query_one<Session>(Query::session_id == sid));
+            return res;
         }
         // * 3. 修改数据库会话信息
         void SessionData::updateToDb(Session& session){
-
+            _db.update(session);
         }
         // *4. 通过会话id删除数据库会话
         void SessionData::removeBySidFromDb(const std::string& sid){
-
+            using Query = odb::query<Session>;
+            _db.erase_query<Session>(Query::session_id == sid);
         }
         // *5. 通过用户id删除数据库会话
         void SessionData::removeByUidFromDb(const std::string& uid){
-
+            using Query = odb::query<Session>;
+            _db.erase_query<Session>(Query::user_id == uid); 
         }
         // *6. 向redis添加会话缓存
-        void SessionData::insertToRedis(Seesion& session){
+        void SessionData::insertToRedis(Session& session){  
+            std::string key = getCacheKey(session.session_id());
+            std::unordered_map<std::string, std::string> data;
+            data[_field_session_id] = session.session_id();
+            if (session.user_id()){
+                data[_field_user_id] = *session.user_id();
+            }
 
+            _redis.hmset(key, data.begin(), data.end());
+            _redis.expire(key, std::chrono::seconds(_cache_expire));
         }
+
         // *7. 从redis获取会话缓存
         Session::ptr SessionData::selectFromRedis(const std::string& sid){
-
+            // * 1. 构造缓存 key
+            std::string key = getCacheKey(sid);
+            // * 2. 通过key来获取缓存
+            std::unordered_map<std::string, std::string> results;
+            _redis.hgetall(key, std::inserter(results, results.end()));
+            if (results.size() == 0) return nullptr;
+            // *3. 构造 session对象
+            Session::ptr session = std::make_shared<Session>();
+            if (results.find(_field_session_id) != results.end())
+            {
+                session->set_session_id(results[_field_session_id]);
+            }
+            if (results.find(_field_user_id) != results.end())
+            {
+                session->set_user_id(results[_field_user_id]);
+            }
+            return session;
         }
         // *8. 从redis删除会话缓存
         void SessionData::removeFromRedis(const std::string& sid){
-
+            auto key = getCacheKey(sid);
+            _redis.del(key);
         }
-        // *9. 发布会话删除消息
+        // // *9. 发布会话删除消息
         // void SessionData::publishDeleteMsg(const std::string& sid){
 
         // }

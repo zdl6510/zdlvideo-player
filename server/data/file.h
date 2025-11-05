@@ -1,11 +1,11 @@
 #pragma once
 #include <bite_scaffold/odb.h>
-#include "data.h"
 #include <data-odb.hxx>
 
 namespace vp_data{
 class FileData{
     public:
+    using ptr = std::shared_ptr<FileData>;
     FileData(odb::database& db);
     void insert(File &file);
     void update(File&file);

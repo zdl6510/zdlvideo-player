@@ -2,16 +2,21 @@
 #include <bite_scaffold/odb.h>
 #include <bite_scaffold/redis.h>
 #include <bite_scaffold/mq.h>
+#include <bite_scaffold/log.h>
 
-#include <data.h>
-#include <data-odb.hxx>
-#include "db2cache.h"
+
+#include "data.h"
+#include "data-odb.hxx"
+#include "remove_cache.h"
+
 namespace vp_data{
     class SessionData{
         public:
-        SessionData(odb::database& db, sw::redis::Redis& redis, DB2Cache::ptr& sync);
 
-        // 1. 新增数据库会话
+        using ptr = std::shared_ptr<SessionData>;
+        SessionData(odb::database& db, sw::redis::Redis& redis, RemoveCache::ptr& sync);
+
+        // 1. 新增数据库会话    
         void insert(Session& session);
         // 2. 更新数据库会话，并删除会话缓存，发布删除消息
         void update(Session& session);
@@ -24,7 +29,10 @@ namespace vp_data{
 
 
         private:
+
         // 定义私有结构
+        // * 0. 通过用户 id 来获取该用户所有的会话 id（一个我用户可能存在多个会话id）;
+        std::vector<Session::ptr> selectFromDbByUid(const std::string& uid);
         // * 1. 向数据库添加会话信息
         void insertToDb(Session& session);
         // * 2. 从数据库获取会话id
@@ -36,7 +44,7 @@ namespace vp_data{
         // *5. 通过用户id删除数据库会话
         void removeByUidFromDb(const std::string& uid);
         // *6. 向redis添加会话缓存
-        void insertToRedis(Seesion& session);
+        void insertToRedis(Session& session);
         // *7. 从redis获取会话缓存
         Session::ptr selectFromRedis(const std::string& sid);
         // *8. 从redis删除会话缓存
@@ -46,15 +54,16 @@ namespace vp_data{
         // *10.通过会话id获取缓存key
         std::string getCacheKey(const std::string& sid);
 
+
         private:
-        static const std::string _cache_prefix = "vp_session_";
-        static const std::string _cache_expire = 3600;
-        static const std::string _field_session_id = "sessionId";;
-        static const std::string _field_user_id = "userId";
+        static const std::string _cache_prefix ;
+        static const size_t _cache_expire;
+        static const std::string _field_session_id ;
+        static const std::string _field_user_id;
         odb::database& _db;
         sw::redis::Redis& _redis;
-         DB2Cache::ptr& sync;
-    }
+        RemoveCache::ptr& _sync;
+    };
 }
 
 

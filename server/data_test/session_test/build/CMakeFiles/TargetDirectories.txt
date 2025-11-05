@@ -1,0 +1,3 @@
+/home/dev/workspace/zdlvidoe-player/server/data_test/session_test/build/CMakeFiles/session.dir
+/home/dev/workspace/zdlvidoe-player/server/data_test/session_test/build/CMakeFiles/edit_cache.dir
+/home/dev/workspace/zdlvidoe-player/server/data_test/session_test/build/CMakeFiles/rebuild_cache.dir
