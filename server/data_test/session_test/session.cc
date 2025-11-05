@@ -84,7 +84,7 @@ int main()
 
             if (ss)
             {
-                ss->set_user_id(std::string("user_id_1"));
+                ss->set_user_id(odb::nullable<std::string>());
                 tbl_session.update(*ss);
             }
         }
@@ -98,11 +98,37 @@ int main()
         getchar();
         mtx.commit();
     }
+    INF("--------test remove session data -----------");
     {
         // 删除会话数据 (会话id删除数据)
+        
+        odb::transaction mtx(mysql->begin());
+        auto &db = mtx.database();
+        auto rtx = redis->transaction(false, false);
+        auto r = rtx.redis();
+        vp_data::SessionData tbl_session(db, r, sync);
+        try{
+            tbl_session.removeBySid("session_id_1");
+        }catch(const std::exception& e){
+            DBG(e.what());
+        }
+
+        mtx.commit();
     }
     {
         // 同步删除会话数据 (用户id删除数据)
+        // 我们先来创造几条假数据
+        odb::transaction mtx(mysql->begin());
+        auto &db = mtx.database();
+        auto rtx = redis->transaction(false, false);
+        auto r = rtx.redis();
+        vp_data::SessionData tbl_session(db, r, sync);
+        try{
+            tbl_session.removeByUid("3");
+        }catch(const std::exception& e){
+            DBG(e.what());
+        }
+        mtx.commit();
     }
     return 0;
 }

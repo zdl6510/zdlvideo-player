@@ -21,7 +21,13 @@ namespace vp_data{
         // 2. 更新数据库会话，并删除会话缓存，发布删除消息
         void SessionData::update(Session& session){
             auto ss = this->selectFromDb(session.session_id());
-            updateToDb(session);
+            if (!ss){
+                insertToDb(session);
+                return ;
+            }
+            std::cout << "更新会话的user_id : " << session.user_id() << std::endl;
+            ss->set_user_id(session.user_id());
+            updateToDb(*ss);
             _sync->syncCache({this->getCacheKey(session.session_id())});
             
         }
