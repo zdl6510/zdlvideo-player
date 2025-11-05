@@ -1,0 +1,2 @@
+/home/dev/workspace/zdlvidoe-player/server/svc_file/build/CMakeFiles/edit_cache.dir
+/home/dev/workspace/zdlvidoe-player/server/svc_file/build/CMakeFiles/rebuild_cache.dir
