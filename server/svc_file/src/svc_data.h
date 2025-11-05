@@ -1,3 +1,5 @@
+#pragma once
+
 #include <file.h>
 #include <session.h>
 #include "../../data/remove_cache.h"

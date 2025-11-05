@@ -8,7 +8,7 @@ import "video.proto";
 
 // 请求路径 /HttpService/tempLogin...
 service HttpService{
-       rpc tempLogin(TempLoginReq) returns (TempLoginRsp);
+       rpc tempLogin(TempLoginReq) returns (TempLoginRsp);  
     rpc sessionLogin(SessionReq) returns (SessionLoginRsp);
     rpc getCode(GetCodeReq) returns (GetCodeRsp);
     rpc vcodeLogin(CodeLoginReq) returns (CodeLoginRsp);
