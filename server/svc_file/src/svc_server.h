@@ -1,16 +1,13 @@
 #pragma once
-
-#include <bite_scaffold/etcd.h>
 #include <bite_scaffold/rpc.h>
-
+#include "svc_rpc.h"
+#include <bite_scaffold/etcd.h>
 #include "svc_data.h"
 #include "svc_mq.h"
-#include "svc_rpc.h"
 
 namespace svc_file
 {
 
-    class FileServer;
     class FileServerBuilder;
 
     class FileServer
@@ -35,7 +32,7 @@ namespace svc_file
         FileRemoveMQ::ptr _fileRemoveMQ;
     };
 
-    class registry_settings
+    struct registry_settings
     {
         std::string registry_addr; // 注册中心的地址
         std::string service_name;  // 服务名称
@@ -52,13 +49,14 @@ namespace svc_file
         FileServerBuilder &set_redis_settings(const biteredis::redis_settings &redis_settings);
         FileServerBuilder &set_mq_settings(const bitemq::declare_settings &mq_settings);
         FileServerBuilder &set_fdfs_settings(const bitefdfs::fdfs_settings &fdfs_settings);
-
+        FileServerBuilder &set_listen_port(unsigned int listen_port);
     private:
+        unsigned int _listen_port;  
         std::string _mq_url;
         registry_settings _registry_settings;
         biteodb::mysql_settings _mysql_settings;
         biteredis::redis_settings _redis_settings;
-        bitemq::declare_settings _mq_settings;
+        bitemq::declare_settings _declare_settings;
         bitefdfs::fdfs_settings _fdfs_settings;
     };
 }

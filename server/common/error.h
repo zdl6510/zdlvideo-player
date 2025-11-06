@@ -16,7 +16,7 @@ namespace vp_error
 
     const char *VpErrorString(VpError error)
     {
-        switch (errno)
+        switch (error)
         {
         case VpError::SUCCESS:
             return "Success";

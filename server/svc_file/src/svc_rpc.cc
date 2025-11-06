@@ -1,10 +1,10 @@
+#include <bite_scaffold/rpc.h>
 #include "svc_rpc.h"
 #include <bite_scaffold/util.h>
+#include <error.h>
 #include <bite_scaffold/fdfs.h>
-#include <bite_scaffold/rpc.h>
-#include "../../common/error.h"
 
-namespace svc_file
+namespace svc_file  
 {
     const size_t FileServiceImpl::uuid_length = 16;
     FileServiceImpl::FileServiceImpl(const svc_file::SVCData::ptr &svc_data) : _svc_data(svc_data)

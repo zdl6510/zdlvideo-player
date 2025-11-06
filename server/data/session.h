@@ -1,9 +1,9 @@
 #pragma once
 #include <bite_scaffold/odb.h>
-#include <bite_scaffold/redis.h>
+
 #include <bite_scaffold/mq.h>
 #include <bite_scaffold/log.h>
-
+#include <bite_scaffold/redis.h>
 
 #include "data.h"
 #include "data-odb.hxx"

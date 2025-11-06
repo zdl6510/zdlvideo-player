@@ -9,7 +9,7 @@ set(data_dir ${CMAKE_CURRENT_SOURCE_DIR}/../data)
 set(odb_files ${data_dir}/data.h)
 
 set(proto_dir ${data_dir}/../proto)
-file(GLOB proto_files ${proto_dir}/file.proto ${proto_dir}/base.proto)
+file(GLOB proto_files ${proto_dir}/file.proto ${proto_dir}/base.proto ${proto_dir}/message.proto)
 
 if(proto_files)
     message(STATUS "匹配到proto文件")
@@ -33,7 +33,12 @@ add_executable(${PROJECT_NAME} ${data_files} ${main_file} ${temp_files})
 
 
 # 设置头文件路径
+set(common_dir ${CMAKE_CURRENT_SOURCE_DIR}/../common)
 include_directories(${CMAKE_CURRENT_BINARY_DIR})
+include_directories(${common_dir})
+# file(GLOB_RECURSE COMMON_FILES ${common_dir}/*.h ${common_dir}/*.cc)
+
+
 include_directories(${data_dir})
 #  查找依赖库
 find_package(bite_scaffold REQUIRED)

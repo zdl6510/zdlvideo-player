@@ -7,8 +7,8 @@ namespace vp_data
             1. 通过 mq_client对象，构造消息的发布者和订阅者对象，以及通过redis对象初始化redis操作对象
             2. 函数内部定义固定的交换机和队列，并进行绑定和消息订阅
         */
-    RemoveCache::RemoveCache(bitemq::MQClient::ptr &client,
-                             std::shared_ptr<sw::redis::Redis> &redis)
+    RemoveCache::RemoveCache(const bitemq::MQClient::ptr &client,
+                             const std::shared_ptr<sw::redis::Redis> &redis)
         : _redis(redis)
     {
         bitemq::declare_settings settings{

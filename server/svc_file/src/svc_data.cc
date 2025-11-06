@@ -5,10 +5,11 @@ namespace svc_file
 
     SVCData::SVCData(const biteodb::mysql_settings &ms,
                      const biteredis::redis_settings &rs,
-                     const bitemq::MQClient &mq)
+                     const bitemq::MQClient::ptr &mq)
         : _db(biteodb::DBFactory::mysql(ms)),
           _redis(biteredis::RedisFactory::create(rs)),
-          _cache_sync(vp_data::RemoveCacheFactory::create(mq, _redis))
+        //    RemoveCache(bitemq::MQClient::ptr& client, std::shared_ptr<sw::redis::Redis>& redis);
+          _cache_sync(vp_data::RemoveCacheFactory::create<>(mq, _redis))
     {
     }
 

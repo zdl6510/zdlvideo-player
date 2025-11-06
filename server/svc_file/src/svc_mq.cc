@@ -1,14 +1,14 @@
+
+#include <message.pb.h>
 #include "svc_mq.h"
 
 namespace svc_file
 {
 
     FileRemoveMQ::FileRemoveMQ(SVCData::ptr svc_data,
-                               const std::shared_ptr<bitefdfs::FDFSClient> &fdfs_client,
                                const bitemq::MQClient::ptr &mq_client,
                                const bitemq::declare_settings &settings):
                                 _svc_data(svc_data),
-                                _fdfs_client(fdfs_client),
                                 _subscriber(bitemq::MQFactory::create<bitemq::Subscriber>(mq_client, settings))
                                {
 

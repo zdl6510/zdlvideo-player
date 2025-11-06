@@ -13,7 +13,6 @@ namespace svc_file
         using ptr = std::shared_ptr<FileRemoveMQ>;
         // 实例化类成员对象 ,在实例化 _subscriber对象时,需要先声明交换机再进行消息订阅
         FileRemoveMQ(SVCData::ptr svc_data,
-                     const std::shared_ptr<bitefdfs::FDFSClient> &fdfs_client,
                      const bitemq::MQClient::ptr &mq_client,
                      const bitemq::declare_settings &settings);
 

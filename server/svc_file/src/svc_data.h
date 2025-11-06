@@ -3,7 +3,7 @@
 #include <file.h>
 #include <session.h>
 #include "../../data/remove_cache.h"
-
+    
 namespace svc_file{
 
     class SVCData{
@@ -11,7 +11,7 @@ namespace svc_file{
         using ptr = std::shared_ptr<SVCData>;
         SVCData(const biteodb::mysql_settings& ms,
             const biteredis::redis_settings& rs,
-            const bitemq::MQClient& mq);
+            const bitemq::MQClient::ptr& mq);
 
         std::optional<std::string> getSessionUser(const std::string& session_id);
         // 新增文件元信息
