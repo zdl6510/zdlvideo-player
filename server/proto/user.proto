@@ -51,7 +51,7 @@ message SessionLoginRsp{
 message GetCodeReq{
     optional string requestId = 1;
     optional string sessionId = 2;
-    optional string phoneNumber = 3;
+    optional string email = 3;
 };
 message GetCodeResult{
     optional string codeId = 1;
@@ -68,7 +68,7 @@ message GetCodeRsp{
 message CodeLoginReq{
     optional string requestId = 1;
     optional string sessionId = 2;
-    optional string phoneNumber = 3;
+    optional string email = 3;
     optional string vertifyCode = 4;
     optional string codeId = 5;
 };
@@ -86,7 +86,7 @@ message CodeLoginRsp{
 message PasswordLoginReq{
     optional string requestId = 1;
     optional string sessionId = 2;
-    optional string phoneNumber = 3;
+    optional string username = 3;
     optional string password = 4;
 };
 
@@ -232,15 +232,15 @@ message SetAdminRsp{
     optional string errorMsg = 3;
 };
 // 通过手机号获取管理员信息
-message GetAdminByPhoneReq{
+message GetAdminReq{
     optional string requestId = 1;
     optional string sessionId = 2;
-    optional string phoneNumber = 3;
+    optional string email = 3;
 };
 message AdminInfoResult{
-    AdminInfo adminInfo = 1;
+    AdminInfo userinfo = 1;
 };
-message GetAdminByPhoneRsp{
+message GetAdminRsp{
     optional string requestId = 1;
     optional int32 errorCode = 2;
     optional string errorMsg = 3;
@@ -282,7 +282,7 @@ service UserService{
     rpc newAdministrator(NewAdminReq) returns (NewAdminRsp);
     rpc delAdministrator(DelAdminReq) returns (DelAdminRsp);
     rpc setAdministrator(SetAdminReq) returns (SetAdminRsp);
-    rpc getAdminByPhone(GetAdminByPhoneReq) returns (GetAdminByPhoneRsp);
+    rpc getAdminByEmail(GetAdminReq) returns (GetAdminRsp);
     rpc getAdminListByStatus(GetAdminListReq) returns (GetAdminListRsp);
 };
 // 现在我想要加入了解语句

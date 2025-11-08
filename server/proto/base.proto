@@ -93,7 +93,7 @@ message AdminInfo{
     repeated RoleType roleType = 3;
     optional UserStatus userStatus = 4;
     optional string userMemo  = 5;
-    optional string phoneNumber = 6;
+    optional string email = 6;
 };
 
 

@@ -8,7 +8,7 @@ import "video.proto";
 
 // 请求路径 /HttpService/tempLogin...
 service HttpService{
-       rpc tempLogin(TempLoginReq) returns (TempLoginRsp);  
+    rpc tempLogin(TempLoginReq) returns (TempLoginRsp);  
     rpc sessionLogin(SessionReq) returns (SessionLoginRsp);
     rpc getCode(GetCodeReq) returns (GetCodeRsp);
     rpc vcodeLogin(CodeLoginReq) returns (CodeLoginRsp);
@@ -24,7 +24,7 @@ service HttpService{
     rpc newAdministrator(NewAdminReq) returns (NewAdminRsp);
     rpc delAdministrator(DelAdminReq) returns (DelAdminRsp);
     rpc setAdministrator(SetAdminReq) returns (SetAdminRsp);
-    rpc getAdminByPhone(GetAdminByPhoneReq) returns (GetAdminByPhoneRsp);
+    rpc getAdminByEmail(GetAdminReq) returns (GetAdminRsp);
     rpc getAdminListByStatus(GetAdminListReq) returns (GetAdminListRsp);
 
     rpc uploadPhoto(HttpUploadImageReq) returns (HttpUploadImageRsp);
