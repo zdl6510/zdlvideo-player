@@ -8,6 +8,38 @@
 #include <odb/core.hxx>
 namespace vp_data
 {
+
+    enum class VideoStatus
+    {
+        UNKONWN = 0,
+        AUDITING,
+        ONLINE,
+        REJECT,
+        OFFLINE,
+        TRANSCODING,
+        TRANSCODE_FAILED
+    };
+    enum class UserStatus
+    {
+        DISABLED = 0,
+        ENABLED
+    };
+
+    // 超级管理员, 管理员 登录用户 未登录用户
+    enum class RoleType
+    {
+        UNKONWN = 0,
+        SUPER_ADMIN,
+        MORMAL_ADMIN,
+        USER_LOGIN,
+        USER_UNLOGIN
+    };
+    enum class IdentifyType
+    {
+        UNKONWN = 0,
+        ADMIN,
+        NORMAL,
+    };
 #pragma db object table("tbl_session_meta")
     class Session
     {
@@ -82,12 +114,6 @@ namespace vp_data
         std::string _mime;
     };
 
-    enum class IdentifyType
-    {
-        UNKONWN = 0,
-        ADMIN,
-        NORMAL,
-    };
 #pragma db object table("tbl_identify_meta")
     class Identify
     {
@@ -118,15 +144,6 @@ namespace vp_data
         std::string _name;
     };
 
-    // 超级管理员, 管理员 登录用户 未登录用户
-    enum class RoleType
-    {
-        UNKONWN = 0,
-        SUPER_ADMIN,
-        MORMAL_ADMIN,
-        USER_LOGIN,
-        USER_UNLOGIN
-    };
 #pragma db object table("tbl_role_meta")
     class Role
     {
@@ -155,5 +172,274 @@ namespace vp_data
         RoleType _type;
 #pragma db type("VARCHAR(64)")
         std::string _name;
+    };
+
+#pragma db object table("tbl_operator_meta")
+    class Operator
+    {
+    public:
+        using ptr = std::shared_ptr<Operator>;
+        Operator();
+        Operator(const std::string &operator_id, const std::string &op_url, const std::string &name);
+
+        size_t id() const;
+        std::string operator_id() const;
+        std::string op_url() const;
+        std::string name() const;
+
+        void set_id(size_t id);
+        void set_operator_id(const std::string &operator_id);
+        void set_op_url(const std::string &op_url);
+        void set_name(const std::string &name);
+
+    private:
+        friend class odb::access;
+#pragma db id auto // 自增索引
+        size_t _id;
+#pragma db index type("VARCHAR(64)")
+        std::string _operator_id;
+#pragma db type("VARCHAR(64)")
+        std::string _op_url;
+#pragma db type("VARCHAR(64)")
+        std::string _name;
+    };
+
+#pragma db object table("tbl_user_meta")
+    class User
+    {
+    public:
+        User();
+        User(const std::string &user_id, const std::string &email);
+        size_t id() const;
+        std::string user_id() const;
+        std::string email() const;
+        std::string nickname() const;
+        odb::nullable<std::string> bakname() const;
+        odb::nullable<std::string> password() const;
+        odb::nullable<std::string> phone() const;
+        UserStatus status() const;
+        odb::nullable<std::string> avatar_id() const;
+        odb::nullable<std::string> remark() const;
+        boost::posix_time::ptime register_time() const;
+
+        void set_id(size_t id);
+        void set_user_id(const std::string &user_id);
+        void set_email(const std::string &email);
+        void set_nickname(const std::string &nickname);
+        void set_bakname(const odb::nullable<std::string> &bakname);
+        void set_password(const odb::nullable<std::string> &password);
+        void set_phone(const odb::nullable<std::string> &phone);
+        void set_status(UserStatus status);
+        void set_avatar_id(const odb::nullable<std::string> &avatar_id);
+        void set_remark(const odb::nullable<std::string> &remark);
+        void set_register_time(const boost::posix_time::ptime &register_time);
+
+    private:
+        friend class odb::access;
+#pragma db id auto // 自增索引
+        size_t _id;
+// 用户id 手机号 邮箱 密码 昵称 备用昵称 状态
+// 文件头像id 备注信息 注册时间
+#pragma db index type("VARCHAR(64)")
+        std::string _user_id;
+#pragma db index type("VARCHAR(64)")
+        std::string _email;
+#pragma db index type("VARCHAR(64)")
+        std::string _nickname;
+#pragma db index type("VARCHAR(64)")
+        odb::nullable<std::string> _bakname;
+#pragma db type("VARCHAR(64)")
+        odb::nullable<std::string> _password;
+#pragma db index type("VARCHAR(64)")
+        odb::nullable<std::string> _phone;
+
+#pragma db index type("TINYINT")
+        UserStatus _status;
+#pragma db type("VARCHAR(64)")
+        odb::nullable<std::string> _avatar_id;
+#pragma db type("VARCHAR(256)")
+        odb::nullable<std::string> _remark;
+#pragma db type("DATETIME")
+        boost::posix_time::ptime _register_time;
+    };
+
+#pragma db object table("tbl_user_identify_role_meta")
+    class UserIdentifyRole
+    {
+    public:
+        using ptr = std::shared_ptr<UserIdentifyRole>;
+        UserIdentifyRole();
+        UserIdentifyRole(const std::string &user_id, const IdentifyType &identify_type, const RoleType &role_type);
+        size_t id() const;
+        std::string user_id() const;
+        IdentifyType identify_type() const;
+        RoleType role_type() const;
+
+        void set_id(size_t id);
+        void set_user_id(const std::string &user_id);
+        void set_identify_type(IdentifyType identify_type);
+        void set_role_type(RoleType role_type);
+
+    private:
+        friend class odb::access;
+#pragma db id auto // 自增索引
+        size_t _id;
+#pragma db index type("VARCHAR(64)")
+        std::string _user_id;
+#pragma db index type("TINYINT")
+        IdentifyType _identify_type;
+#pragma db index type("TINYINT")
+        RoleType _role_type;
+    };
+
+// 权限表
+#pragma db object table("tbl_operator_role_meta")
+    class OperatorRole
+    {
+    public:
+        using ptr = std::shared_ptr<OperatorRole>;
+        OperatorRole();
+        OperatorRole(const std::string &operator_url, const RoleType &role_type);
+        size_t id() const;
+        std::string operator_url() const;
+        RoleType role_type() const;
+
+        void set_id(size_t id);
+        void set_operator_url(const std::string &operator_url);
+        void set_role_type(RoleType role_type);
+
+    private:
+        friend class odb::access;
+#pragma db id auto // 自增索引
+        size_t _id;
+#pragma db index type("VARCHAR(64)")
+        std::string _operator_url;
+#pragma db index type("TINYINT")
+        RoleType _role_type;
+    };
+    // 用户关注关系表
+#pragma db object table("tbl_user_follow_meta")
+    class Follow
+    {
+    public:
+        using ptr = std::shared_ptr<Follow>;
+        Follow();
+        Follow(const std::string &user_id, const std::string &follow_uid);
+        size_t id() const;
+        std::string user_id() const;
+        std::string follow_uid() const;
+
+        void set_id(size_t id);
+        void set_user_id(const std::string &user_id);
+        void set_follow_uid(const std::string &follow_uid);
+
+    private:
+        friend class odb::access;
+#pragma db id auto // 自增索引
+        size_t _id;
+#pragma db index type("VARCHAR(64)")
+        std::string _user_id;
+#pragma db index type("VARCHAR(64)")
+        std::string _follow_uid;
+    };
+    // 视频元信息表
+    // 未知 审核中 审核通过上架中 审核驳回 转码中 转码失败
+
+#pragma db object table("tbl_video_meta")
+    class Video
+    {
+    public:
+        using ptr = std::shared_ptr<Video>;
+        Video();
+        Video(const std::string &video_id,
+              const std::string &title,
+              const std::string &summary,
+              const std::string &cover_fid,
+              const std::string &uploader_uid,
+              const std::string &auditor_uid,
+              int play_count, int duration, int size,
+              const boost::posix_time::ptime &upload_time,
+              VideoStatus status);
+        size_t id() const;
+        std::string video_id() const;
+        std::string title() const;
+        odb::nullable<std::string> summary() const;
+        std::string cover_fid() const;
+        std::string uploader_uid() const;
+        odb::nullable<std::string> auditor_uid() const;
+        size_t play_count() const;
+        size_t duration() const;
+        size_t size() const;
+        boost::posix_time::ptime upload_time() const;
+        VideoStatus status() const;
+
+        void set_id(size_t id);
+        void set_video_id(const std::string &video_id);
+        void set_title(const std::string &title);
+        void set_summary(const odb::nullable<std::string> &summary);
+        void set_cover_fid(const std::string &cover_fid);
+        void set_uploader_uid(const std::string &uploader_uid);
+        void set_auditor_uid(const odb::nullable<std::string> &auditor_uid);
+        void set_play_count(size_t play_count);
+        void set_duration(size_t duration);
+        void set_size(size_t size);
+        void set_upload_time(const boost::posix_time::ptime &upload_time);
+        void set_status(VideoStatus status);
+
+    private:
+        friend class odb::access;
+#pragma db id auto // 自增索引
+        size_t _id;
+// 视频id 视频标题 视频简介 视频封面文件Id 视频上传用户id
+// 审核用户Id 播放量 视频时长 视频大小 上传时间 视频状态
+#pragma db index type("VARCHAR(64)")
+        std::string _video_id;
+#pragma db index type("VARCHAR(64)")
+        std::string _title;
+#pragma db type("VARCHAR(256)")
+        odb::nullable<std::string> _summary;
+#pragma db type("VARCHAR(64)")
+        std::string _cover_fid;
+#pragma db type("VARCHAR(64)")
+        std::string _uploader_uid;
+#pragma db index type("VARCHAR(64)")
+        odb::nullable<std::string> _auditor_uid;
+#pragma db type("bigint")
+        size_t _play_count;
+#pragma db type("bigint")
+        size_t _duration;
+#pragma db type("bigint")
+        size_t _size;
+#pragma db type("DATETIME")
+        boost::posix_time::ptime _upload_time;
+#pragma db index type("TINYINT")
+        VideoStatus _status;
+    };
+
+// 视频点赞关系表
+
+#pragma db object table("tbl_video_like_meta")
+    class VodeoLike
+    {
+    public:
+        using ptr = std::shared_ptr<VodeoLike>;
+        VodeoLike();
+        VodeoLike(const std::string &user_id, const std::string &video_id);
+        size_t id() const;
+        std::string user_id() const;
+        std::string video_id() const;
+
+        void set_id(size_t id);
+        void set_user_id(const std::string &user_id);
+        void set_video_id(const std::string &video_id);
+
+    private:
+        friend class odb::access;
+#pragma db id auto // 自增索引
+        size_t _id;
+#pragma db index type("VARCHAR(64)")
+        std::string _user_id;
+#pragma db index type("VARCHAR(64)")
+        std::string _video_id;
     };
 }
