@@ -13,6 +13,7 @@
 #include <bite_scaffold/mq.h>
 #include <bite_scaffold/log.h>
 #include <bite_scaffold/redis.h>
+#include "../common/error.h"
 #include "data.h"
 #include "data-odb.hxx"
 #include "remove_cache.h"
@@ -23,13 +24,14 @@ namespace vp_data{
 
         public:
         using ptr = std::shared_ptr<UserIdentifyRoleData>;
-        UserIdentifyRoleData(odb::database& db, sw::redis::Redis& redis, constRemoveCache::ptr& sync):
+        UserIdentifyRoleData(odb::database& db, sw::redis::Redis& redis, const RemoveCache::ptr& sync):
             _mysql(db), _redis(redis), _sync(sync) {}
         // 1. 新增用户身份角色关联信息
-        bool insert(UserIdentifyRole& uir);
-        bool insert(const std::string& uid, IdentifyType itype, RoleType rtype);
+        vp_error::VpError insert(UserIdentifyRole& uir);
+        vp_error::VpError insert(const std::string& uid, const IdentifyType& itype, const RoleType& rtype);
         // 2. 删除用户身份角色关联信息
-        bool remove(const std::string& uid, IdentifyType itype, RoleType rtype);
+        vp_error::VpError remove(const std::string& uid, const IdentifyType& itype, const RoleType& rtype);
+
         // 3. 获取用户身份角色关系
         std::vector<UserIdentifyRole> list(const std::string& uid);
         // 4. 判断用户是否具有某种身份
@@ -39,21 +41,24 @@ namespace vp_data{
 
         private:
         // 1. 向数据库添加用户身份和角色关系
-        bool insertToDb(UserIdentifyRole& uir, IdentifyType itype, RoleType rtype);
+        bool insertToDb(const std::string& uir, const IdentifyType& itype, const RoleType& rtype);
         // 2. 从数据库删除用户身份和角色关系
-        bool removeFromDb(const std::string& uid, IdentifyType itype, RoleType rtype);
+        bool removeFromDb(const std::string& uid, const IdentifyType& itype, const RoleType& rtype);
+
+        bool removeFromDb(const std::string& uid, const IdentifyType& itype);
+        bool removeFromDb(const std::string& uid, const RoleType& rtype);
         // 3. 从数据库获取用户身份和角色关系
         std::vector<UserIdentifyRole> listFromDb(const std::string& uid);
         // 4， 向缓存中添加用户身份和角色关系
-        void insertToCache(UserIdentifyRole& uir, const std::vector<UserIdentifyRole>& uirs);
+        bool insertToCache(const std::string &uid, const std::vector<UserIdentifyRole>& uirs);
         // 5， 从缓存中获取用户身份和角色关系
         std::vector<UserIdentifyRole> listFromCache(const std::string& uid);
         // 6. 从缓存中删除用户身份和角色关系
-        void removeFromCache(const std::string& uid);
+        bool removeFromCache(const std::string& uid);
         // 7. 获取缓存key
         std::string getCacheKey(const std::string& uid);
         private:
-
+        static const size_t _expire_time;
         static const std::string _cache_prefix;
         // 1. 数据库操作句柄
         odb::database& _mysql;
