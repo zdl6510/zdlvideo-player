@@ -92,6 +92,7 @@ int main()
         uir_data.remove("user_id_1", vp_data::IdentifyType::ADMIN, vp_data::RoleType::UNKONWN);
         mtx.commit();
 
+        
         } catch (const vp_error::VPException& e) {
             std::cout << e.what() << std::endl;
         }

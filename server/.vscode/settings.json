@@ -71,6 +71,7 @@
         "forward_list": "cpp",
         "*.inc": "cpp",
         "bitset": "cpp",
-        "typeindex": "cpp"
+        "typeindex": "cpp",
+        "codecvt": "cpp"
     }
 }

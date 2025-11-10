@@ -31,8 +31,8 @@ namespace vp_data
         UNKONWN = 0,
         SUPER_ADMIN,
         NORMAL_ADMIN,
-        USER_LOGIN,
-        USER_UNLOGIN
+        USER_NORMAL,
+        USER_GUEST
     };
     enum class IdentifyType
     {

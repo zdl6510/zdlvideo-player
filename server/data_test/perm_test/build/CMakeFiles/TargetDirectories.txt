@@ -1,3 +1,0 @@
-/home/dev/workspace/zdlvidoe-player/server/data_test/perm_test/build/CMakeFiles/uir_test.dir
-/home/dev/workspace/zdlvidoe-player/server/data_test/perm_test/build/CMakeFiles/edit_cache.dir
-/home/dev/workspace/zdlvidoe-player/server/data_test/perm_test/build/CMakeFiles/rebuild_cache.dir
