@@ -40,7 +40,7 @@ enum class VpError {
 };
 
 extern const char *vp_error_to_string(VpError err);
-
+    
 class VPException : public std::exception {
     public:
         VPException(VpError err);

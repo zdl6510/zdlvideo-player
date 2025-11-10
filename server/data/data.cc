@@ -353,26 +353,28 @@ namespace vp_data
 
         }
         Follow::Follow(const std::string &user_id, const std::string &follow_uid):
-        _user_id(user_id), _follow_uid(follow_uid){
+        _follower_uid(user_id), _followed_uid(follow_uid){
 
         }
         size_t Follow::id() const{
             return _id;
         }
-        std::string Follow::user_id() const{
-            return _user_id;
+        
+        std::string Follow::follower_uid() const{
+            return _follower_uid;
         }
-        std::string Follow::follow_uid() const{
-            return _follow_uid;
+        std::string Follow::followed_uid() const{
+            return _followed_uid;
         }
+
         void Follow::set_id(size_t id){
             _id = id;
         }
-        void Follow::set_user_id(const std::string &user_id){
-            _user_id = user_id;
+        void Follow::set_follower_uid(const std::string &follower_uid){
+            _follower_uid = follower_uid;
         }
-        void Follow::set_follow_uid(const std::string &follow_uid){
-            _follow_uid = follow_uid;
+        void Follow::set_followed_uid(const std::string &followed_uid){
+            _followed_uid = followed_uid;
         }
         /*Follow end -*/
         /*Video begin -*/
@@ -470,34 +472,34 @@ namespace vp_data
             _status = status;
         }
         /*Video end -*/
-        /*VodeoLike begin -*/
+        /*VideoLike begin -*/
 
-        VodeoLike::VodeoLike(){
+        VideoLike::VideoLike(){
 
         }
-        VodeoLike::VodeoLike(const std::string &user_id, const std::string &video_id)
+        VideoLike::VideoLike(const std::string &user_id, const std::string &video_id)
         :_user_id(user_id), _video_id(video_id)
         {
 
         }
-        size_t VodeoLike::id() const{
+        size_t VideoLike::id() const{
             return _id;
         }
-        std::string VodeoLike::user_id() const{
+        std::string VideoLike::user_id() const{
             return _user_id;
         }
-        std::string VodeoLike::video_id() const{
+        std::string VideoLike::video_id() const{
             return _video_id;
         }
 
-        void VodeoLike::set_id(size_t id){
+        void VideoLike::set_id(size_t id){
             _id = id;
         }
-        void VodeoLike::set_user_id(const std::string &user_id){
+        void VideoLike::set_user_id(const std::string &user_id){
             _user_id = user_id;
         }
-        void VodeoLike::set_video_id(const std::string &video_id){
+        void VideoLike::set_video_id(const std::string &video_id){
             _video_id = video_id;
         }
-        /*VodeoLike end -*/
+        /*VideoLike end -*/
 }

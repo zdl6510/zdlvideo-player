@@ -326,21 +326,21 @@ namespace vp_data
         Follow();
         Follow(const std::string &user_id, const std::string &follow_uid);
         size_t id() const;
-        std::string user_id() const;
-        std::string follow_uid() const;
+        std::string follower_uid() const;
+        std::string followed_uid() const;
 
         void set_id(size_t id);
-        void set_user_id(const std::string &user_id);
-        void set_follow_uid(const std::string &follow_uid);
+        void set_follower_uid(const std::string &follower_uid);
+        void set_followed_uid(const std::string &followed_uid);
 
     private:
         friend class odb::access;
 #pragma db id auto // 自增索引
         size_t _id;
 #pragma db index type("VARCHAR(64)")
-        std::string _user_id;
+        std::string _follower_uid;
 #pragma db index type("VARCHAR(64)")
-        std::string _follow_uid;
+        std::string _followed_uid;
     };
     // 视频元信息表
     // 未知 审核中 审核通过上架中 审核驳回 转码中 转码失败
@@ -419,12 +419,12 @@ namespace vp_data
 // 视频点赞关系表
 
 #pragma db object table("tbl_video_like_meta")
-    class VodeoLike
+    class VideoLike
     {
     public:
-        using ptr = std::shared_ptr<VodeoLike>;
-        VodeoLike();
-        VodeoLike(const std::string &user_id, const std::string &video_id);
+        using ptr = std::shared_ptr<VideoLike>;
+        VideoLike();
+        VideoLike(const std::string &user_id, const std::string &video_id);
         size_t id() const;
         std::string user_id() const;
         std::string video_id() const;
@@ -442,4 +442,44 @@ namespace vp_data
 #pragma db index type("VARCHAR(64)")
         std::string _video_id;
     };
+
+//   定义获取用户关注的视图结构 ： query = Follow::followed_uid = 'xxx'
+#pragma db view object(Follow) \
+    query((?))
+    struct FollowerCount{
+        #pragma db column("COUNT(*)")
+        size_t count;
+    };
+
+    // 定义获取用户粉丝的视图结构 ： query = Follow::follower_uid = 'xxx'
+#pragma db view object(Follow) \
+    query((?))
+    struct FollowedCount{
+        #pragma db column("COUNT(*)")
+        size_t count;
+    };
+
+#pragma db view object(Video)\
+    query((?))
+    struct UserVPlayCount{
+        #pragma db column("SUM(" + Video::_play_count + ")")
+        size_t count;  
+    };
+// 定义用户的视频播放总数视图
+    #pragma db view object(Video)\
+    object(VideoLike : VideoLike::_video_id == Video::_video_id)\
+    query((?))
+    struct UserVLikeCount{
+        #pragma db column("COUNT(*)")
+        size_t count;
+    };
+
+    struct UserCount{
+        using ptr = std::shared_ptr<UserCount>;
+        size_t followed_count;
+        size_t follower_count;
+        size_t vplay_count;
+        size_t vlike_count;
+    };
+
 }
