@@ -476,10 +476,10 @@ namespace vp_data
 
     struct UserCount{
         using ptr = std::shared_ptr<UserCount>;
-        size_t followed_count;
-        size_t follower_count;
-        size_t vplay_count;
-        size_t vlike_count;
+        size_t followed_count = 0;
+        size_t follower_count = 0;
+        size_t vplay_count = 0;
+        size_t vlike_count = 0;
     };
 
 }

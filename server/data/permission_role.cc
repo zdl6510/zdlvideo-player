@@ -175,5 +175,4 @@ namespace vp_data
     {
         return _prifix + url;
     }
-
 }

@@ -31,7 +31,7 @@ namespace vp_data
         UserCount::ptr getCountFromCache(const std::string& uid);
         void insertToCache(const std::string& uid, const UserCount::ptr& uc);
         void updateCountToCache(const std::string& uid, 
-            const std::string& ckey, int count);
+        const std::string& ckey, int count);
         std::string getCacheKey(const std::string& uid);
     private:
         static const size_t _expire_time;
