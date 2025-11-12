@@ -24,11 +24,10 @@ namespace vp_data{
         void insert(const std::string& uid, const std::string& email);
         bool isExist(const std::string& email, const IdentifyType type);
         bool verify(const std::string& username, const std::string& password);
-        User::ptr getBaseInfo(const std::string& uid);
         User::ptr getUser(const std::string& uid);
         std::vector<User::ptr> getListById(const std::vector<std::string>& uids);
         // 获取指定的状态及用户信息列表和总量
-        std::vector<User::ptr> getIdentifyUserList(const UserStatus& status, const IdentifyType& identify, int page, int size);
+        StatusIdentifyUserList::ptr getIdentifyUserList(const UserStatus& status, const IdentifyType& identify, int page, int size);
         // 修改头像，同时会返回之前的avatar id
         std::optional<std::string> modifyAvatar(const std::string& uid, const std::string& avatar_id);
         // 修改用户的状态
@@ -47,6 +46,7 @@ namespace vp_data{
         private:
     // 1. 向数据库新增信息
     void insertToDB(const string& uid, const string& email);
+    User::ptr getUserByTypeFromDB(const string &email, const IdentifyType &identify);
     // 2, 通过用户id从数据库获取数据
     User::ptr getUserByIdFromDB(const string& uid);
     // 3. 通过邮箱从数据库获取数据
@@ -58,13 +58,11 @@ namespace vp_data{
     // 6. 通过备用名从数据库获取信息
     User::ptr getUserByBakNicknameFromDB(const string& bakname);
     // 7， 通过状态身份获取获取用户信息列表
-    StatusIdentifyUser::ptr getIdentifyUserListFromDB(const UserStatus& status, const IdentifyType& identify, int page, int size);
+    StatusIdentifyUserList::ptr getIdentifyUserListFromDB(const UserStatus& status, const IdentifyType& identify, int page, int size);
     // 10. 修改数据库的用户信息
-    void updateToDB(const string& uid, const string& nickname, const string& bakname, 
-        const string& phone, const string& email, const string& avatar_id, const string& status, const string& remark);
+    void updateToDB(const User::ptr& user);
     // 11. 像缓存添加用户信息
-    void insertToCache(const string& uid, const string& nickname, const string& bakname,
-         const string& phone, const string& email, const string& avatar_id, const string& status, const string& remark);
+    void insertToCache(const User::ptr& user);
     // 12. 从缓存中获取用户的信息
     User::ptr getUserFromCache(const string& uid);
     // 13. 从缓存中删除用户信息

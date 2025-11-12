@@ -499,7 +499,18 @@ namespace vp_data
                 using ptr = std::shared_ptr<UserPtr>;
                 std::shared_ptr<User> user;
         };
-#define 
+
+        #pragma db view object(User)                                                \
+    object(UserIdentifyRole : UserIdentifyRole::_user_id == User::_user_id) \
+        query((?))
+        struct EmailIdentifyUser
+        {
+                using ptr = std::shared_ptr<EmailIdentifyUser>;
+                std::shared_ptr<User> user;
+        };
+
+#define LIMIT_PAGE(page, size) \
+        "order by order_field LIMIT " + std::to_string(size) + " OFFSET " + std::to_string((page) * size)
 #pragma db view object(User)                                                \
     object(UserIdentifyRole : UserIdentifyRole::_user_id == User::_user_id) \
         query((?))
@@ -507,7 +518,10 @@ namespace vp_data
         {
                 using ptr = std::shared_ptr<StatusIdentifyUser>;
                 std::shared_ptr<User> user;
+                #pragma db column(User::_id + "as order_field")
+                size_t order_field ;
         };
+
 #pragma db view object(User)                                                \
     object(UserIdentifyRole : UserIdentifyRole::_user_id == User::_user_id) \
         query((?))
