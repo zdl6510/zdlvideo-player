@@ -208,7 +208,7 @@ namespace vp_data
 
         }
         User::User(const std::string &user_id, const std::string &email):_user_id(user_id), 
-        _email(email), _nickname(), _bakname(), _password(), _phone(), 
+        _email(email), _nickname(user_id), _bakname(), _password(), _phone(), 
         _status(UserStatus::ENABLED), _avatar_id(), _remark(), 
         _register_time(boost::posix_time::second_clock::local_time()){
 

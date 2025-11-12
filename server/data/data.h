@@ -9,477 +9,519 @@
 namespace vp_data
 {
 
-    enum class VideoStatus
-    {
-        UNKONWN = 0,
-        AUDITING,
-        ONLINE,
-        REJECT,
-        OFFLINE,
-        TRANSCODING,
-        TRANSCODE_FAILED
-    };
-    enum class UserStatus
-    {
-        DISABLED = 0,
-        ENABLED
-    };
+        enum class VideoStatus
+        {
+                UNKONWN = 0,
+                AUDITING,
+                ONLINE,
+                REJECT,
+                OFFLINE,
+                TRANSCODING,
+                TRANSCODE_FAILED
+        };
+        enum class UserStatus
+        {
+                DISABLED = 0,
+                ENABLED
+        };
 
-    // 超级管理员, 管理员 登录用户 未登录用户
-    enum class RoleType
-    {
-        UNKONWN = 0,
-        SUPER_ADMIN,
-        NORMAL_ADMIN,
-        USER_NORMAL,
-        USER_GUEST
-    };
-    enum class IdentifyType
-    {
-        UNKONWN = 0,
-        ADMIN,
-        NORMAL,
-    };
+        // 超级管理员, 管理员 登录用户 未登录用户
+        enum class RoleType
+        {
+                UNKONWN = 0,
+                SUPER_ADMIN,
+                NORMAL_ADMIN,
+                USER_NORMAL,
+                USER_GUEST
+        };
+        enum class IdentifyType
+        {
+                UNKONWN = 0,
+                ADMIN,
+                NORMAL,
+        };
 #pragma db object table("tbl_session_meta")
-    class Session
-    {
-    public:
-        using ptr = std::shared_ptr<Session>;
-        Session();
-        Session(const std::string &session_id, const std::string &user_id);
-        Session(const std::string &session_id);
-        // 获取
-        size_t id() const;
-        std::string session_id() const;
-        odb::nullable<std::string> user_id() const;
-        // 设置
-        void set_id(size_t id);
-        void set_session_id(const std::string &session_id);
-        void set_user_id(const odb::nullable<std::string> &user_id);
+        class Session
+        {
+        public:
+                using ptr = std::shared_ptr<Session>;
+                Session();
+                Session(const std::string &session_id, const std::string &user_id);
+                Session(const std::string &session_id);
+                // 获取
+                size_t id() const;
+                std::string session_id() const;
+                odb::nullable<std::string> user_id() const;
+                // 设置
+                void set_id(size_t id);
+                void set_session_id(const std::string &session_id);
+                void set_user_id(const odb::nullable<std::string> &user_id);
 
-    private:
-        friend class odb::access;
+        private:
+                friend class odb::access;
 #pragma db id auto // 自增索引
-        size_t _id;
+                size_t _id;
 #pragma db unique type("VARCHAR(64)")
-        std::string _session_id;
+                std::string _session_id;
 #pragma db index type("VARCHAR(64)")
-        odb::nullable<std::string> _user_id; // 用户Id可能不存在
-    };
+                odb::nullable<std::string> _user_id; // 用户Id可能不存在
+        };
 
 // 通过view来获取智能指针对象
 #pragma db view object(Session) \
     query((?))
-    struct SessionPtr
-    {
-        using ptr = std::shared_ptr<SessionPtr>;
-        std::shared_ptr<Session> session;
-    };
+        struct SessionPtr
+        {
+                using ptr = std::shared_ptr<SessionPtr>;
+                std::shared_ptr<Session> session;
+        };
 
 #pragma db object table("tbl_file_meta")
-    class File
-    {
-    public:
-        using ptr = std::shared_ptr<File>;
-        File();
-        File(const std::string &file_id, const std::string &uploader_uid,
-             const std::string &path, size_t size, const std::string &mime);
-        // 获取
-        size_t id() const;
-        std::string file_id() const;
-        std::string uploader_uid() const;
-        std::string path() const;
-        size_t size() const;
-        std::string mime() const;
-        // 设置
-        void set_id(size_t id);
-        void set_file_id(const std::string &file_id);
-        void set_uploader_uid(const std::string &uploader_uid);
-        void set_path(const std::string &path);
-        void set_size(size_t size);
-        void set_mime(const std::string &mime);
+        class File
+        {
+        public:
+                using ptr = std::shared_ptr<File>;
+                File();
+                File(const std::string &file_id, const std::string &uploader_uid,
+                     const std::string &path, size_t size, const std::string &mime);
+                // 获取
+                size_t id() const;
+                std::string file_id() const;
+                std::string uploader_uid() const;
+                std::string path() const;
+                size_t size() const;
+                std::string mime() const;
+                // 设置
+                void set_id(size_t id);
+                void set_file_id(const std::string &file_id);
+                void set_uploader_uid(const std::string &uploader_uid);
+                void set_path(const std::string &path);
+                void set_size(size_t size);
+                void set_mime(const std::string &mime);
 
-    private:
-        friend class odb::access;
+        private:
+                friend class odb::access;
 #pragma db id auto // 自增索引
-        size_t _id;
+                size_t _id;
 #pragma db unique type("VARCHAR(64)")
-        std::string _file_id;
+                std::string _file_id;
 #pragma db index type("VARCHAR(64)")
-        std::string _uploader_uid;
+                std::string _uploader_uid;
 #pragma db type("VARCHAR(64)")
-        std::string _path;
-        size_t _size;
+                std::string _path;
+                size_t _size;
 #pragma db type("VARCHAR(32)")
-        std::string _mime;
-    };
+                std::string _mime;
+        };
 
 #pragma db object table("tbl_identify_meta")
-    class Identify
-    {
-    public:
-        using ptr = std::shared_ptr<Identify>;
-        Identify();
-        Identify(const std::string &identify_id, IdentifyType type, const std::string &name);
+        class Identify
+        {
+        public:
+                using ptr = std::shared_ptr<Identify>;
+                Identify();
+                Identify(const std::string &identify_id, IdentifyType type, const std::string &name);
 
-        size_t id() const;
-        std::string identify_id() const;
-        IdentifyType type() const;
-        std::string name() const;
+                size_t id() const;
+                std::string identify_id() const;
+                IdentifyType type() const;
+                std::string name() const;
 
-        void set_id(size_t id);
-        void set_identify_id(const std::string &identify_id);
-        void set_type(IdentifyType type);
-        void set_name(const std::string &name);
+                void set_id(size_t id);
+                void set_identify_id(const std::string &identify_id);
+                void set_type(IdentifyType type);
+                void set_name(const std::string &name);
 
-    private:
-        friend class odb::access;
+        private:
+                friend class odb::access;
 #pragma db id auto // 自增索引
-        size_t _id;
-#pragma db index type("VARCHAR(64)")
-        std::string _identify_id;
-#pragma db type("TINYINT")
-        IdentifyType _type;
+                size_t _id;
+#pragma db unique type("VARCHAR(64)")
+                std::string _identify_id;
+#pragma db unique type("TINYINT")
+                IdentifyType _type;
 #pragma db type("VARCHAR(64)")
-        std::string _name;
-    };
+                std::string _name;
+        };
 
 #pragma db object table("tbl_role_meta")
-    class Role
-    {
-    public:
-        using ptr = std::shared_ptr<Role>;
-        Role();
-        Role(const std::string &role_id, RoleType type, const std::string &name);
+        class Role
+        {
+        public:
+                using ptr = std::shared_ptr<Role>;
+                Role();
+                Role(const std::string &role_id, RoleType type, const std::string &name);
 
-        size_t id() const;
-        std::string role_id() const;
-        RoleType type() const;
-        std::string name() const;
+                size_t id() const;
+                std::string role_id() const;
+                RoleType type() const;
+                std::string name() const;
 
-        void set_id(size_t id);
-        void set_role_id(const std::string &role_id);
-        void set_type(RoleType type);
-        void set_name(const std::string &name);
+                void set_id(size_t id);
+                void set_role_id(const std::string &role_id);
+                void set_type(RoleType type);
+                void set_name(const std::string &name);
 
-    private:
-        friend class odb::access;
+        private:
+                friend class odb::access;
 #pragma db id auto // 自增索引
-        size_t _id;
-#pragma db index type("VARCHAR(64)")
-        std::string _role_id;
-#pragma db type("TINYINT")
-        RoleType _type;
+                size_t _id;
+#pragma db unique type("VARCHAR(64)")
+                std::string _role_id;
+#pragma db unique type("TINYINT")
+                RoleType _type;
 #pragma db type("VARCHAR(64)")
-        std::string _name;
-    };
+                std::string _name;
+        };
 
 #pragma db object table("tbl_operator_meta")
-    class Operator
-    {
-    public:
-        using ptr = std::shared_ptr<Operator>;
-        Operator();
-        Operator(const std::string &operator_id, const std::string &op_url, const std::string &name);
+        class Operator
+        {
+        public:
+                using ptr = std::shared_ptr<Operator>;
+                Operator();
+                Operator(const std::string &operator_id, const std::string &op_url, const std::string &name);
 
-        size_t id() const;
-        std::string operator_id() const;
-        std::string op_url() const;
-        std::string name() const;
+                size_t id() const;
+                std::string operator_id() const;
+                std::string op_url() const;
+                std::string name() const;
 
-        void set_id(size_t id);
-        void set_operator_id(const std::string &operator_id);
-        void set_op_url(const std::string &op_url);
-        void set_name(const std::string &name);
+                void set_id(size_t id);
+                void set_operator_id(const std::string &operator_id);
+                void set_op_url(const std::string &op_url);
+                void set_name(const std::string &name);
 
-    private:
-        friend class odb::access;
+        private:
+                friend class odb::access;
 #pragma db id auto // 自增索引
-        size_t _id;
-#pragma db index type("VARCHAR(64)")
-        std::string _operator_id;
+                size_t _id;
+#pragma db unique type("VARCHAR(64)")
+                std::string _operator_id;
+#pragma db unique type("VARCHAR(64)")
+                std::string _op_url;
 #pragma db type("VARCHAR(64)")
-        std::string _op_url;
-#pragma db type("VARCHAR(64)")
-        std::string _name;
-    };
+                std::string _name;
+        };
 
 #pragma db object table("tbl_user_meta")
-    class User
-    {
-    public:
-        User();
-        User(const std::string &user_id, const std::string &email);
-        size_t id() const;
-        std::string user_id() const;
-        std::string email() const;
-        std::string nickname() const;
-        odb::nullable<std::string> bakname() const;
-        odb::nullable<std::string> password() const;
-        odb::nullable<std::string> phone() const;
-        UserStatus status() const;
-        odb::nullable<std::string> avatar_id() const;
-        odb::nullable<std::string> remark() const;
-        boost::posix_time::ptime register_time() const;
+        class User
+        {
+        public:
+                using ptr = std::shared_ptr<User>;
+                User();
+                User(const std::string &user_id, const std::string &email);
+                size_t id() const;
+                std::string user_id() const;
+                std::string email() const;
+                std::string nickname() const;
+                odb::nullable<std::string> bakname() const;
+                odb::nullable<std::string> password() const;
+                odb::nullable<std::string> phone() const;
+                UserStatus status() const;
+                odb::nullable<std::string> avatar_id() const;
+                odb::nullable<std::string> remark() const;
+                boost::posix_time::ptime register_time() const;
 
-        void set_id(size_t id);
-        void set_user_id(const std::string &user_id);
-        void set_email(const std::string &email);
-        void set_nickname(const std::string &nickname);
-        void set_bakname(const odb::nullable<std::string> &bakname);
-        void set_password(const odb::nullable<std::string> &password);
-        void set_phone(const odb::nullable<std::string> &phone);
-        void set_status(UserStatus status);
-        void set_avatar_id(const odb::nullable<std::string> &avatar_id);
-        void set_remark(const odb::nullable<std::string> &remark);
-        void set_register_time(const boost::posix_time::ptime &register_time);
+                void set_id(size_t id);
+                void set_user_id(const std::string &user_id);
+                void set_email(const std::string &email);
+                void set_nickname(const std::string &nickname);
+                void set_bakname(const odb::nullable<std::string> &bakname);
+                void set_password(const odb::nullable<std::string> &password);
+                void set_phone(const odb::nullable<std::string> &phone);
+                void set_status(UserStatus status);
+                void set_avatar_id(const odb::nullable<std::string> &avatar_id);
+                void set_remark(const odb::nullable<std::string> &remark);
+                void set_register_time(const boost::posix_time::ptime &register_time);
 
-    private:
-        friend class odb::access;
+        private:
+                friend class odb::access;
 #pragma db id auto // 自增索引
-        size_t _id;
+                size_t _id;
 // 用户id 手机号 邮箱 密码 昵称 备用昵称 状态
 // 文件头像id 备注信息 注册时间
-#pragma db index type("VARCHAR(64)")
-        std::string _user_id;
-#pragma db index type("VARCHAR(64)")
-        std::string _email;
-#pragma db index type("VARCHAR(64)")
-        std::string _nickname;
-#pragma db index type("VARCHAR(64)")
-        odb::nullable<std::string> _bakname;
+#pragma db unique type("VARCHAR(64)")
+                std::string _user_id;
+#pragma db unique type("VARCHAR(64)")
+                std::string _email;
+#pragma db unique type("VARCHAR(64)")
+                std::string _nickname;
+#pragma db unique type("VARCHAR(64)")
+                odb::nullable<std::string> _bakname;
 #pragma db type("VARCHAR(64)")
-        odb::nullable<std::string> _password;
+                odb::nullable<std::string> _password;
 #pragma db index type("VARCHAR(64)")
-        odb::nullable<std::string> _phone;
+                odb::nullable<std::string> _phone;
 
 #pragma db index type("TINYINT")
-        UserStatus _status;
+                UserStatus _status;
 #pragma db type("VARCHAR(64)")
-        odb::nullable<std::string> _avatar_id;
+                odb::nullable<std::string> _avatar_id;
 #pragma db type("VARCHAR(256)")
-        odb::nullable<std::string> _remark;
+                odb::nullable<std::string> _remark;
 #pragma db type("DATETIME")
-        boost::posix_time::ptime _register_time;
-    };
+                boost::posix_time::ptime _register_time;
+        };
 
 #pragma db object table("tbl_user_identify_role_meta")
-    class UserIdentifyRole
-    {
-    public:
-        using ptr = std::shared_ptr<UserIdentifyRole>;
-        UserIdentifyRole();
-        UserIdentifyRole(const std::string &user_id, const IdentifyType &identify_type, const RoleType &role_type);
-        size_t id() const;
-        std::string user_id() const;
-        IdentifyType identify_type() const;
-        RoleType role_type() const;
+        class UserIdentifyRole
+        {
+        public:
+                using ptr = std::shared_ptr<UserIdentifyRole>;
+                UserIdentifyRole();
+                UserIdentifyRole(const std::string &user_id, const IdentifyType &identify_type, const RoleType &role_type);
+                size_t id() const;
+                std::string user_id() const;
+                IdentifyType identify_type() const;
+                RoleType role_type() const;
 
-        void set_id(size_t id);
-        void set_user_id(const std::string &user_id);
-        void set_identify_type(IdentifyType identify_type);
-        void set_role_type(RoleType role_type);
+                void set_id(size_t id);
+                void set_user_id(const std::string &user_id);
+                void set_identify_type(IdentifyType identify_type);
+                void set_role_type(RoleType role_type);
 
-    private:
-        friend class odb::access;
+        private:
+                friend class odb::access;
 #pragma db id auto // 自增索引
-        size_t _id;
+                size_t _id;
 #pragma db index type("VARCHAR(64)")
-        std::string _user_id;
+                std::string _user_id;
 #pragma db index type("TINYINT")
-        IdentifyType _identify_type;
+                IdentifyType _identify_type;
 #pragma db index type("TINYINT")
-        RoleType _role_type;
-    };
+                RoleType _role_type;
+        };
 
 // 权限表
 #pragma db object table("tbl_operator_role_meta")
-    class OperatorRole
-    {
-    public:
-        using ptr = std::shared_ptr<OperatorRole>;
-        OperatorRole();
-        OperatorRole(const std::string &operator_url, const RoleType &role_type);
-        size_t id() const;
-        std::string operator_url() const;
-        RoleType role_type() const;
+        class OperatorRole
+        {
+        public:
+                using ptr = std::shared_ptr<OperatorRole>;
+                OperatorRole();
+                OperatorRole(const std::string &operator_url, const RoleType &role_type);
+                size_t id() const;
+                std::string operator_url() const;
+                RoleType role_type() const;
 
-        void set_id(size_t id);
-        void set_operator_url(const std::string &operator_url);
-        void set_role_type(RoleType role_type);
+                void set_id(size_t id);
+                void set_operator_url(const std::string &operator_url);
+                void set_role_type(RoleType role_type);
 
-    private:
-        friend class odb::access;
+        private:
+                friend class odb::access;
 #pragma db id auto // 自增索引
-        size_t _id;
+                size_t _id;
 #pragma db index type("VARCHAR(64)")
-        std::string _operator_url;
+                std::string _operator_url;
 #pragma db index type("TINYINT")
-        RoleType _role_type;
-    };
-    // 用户关注关系表
+                RoleType _role_type;
+        };
+        // 用户关注关系表
 #pragma db object table("tbl_user_follow_meta")
-    class Follow
-    {
-    public:
-        using ptr = std::shared_ptr<Follow>;
-        Follow();
-        Follow(const std::string &user_id, const std::string &follow_uid);
-        size_t id() const;
-        std::string follower_uid() const;
-        std::string followed_uid() const;
+        class Follow
+        {
+        public:
+                using ptr = std::shared_ptr<Follow>;
+                Follow();
+                Follow(const std::string &user_id, const std::string &follow_uid);
+                size_t id() const;
+                std::string follower_uid() const;
+                std::string followed_uid() const;
 
-        void set_id(size_t id);
-        void set_follower_uid(const std::string &follower_uid);
-        void set_followed_uid(const std::string &followed_uid);
+                void set_id(size_t id);
+                void set_follower_uid(const std::string &follower_uid);
+                void set_followed_uid(const std::string &followed_uid);
 
-    private:
-        friend class odb::access;
+        private:
+                friend class odb::access;
 #pragma db id auto // 自增索引
-        size_t _id;
+                size_t _id;
 #pragma db index type("VARCHAR(64)")
-        std::string _follower_uid;
+                std::string _follower_uid;
 #pragma db index type("VARCHAR(64)")
-        std::string _followed_uid;
-    };
-    // 视频元信息表
-    // 未知 审核中 审核通过上架中 审核驳回 转码中 转码失败
+                std::string _followed_uid;
+        };
+        // 视频元信息表
+        // 未知 审核中 审核通过上架中 审核驳回 转码中 转码失败
 
 #pragma db object table("tbl_video_meta")
-    class Video
-    {
-    public:
-        using ptr = std::shared_ptr<Video>;
-        Video();
-        Video(const std::string &video_id,
-              const std::string &title,
-              const std::string &summary,
-              const std::string &cover_fid,
-              const std::string &uploader_uid,
-              const std::string &auditor_uid,
-              int play_count, int duration, int size,
-              const boost::posix_time::ptime &upload_time,
-              VideoStatus status);
-        size_t id() const;
-        std::string video_id() const;
-        std::string title() const;
-        odb::nullable<std::string> summary() const;
-        std::string cover_fid() const;
-        std::string uploader_uid() const;
-        odb::nullable<std::string> auditor_uid() const;
-        size_t play_count() const;
-        size_t duration() const;
-        size_t size() const;
-        boost::posix_time::ptime upload_time() const;
-        VideoStatus status() const;
+        class Video
+        {
+        public:
+                using ptr = std::shared_ptr<Video>;
+                Video();
+                Video(const std::string &video_id,
+                      const std::string &title,
+                      const std::string &summary,
+                      const std::string &cover_fid,
+                      const std::string &uploader_uid,
+                      const std::string &auditor_uid,
+                      int play_count, int duration, int size,
+                      const boost::posix_time::ptime &upload_time,
+                      VideoStatus status);
+                size_t id() const;
+                std::string video_id() const;
+                std::string title() const;
+                odb::nullable<std::string> summary() const;
+                std::string cover_fid() const;
+                std::string uploader_uid() const;
+                odb::nullable<std::string> auditor_uid() const;
+                size_t play_count() const;
+                size_t duration() const;
+                size_t size() const;
+                boost::posix_time::ptime upload_time() const;
+                VideoStatus status() const;
 
-        void set_id(size_t id);
-        void set_video_id(const std::string &video_id);
-        void set_title(const std::string &title);
-        void set_summary(const odb::nullable<std::string> &summary);
-        void set_cover_fid(const std::string &cover_fid);
-        void set_uploader_uid(const std::string &uploader_uid);
-        void set_auditor_uid(const odb::nullable<std::string> &auditor_uid);
-        void set_play_count(size_t play_count);
-        void set_duration(size_t duration);
-        void set_size(size_t size);
-        void set_upload_time(const boost::posix_time::ptime &upload_time);
-        void set_status(VideoStatus status);
+                void set_id(size_t id);
+                void set_video_id(const std::string &video_id);
+                void set_title(const std::string &title);
+                void set_summary(const odb::nullable<std::string> &summary);
+                void set_cover_fid(const std::string &cover_fid);
+                void set_uploader_uid(const std::string &uploader_uid);
+                void set_auditor_uid(const odb::nullable<std::string> &auditor_uid);
+                void set_play_count(size_t play_count);
+                void set_duration(size_t duration);
+                void set_size(size_t size);
+                void set_upload_time(const boost::posix_time::ptime &upload_time);
+                void set_status(VideoStatus status);
 
-    private:
-        friend class odb::access;
+        private:
+                friend class odb::access;
 #pragma db id auto // 自增索引
-        size_t _id;
+                size_t _id;
 // 视频id 视频标题 视频简介 视频封面文件Id 视频上传用户id
 // 审核用户Id 播放量 视频时长 视频大小 上传时间 视频状态
+#pragma db unique type("VARCHAR(64)")
+                std::string _video_id;
 #pragma db index type("VARCHAR(64)")
-        std::string _video_id;
-#pragma db index type("VARCHAR(64)")
-        std::string _title;
+                std::string _title;
 #pragma db type("VARCHAR(256)")
-        odb::nullable<std::string> _summary;
+                odb::nullable<std::string> _summary;
 #pragma db type("VARCHAR(64)")
-        std::string _cover_fid;
+                std::string _cover_fid;
 #pragma db type("VARCHAR(64)")
-        std::string _uploader_uid;
+                std::string _uploader_uid;
 #pragma db index type("VARCHAR(64)")
-        odb::nullable<std::string> _auditor_uid;
+                odb::nullable<std::string> _auditor_uid;
 #pragma db type("bigint")
-        size_t _play_count;
+                size_t _play_count;
 #pragma db type("bigint")
-        size_t _duration;
+                size_t _duration;
 #pragma db type("bigint")
-        size_t _size;
+                size_t _size;
 #pragma db type("DATETIME")
-        boost::posix_time::ptime _upload_time;
+                boost::posix_time::ptime _upload_time;
 #pragma db index type("TINYINT")
-        VideoStatus _status;
-    };
+                VideoStatus _status;
+        };
 
-// 视频点赞关系表
+        // 视频点赞关系表
 
 #pragma db object table("tbl_video_like_meta")
-    class VideoLike
-    {
-    public:
-        using ptr = std::shared_ptr<VideoLike>;
-        VideoLike();
-        VideoLike(const std::string &user_id, const std::string &video_id);
-        size_t id() const;
-        std::string user_id() const;
-        std::string video_id() const;
+        class VideoLike
+        {
+        public:
+                using ptr = std::shared_ptr<VideoLike>;
+                VideoLike();
+                VideoLike(const std::string &user_id, const std::string &video_id);
+                size_t id() const;
+                std::string user_id() const;
+                std::string video_id() const;
 
-        void set_id(size_t id);
-        void set_user_id(const std::string &user_id);
-        void set_video_id(const std::string &video_id);
+                void set_id(size_t id);
+                void set_user_id(const std::string &user_id);
+                void set_video_id(const std::string &video_id);
 
-    private:
-        friend class odb::access;
+        private:
+                friend class odb::access;
 #pragma db id auto // 自增索引
-        size_t _id;
+                size_t _id;
 #pragma db index type("VARCHAR(64)")
-        std::string _user_id;
+                std::string _user_id;
 #pragma db index type("VARCHAR(64)")
-        std::string _video_id;
-    };
+                std::string _video_id;
+        };
 
-//   定义获取用户关注的视图结构 ： query = Follow::followed_uid = 'xxx'
+        // 定义获取用户粉丝的视图结构 ： query = Follow::follower_uid = 'xxx'
 #pragma db view object(Follow) \
     query((?))
-    struct FollowerCount{
-        #pragma db column("COUNT(*)")
-        size_t count;
-    };
+        struct FollowerCount
+        {
+                using ptr = std::shared_ptr<FollowerCount>;
+#pragma db column("COUNT(*)")
+                size_t count;
+        };
 
-    // 定义获取用户粉丝的视图结构 ： query = Follow::follower_uid = 'xxx'
+        //   定义获取用户关注的视图结构 ： query = Follow::followed_uid = 'xxx'
 #pragma db view object(Follow) \
     query((?))
-    struct FollowedCount{
-        #pragma db column("COUNT(*)")
-        size_t count;
-    };
+        struct FollowedCount
+        {
+                using ptr = std::shared_ptr<FollowedCount>;
+#pragma db column("COUNT(*)")
+                size_t count;
+        };
 
-#pragma db view object(Video)\
+#pragma db view object(Video) \
     query((?))
-    struct UserVPlayCount{
-        #pragma db column("SUM(" + Video::_play_count + ")")
-        size_t count;  
-    };
-// 定义用户的视频播放总数视图
-    #pragma db view object(Video)\
-    object(VideoLike : VideoLike::_video_id == Video::_video_id)\
+        struct UserVPlayCount
+        {
+                using ptr = std::shared_ptr<UserVPlayCount>;
+#pragma db column("SUM(" + Video::_play_count + ")")
+                size_t count;
+        };
+        // 定义用户的视频播放总数视图
+#pragma db view object(Video)                                    \
+    object(VideoLike : VideoLike::_video_id == Video::_video_id) \
+        query((?))
+        struct UserVLikeCount
+        {
+                using ptr = std::shared_ptr<UserVLikeCount>;
+#pragma db column("COUNT(*)")
+                size_t count;
+        };
+
+        struct UserCount
+        {
+                using ptr = std::shared_ptr<UserCount>;
+                size_t followed_count = 0;
+                size_t follower_count = 0;
+                size_t vplay_count = 0;
+                size_t vlike_count = 0;
+        };
+
+#pragma db view object(User) \
     query((?))
-    struct UserVLikeCount{
-        #pragma db column("COUNT(*)")
-        size_t count;
-    };
+        struct UserPtr
+        {
+                using ptr = std::shared_ptr<UserPtr>;
+                std::shared_ptr<User> user;
+        };
+#define 
+#pragma db view object(User)                                                \
+    object(UserIdentifyRole : UserIdentifyRole::_user_id == User::_user_id) \
+        query((?))
+        struct StatusIdentifyUser
+        {
+                using ptr = std::shared_ptr<StatusIdentifyUser>;
+                std::shared_ptr<User> user;
+        };
+#pragma db view object(User)                                                \
+    object(UserIdentifyRole : UserIdentifyRole::_user_id == User::_user_id) \
+        query((?))
+        struct StatusIdentifyUserCount
+        {
+                using ptr = std::shared_ptr<StatusIdentifyUserCount>;
+#pragma db column("COUNT(*)")
+                size_t count;
+        };
 
-    struct UserCount{
-        using ptr = std::shared_ptr<UserCount>;
-        size_t followed_count = 0;
-        size_t follower_count = 0;
-        size_t vplay_count = 0;
-        size_t vlike_count = 0;
-    };
-
+        struct StatusIdentifyUserList
+        {
+                using ptr = std::shared_ptr<StatusIdentifyUserList>;
+                std::vector<User::ptr> list;
+                size_t total = 0;
+        };
 }
