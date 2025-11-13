@@ -8,7 +8,7 @@
 #include <bite_scaffold/redis.h>
 #include "../common/error.h"
 #include "data.h"
-#include "data-odb.hxx"
+#include <data-odb.hxx>
 #include "remove_cache.h"
 
 
@@ -18,14 +18,14 @@ namespace vp_data{
         public:
         using ptr = std::shared_ptr<UserData>;
 
-        UserData(odb::transaction& mtx, sw::redis::Transaction& rtx, RemoveCache::ptr sync):
+        UserData(odb::transaction& mtx, sw::redis::Transaction& rtx, RemoveCache::ptr& sync):
         _mysql(mtx.database()), _redis(rtx.redis()), _sync(sync){}
 
         void insert(const std::string& uid, const std::string& email);
-        bool isExist(const std::string& email, const IdentifyType type);
+        bool isExist(const std::string& email, const IdentifyType type = vp_data::IdentifyType::NORMAL);
         bool verify(const std::string& username, const std::string& password);
         User::ptr getUser(const std::string& uid);
-        std::vector<User::ptr> getListById(const std::vector<std::string>& uids);
+        std::unordered_set<User::ptr> getListById(const std::unordered_set<std::string>& uids);
         // 获取指定的状态及用户信息列表和总量
         StatusIdentifyUserList::ptr getIdentifyUserList(const UserStatus& status, const IdentifyType& identify, int page, int size);
         // 修改头像，同时会返回之前的avatar id
@@ -40,13 +40,15 @@ namespace vp_data{
         bool isEnabled(const std::string& uid);
         // 修改管理员
         void updateAdmin(const string& uid, const string& nickname, const string& remark, const UserStatus& status);
+        // 更新用户头像
+        std::optional<std::string> updateAvatar(const string& uid, const string& avatar_id);
         // 通过邮箱获取用户管理员信息
-        User::ptr getAdminByEmail(const string& email);
-
+        User::ptr getUserByEmail(const string& email);
+    
         private:
     // 1. 向数据库新增信息
     void insertToDB(const string& uid, const string& email);
-    User::ptr getUserByTypeFromDB(const string &email, const IdentifyType &identify);
+    User::ptr getUserByTypeFromDB(const string &email, const IdentifyType &identify = vp_data::IdentifyType::NORMAL);
     // 2, 通过用户id从数据库获取数据
     User::ptr getUserByIdFromDB(const string& uid);
     // 3. 通过邮箱从数据库获取数据
@@ -68,7 +70,7 @@ namespace vp_data{
     // 13. 从缓存中删除用户信息
     void removeFromCache(const string& uid);    
     // 14. 获取缓存 key
-    const string& getCacheKey(const string& uid);
+    const string getCacheKey(const string& uid);
         private:
         static const size_t _expire_time;
         static const std::string _prefix;

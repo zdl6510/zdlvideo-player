@@ -75,16 +75,16 @@ namespace vp_data
         }
     }
 
-    std::vector<User::ptr> UserData::getListById(const std::vector<std::string> &uids)
+    std::unordered_set<User::ptr> UserData::getListById(const std::unordered_set<std::string> &uids)
     {
         try
         {
-            std::vector<User::ptr> users;
+            std::unordered_set<User::ptr> users;
             for (auto &uid : uids)
             {
                 User::ptr user = getUser(uid);
                 if (user)
-                    users.emplace_back(user);
+                    users.emplace(user);
             }
             return users;
         }
@@ -108,33 +108,27 @@ namespace vp_data
         }
     }
     // 修改头像，同时会返回之前的avatar id
-    std::optional<std::string> UserData::modifyAvatar(const std::string &uid,
-                                                      const std::string &avatar_id)
-    {
-        try
-        {
-            User::ptr user = getUser(uid);
-            if (user)
-            {
-
-                std::string old_avatar_id = *user->avatar_id();
-                user->set_avatar_id(avatar_id);
-                updateToDB(user);
-                // 删除缓存，
-                removeFromCache(uid);
-                // 进行缓存的二次延迟删除
-                _sync->syncCache({getCacheKey(uid)});
-                return old_avatar_id;
+       std::optional<std::string> UserData::updateAvatar(const std::string &uid, const std::string &avatar_fid) {
+        try {
+            //1. 从数据库通过用户ID获取用户信息
+            User::ptr user = getUserByIdFromDB(uid);
+            if (!user) {
+                ERR("用户信息不存在: {}", uid);
+                throw vp_error::VPException(vp_error::VpError::USER_NOT_EXIST);
             }
-            ERR("查找的用户信息不存在{}", uid);
-            throw vp_error::VPException(vp_error::VpError::USER_NOT_EXIST);
-            return std::nullopt;
+            //2. 更新头像信息
+            auto old_avatar = user->avatar_id();
+            if (old_avatar && *old_avatar == avatar_fid) return std::optional<std::string>();
+            user->set_avatar_id(avatar_fid);
+            updateToDB(user);
+            //4. 进行缓存同步
+            _sync->syncCache({getCacheKey(uid)});
+            //5. 返回原来的头像文件ID
+            if (old_avatar) return *old_avatar;
+        }catch (const vp_error::VPException &e) {
+            throw ;
         }
-        catch (const vp_error::VPException &e)
-        {
-            throw;
-            return std::nullopt;
-        }
+        return std::optional<std::string>();
     }
     // 修改用户的状态
     void UserData::updateStatus(const std::string &uid,
@@ -148,9 +142,9 @@ namespace vp_data
                 user->set_status(status);
                 updateToDB(user);
                 // 删除缓存，
-                removeFromCache(uid);
                 // 进行缓存的二次延迟删除
                 _sync->syncCache({getCacheKey(uid)});
+                return ;
             }
             ERR("用户信息不存在{}", uid);
             throw vp_error::VPException(vp_error::VpError::USER_NOT_EXIST);
@@ -160,20 +154,20 @@ namespace vp_data
             throw;
         }
     }
-    // 修改用户的备用昵称
+    // 修改用户的昵称
     void UserData::updateNickname(const string &uid, const string &nickname)
     {
         try
         {
-            User::ptr user = getUser(uid);
+            User::ptr user = getUserByIdFromDB(uid);
             if (user)
             {
-                user->set_bakname(nickname);
+                user->set_nickname(nickname);
                 updateToDB(user);
                 // 删除缓存，
-                removeFromCache(uid);
                 // 进行缓存的二次延迟删除
                 _sync->syncCache({getCacheKey(uid)});
+                return ;
             }
             ERR("用户信息不存在{}", uid);
             throw vp_error::VPException(vp_error::VpError::USER_NOT_EXIST);
@@ -189,12 +183,12 @@ namespace vp_data
     {
         try
         {
-            User::ptr user = getUser(uid);
+            User::ptr user =  getUserByIdFromDB(uid);
             if (user)
             {
                 user->set_password(password);
                 updateToDB(user);
-
+                return ;
                 // 因为缓存中没有保存用户的密码，所以不需要进行
             }
             ERR("用户信息不存在{}", uid);
@@ -236,12 +230,31 @@ namespace vp_data
                 }
                 // 2. 更新用户信息 (对于管理员来说，他们的昵称就是我们用户的备用名)
                 user->set_bakname(nickname);
-                // 3. 同步缓存
+                user->set_remark(remark);
+                user->set_status(status);
+                // 2.1 更新数据库
+                updateToDB(user);
+                // 2.3 进行缓存的二次延迟删除
+                _sync->syncCache({getCacheKey(uid)});
 
+            }catch(const vp_error::VPException &e){
+                throw;
             }
         }
     // 通过邮箱获取用户管理员信息
-    User::ptr UserData::getAdminByEmail(const string &email) {}
+    User::ptr UserData::getUserByEmail(const string &email) {
+        try{
+            auto user = getUserByEmailFromDB(email);
+            if (!user){
+                ERR("用户信息不存在{}", email);
+                throw vp_error::VPException(vp_error::VpError::USER_NOT_EXIST);
+            }
+            return user;
+        }catch(const vp_error::VPException &e){
+            throw;
+            return nullptr;
+        }
+    }
 
     // 1. 向数据库新增信息
     void UserData::insertToDB(const string &uid, const string &email)
@@ -372,16 +385,20 @@ namespace vp_data
             StatusIdentifyUserList::ptr list = std::make_shared<StatusIdentifyUserList>();
             auto limit = LIMIT_PAGE(page, size);
             using Query = odb::query<StatusIdentifyUser>;
-            Query cond = Query(Query::User::status == status && Query::UserIdentifyRole::identify_type == identify);
-            auto result = _mysql.query<StatusIdentifyUser>(cond + limit);
+            using Result = odb::result<StatusIdentifyUser>;
+            Query cond = Query(Query::User::status == status && 
+                Query::UserIdentifyRole::identify_type == identify);
+            Result result = _mysql.query<StatusIdentifyUser>(cond + limit);
             for (auto &r : result)
             {
-                list->list.emplace_back(r->user);
+                list->list.emplace_back(r.user);
             }
             // 获取指定身份的用户总量
             using CountQuery = odb::query<StatusIdentifyUser>;
-            CountQuery cond = CountQuery(CountQuery::User::status == status && CountQuery::UserIdentifyRole::identify_type == identify);
-            StatusIdentifyUserCount::ptr count(_mysql.query_one<StatusIdentifyUserCount>(cond));
+            CountQuery condcount = CountQuery(CountQuery::User::status == status && 
+                CountQuery::UserIdentifyRole::identify_type == identify);
+            StatusIdentifyUserCount::ptr count
+            (_mysql.query_one<StatusIdentifyUserCount>(condcount));
             if (count)
                 list->total = count->count;
             return list;
@@ -492,7 +509,10 @@ namespace vp_data
         }
     }
     // 14. 获取缓存 key
-    const string &UserData::getCacheKey(const string &uid) {}
+    const string UserData::getCacheKey(const string &uid) {
+
+        return _prefix + "_" + uid;
+    }
 
     const size_t UserData::_expire_time = 3600;
     const std::string UserData::_prefix = "key_user";

@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.18)
 
 # 设置项目的名称
 project(user VERSION 1.0)
+# 强制设置整个项目的构建方式为debug
+set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
 
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}  -std=c++17")
 # 执行外部命令，社工车工临时代码文件 cal.pb.cc cal.pb.h

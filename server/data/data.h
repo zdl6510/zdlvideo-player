@@ -37,8 +37,8 @@ namespace vp_data
         enum class IdentifyType
         {
                 UNKONWN = 0,
-                ADMIN,
                 NORMAL,
+                ADMIN
         };
 #pragma db object table("tbl_session_meta")
         class Session
