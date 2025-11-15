@@ -9,8 +9,8 @@ namespace vp_data{
          const std::string SessionData::_field_session_id = "sessionId";;
          const std::string SessionData::_field_user_id = "userId";
 
-    SessionData::SessionData(odb::database& db, sw::redis::Redis& redis, RemoveCache::ptr& sync)
-        : _db(db), _redis(redis), _sync(sync)
+    SessionData::SessionData(odb::transaction& mtx, sw::redis::Transaction& rtx, RemoveCache::ptr& sync)
+        : _db(mtx.database()), _redis(rtx.redis()), _sync(sync)
     {}
 
 

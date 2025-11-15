@@ -16,7 +16,8 @@ namespace vp_data{
     class PermissionRoleData {
         public:
         using ptr = std::shared_ptr<PermissionRoleData>;
-        PermissionRoleData(odb::database& mysql, sw::redis::Redis& redis, const RemoveCache::ptr& sync) : _mysql(mysql), _redis(redis), _sync(sync) {}
+        PermissionRoleData(odb::transaction& mtx, sw::redis::Transaction& rtx, const RemoveCache::ptr& sync) : 
+        _mysql(mtx.database()), _redis(rtx.redis()), _sync(sync) {}
         // 1. 新增权限操作角色
         void insert( const std::string& url, const RoleType& roles);
         void insert( const std::string& url, const std::vector<RoleType>& roles);
@@ -49,7 +50,7 @@ namespace vp_data{
         // 数据库句柄
         odb::database& _mysql;
         // 缓存操作句柄
-        sw::redis::Redis& _redis;
+        sw::redis::Redis _redis;
         // 缓存操作对象
         RemoveCache::ptr _sync;
     };

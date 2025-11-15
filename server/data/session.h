@@ -14,7 +14,7 @@ namespace vp_data{
         public:
 
         using ptr = std::shared_ptr<SessionData>;
-        SessionData(odb::database& db, sw::redis::Redis& redis, RemoveCache::ptr& sync);
+        SessionData(odb::transaction& mtx, sw::redis::Transaction& rtx, RemoveCache::ptr& sync);
 
         // 1. 新增数据库会话    
         void insert(Session& session);
@@ -61,7 +61,7 @@ namespace vp_data{
         static const std::string _field_session_id ;
         static const std::string _field_user_id;
         odb::database& _db;
-        sw::redis::Redis& _redis;
+        sw::redis::Redis _redis;
         RemoveCache::ptr& _sync;
     };
 }

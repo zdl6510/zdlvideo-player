@@ -1,7 +1,7 @@
 #include "file.h"
 
 namespace vp_data{
-    FileData::FileData(odb::database& db) : _db(db){}
+    FileData::FileData(odb::transaction& mtx) : _db(mtx.database()){}
     void FileData::insert(File &file){
         _db.persist(file);
     }

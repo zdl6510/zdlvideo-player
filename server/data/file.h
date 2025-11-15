@@ -6,7 +6,7 @@ namespace vp_data{
 class FileData{
     public:
     using ptr = std::shared_ptr<FileData>;
-    FileData(odb::database& db);
+    FileData(odb::transaction& mtx);
     void insert(File &file);
     void update(File&file);
     void remove(const std::string &file_id);

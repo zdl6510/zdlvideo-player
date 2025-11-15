@@ -17,7 +17,7 @@ namespace vp_data{
     class FollowData {
         public:
         using ptr = std::shared_ptr<FollowData>;
-        FollowData(odb::database& mysql) : _mysql(mysql) {}
+        FollowData(odb::transaction& mtx) : _mysql(mtx.database()) {}
         void insert(const std::string& follower_uid, 
         const std::string& followed_uid);
         void insert(vp_data::Follow follow);
