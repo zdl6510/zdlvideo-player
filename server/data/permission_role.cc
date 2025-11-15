@@ -5,39 +5,70 @@
 namespace vp_data
 {
     void PermissionRoleData::insert(const std::string &url,
-                                const RoleType &roles)
+                                    const RoleType &roles)
     {
-        insertToDb(url, roles);
+
+        try
+        {
+            insertToDb(url, roles);
+        }
+        catch (const vp_error::VPException &e)
+        {
+            throw e;
+        }
     }
     void PermissionRoleData::insert(const std::string &url,
-                                const std::vector<RoleType> &roles)
+                                    const std::vector<RoleType> &roles)
     {
-        for (auto &role : roles)
+        try
         {
-            insertToDb(url, role);
+            for (auto &role : roles)
+            {
+                insertToDb(url, role);
+            }
+        }
+        catch (const vp_error::VPException &e)
+        {
+            throw e;
         }
     }
     // 2. 删除权限角色关系
     void PermissionRoleData::remove(const std::string &url)
     {
-        // 1. 删除缓存中的数据
-        removeFromDb(url);
-        // 2. 删除数据库中的数据
-        removeFromCache(url);
-        // 3. 发布删除消息
-        if (!_sync->syncCache({getCacheKey(url)}))
-            throw vp_error::VPException(vp_error::VpError::MQ_OP_FAILED);
+
+        try
+        {
+            // 1. 删除缓存中的数据
+            removeFromDb(url);
+            // 2. 删除数据库中的数据
+            removeFromCache(url);
+            // 3. 发布删除消息
+            if (!_sync->syncCache({getCacheKey(url)}))
+                throw vp_error::VPException(vp_error::VpError::MQ_OP_FAILED);
+        }
+        catch (const vp_error::VPException &e)
+        {
+            throw e;
+        }
     }
     // 应用于更新操作时，调整指定关系角色的操作权限
     void PermissionRoleData::remove(const std::string &url, const RoleType &roles)
     {
-        // 1. 删除缓存中的数据
-        removeFromCache(url);
-        // 2. 删除数据库中的数据
-        removeFromDb(url, roles);
-        // 3. 发布删除消息
-        if (!_sync->syncCache({getCacheKey(url)}))
-            throw vp_error::VPException(vp_error::VpError::MQ_OP_FAILED);
+
+        try
+        {
+            // 1. 删除缓存中的数据
+            removeFromCache(url);
+            // 2. 删除数据库中的数据
+            removeFromDb(url, roles);
+            // 3. 发布删除消息
+            if (!_sync->syncCache({getCacheKey(url)}))
+                throw vp_error::VPException(vp_error::VpError::MQ_OP_FAILED);
+        }
+        catch (const vp_error::VPException &e)
+        {
+            throw e;
+        }
     }
     // 3. 查询权限角色关系
     std::unordered_set<RoleType> PermissionRoleData::list(const std::string &url)
@@ -118,7 +149,7 @@ namespace vp_data
     }
     // 4. 向缓存添加权限角色消息
     void PermissionRoleData::insertToCache(const std::string &url,
-                                       const std::unordered_set<RoleType> &roles)
+                                           const std::unordered_set<RoleType> &roles)
     {
         try
         {

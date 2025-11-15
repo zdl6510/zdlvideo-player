@@ -38,7 +38,7 @@ namespace svc_file {
                 remove_subfile(path); //删除子文件
                 bitefdfs::FDFSClient::remove(path);
                 _svc_data->removeFileMeta(msg.file_id(i)); 
-                DBG("文件删除完毕: {}- {}", msg.file_id(i), path);
+                DBG("文件删除完毕: {}- {}", msg.file_id(i), path);  
             }
         } catch(const std::exception &e) {
             ERR("文件删除消息处理异常: {}", e.what());

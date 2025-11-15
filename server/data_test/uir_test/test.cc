@@ -25,23 +25,23 @@ int main()
     // 4. 实例化缓存同步删除对象
     auto sync = vp_data::RemoveCacheFactory::create(mq_client, redis);
     // 开始测试
-    // {
-    //     // 0. 构造用户身份操作对象
-    //     odb::transaction mtx(mysql->begin());
-    //     auto &db = mtx.database();
-    //     auto rtx = redis->transaction(false, false);
-    //     auto r = rtx.redis();
+    {
+        // 0. 构造用户身份操作对象
+        odb::transaction mtx(mysql->begin());
+        auto &db = mtx.database();
+        auto rtx = redis->transaction(false, false);
+        auto r = rtx.redis();
 
-    //     vp_data::UserIdentifyRoleData uir_data(db, r, sync);
-    //     // 1. 新增用户角色关系
-    //     uir_data.insert("user_id_1",
-    //                     vp_data::IdentifyType::ADMIN,
-    //                     vp_data::RoleType::NORMAL_ADMIN);
-    //     uir_data.insert("user_id_1",
-    //                     vp_data::IdentifyType::NORMAL,
-    //                     vp_data::RoleType::USER_LOGIN);
-    //     mtx.commit();
-    // }
+        vp_data::UserIdentifyRoleData uir_data(mtx, rtx, sync);
+        // 1. 新增用户角色关系
+        uir_data.insert("user_id_1",
+                        vp_data::IdentifyType::ADMIN,
+                        vp_data::RoleType::ADMIN_SUPER);
+        uir_data.insert("user_id_1",
+                        vp_data::IdentifyType::NORMAL,
+                        vp_data::RoleType::USER_NORMAL);
+        mtx.commit();
+    }
     // {
     //     // 2. 获取用户身份角色关系（对比数据库看是否一致）
     //     odb::transaction mtx(mysql->begin());
@@ -85,10 +85,8 @@ int main()
         // 4. 删除用户身份角色关系（查看是否数据库与缓存中的数据都已经被删除，并且是否已经收到了缓存同步消息)
         try {
         odb::transaction mtx(mysql->begin());
-        auto &db = mtx.database();
         auto rtx = redis->transaction(false, false);
-        auto r = rtx.redis();
-        vp_data::UserIdentifyRoleData uir_data(db, r, sync);
+        vp_data::UserIdentifyRoleData uir_data(mtx, rtx, sync);
         uir_data.remove("user_id_1", vp_data::IdentifyType::ADMIN, vp_data::RoleType::UNKONWN);
         mtx.commit();
 

@@ -5,7 +5,7 @@
 #include "svc_rpc.h"
 #include "svc_data.h"
 #include "svc_mq.h"
-#include "svc_sync.h"
+#include "error.h"
 
 namespace svc_file {
     class FileServerBuilde;

@@ -19,36 +19,41 @@ namespace vp_data
     {
         return getUserByTypeFromDB(email, type) ? true : false;
     }
-    bool UserData::verify(const std::string &username, const std::string &password)
+    User::ptr UserData::verify(const std::string &username, const std::string &password)
     {
+        User::ptr user;
         try
         {
-            User::ptr user = getUserByEmailFromDB(username);
+            user = getUserByEmailFromDB(username);
             if (user)
             {
-                return *user->password() == password;
+                if (*user->password() == password)
+                    return user;
             }
             user = getUserByPhoneFromDB(username);
             if (user)
             {
-                return *user->password() == password;
+                if (*user->password() == password)
+                    return user;
             }
             user = getUserByNicknameFromDB(username);
             if (user)
             {
-                return *user->password() == password;
+                if (*user->password() == password)
+                    return user;
             }
             user = getUserByBakNicknameFromDB(username);
             if (user)
             {
-                return *user->password() == password;
+                if (*user->password() == password)
+                    return user;
             }
         }
         catch (const vp_error::VPException &e)
         {
             throw;
         }
-        return false;
+        return nullptr;
     }
     User::ptr UserData::getUser(const std::string &uid)
     {
@@ -209,15 +214,18 @@ namespace vp_data
     // 判断用户是否为启用状态
     bool UserData::isEnabled(const std::string &uid)
     {
+       return hasStatus(uid, UserStatus::ENABLED);
+    }
+    // 判断某一用户是否是某一状态
+    bool UserData::hasStatus(const std::string &uid, const UserStatus &status){
         try
         {
             User::ptr user = getUser(uid);
             if (user)
             {
-                return user->status() == UserStatus::ENABLED;
+                return user->status() == status;
             }
             throw vp_error::VPException(vp_error::VpError::USER_NOT_EXIST);
-            return false;
         }
         catch (const vp_error::VPException &e)
         {

@@ -4,6 +4,7 @@
 #include <bite_scaffold/mq.h>
 #include <bite_scaffold/log.h>
 #include <bite_scaffold/redis.h>
+#include "../common/error.h"
 
 #include "data.h"
 #include "data-odb.hxx"
@@ -26,7 +27,6 @@ namespace vp_data{
         void removeByUid(const std::string& uid);
         // 5. 通过会话 id获取会话(优先从缓存获取，缓存未命中，从数据库获取)
         Session::ptr selectBySid(const std::string& sid);
-
 
         private:
 

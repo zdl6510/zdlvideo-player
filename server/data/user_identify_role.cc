@@ -6,106 +6,140 @@ namespace vp_data
     const size_t UserIdentifyRoleData::_expire_time = 3600;
     const std::string UserIdentifyRoleData::_cache_prefix = "user_identify_role_";
     // 1. 新增用户身份角色关联信息
-    vp_error::VpError UserIdentifyRoleData::insert(UserIdentifyRole &uir)
+   void UserIdentifyRoleData::insert(UserIdentifyRole &uir)
     {
-        auto ret = insertToDb(uir.user_id(), uir.identify_type(), uir.role_type());
-        if (!ret)
-            return vp_error::VpError::DATABASE_OP_FAILED;
-        return vp_error::VpError::SUCCESS;
+        try
+        {
+            insertToDb(uir.user_id(), uir.identify_type(), uir.role_type());
+        }
+        catch (vp_error::VPException &e)
+        {
+            throw e;
+        }
     }
-    vp_error::VpError UserIdentifyRoleData::insert(const std::string &uid, const IdentifyType& itype, const RoleType& rtype)
-    {   
-       auto ret = insertToDb(uid, itype, rtype);
-        if (!ret)
-            return vp_error::VpError::DATABASE_OP_FAILED;
-        return vp_error::VpError::SUCCESS;
+    void UserIdentifyRoleData::insert(const std::string &uid, const IdentifyType &itype, const RoleType &rtype)
+    {
+        try
+        {
+            insertToDb(uid, itype, rtype);
+        }
+        catch (vp_error::VPException &e)
+        {
+            throw e;
+        }
     }
     // 2. 删除用户身份角色关联信息
-    vp_error::VpError UserIdentifyRoleData::remove(const std::string &uid, const IdentifyType& itype, const RoleType& rtype)
+    void UserIdentifyRoleData::remove(const std::string &uid, const IdentifyType &itype, const RoleType &rtype)
     {
-        // 1. 从缓存删除数据
-        if (!removeFromCache(uid))
-        {
-            return vp_error::VpError::REDIS_OP_FAILED;
-        };
-        // 2. 删除数据库数据
-        if (itype == IdentifyType::UNKONWN){
-            if (!removeFromDb(uid, rtype))
-                return vp_error::VpError::DATABASE_OP_FAILED;
-        }else if(rtype == RoleType::UNKONWN){
-            if (!removeFromDb(uid, itype))
-                return vp_error::VpError::DATABASE_OP_FAILED;
-        }else{
-            if (!removeFromDb(uid, itype, rtype))
-                return vp_error::VpError::DATABASE_OP_FAILED;
-        }
-        // 3.进行缓存数据延迟同步移除
-        if (!_sync->syncCache({getCacheKey(uid)}))
-            return vp_error::VpError::MQ_OP_FAILED;
-        return vp_error::VpError::SUCCESS;
-    }
 
+        try
+        {
+            // 1. 从缓存删除数据
+            removeFromCache(uid);
+            // 2. 删除数据库数据
+            if (itype == IdentifyType::UNKONWN)
+            {
+                removeFromDb(uid, rtype);
+            }
+            else if (rtype == RoleType::UNKONWN)
+            {
+                removeFromDb(uid, itype);
+            }
+            else
+            {
+                removeFromDb(uid, itype, rtype);
+            }
+            // 3.进行缓存数据延迟同步移除
+            if (!_sync->syncCache({getCacheKey(uid)}))
+                throw vp_error::VPException(vp_error::VpError::REDIS_OP_FAILED);
+        }
+        catch (vp_error::VPException &e)
+        {
+            throw e;
+        }
+    }
 
     // 3. 获取用户身份角色关系
     std::vector<UserIdentifyRole> UserIdentifyRoleData::list(const std::string &uid)
     {
-        // 1. 从缓存获取数据
-        auto uirs = listFromCache(uid);
-        if (!uirs.empty())
+        try
         {
+            // 1. 从缓存获取数据
+            auto uirs = listFromCache(uid);
+            if (!uirs.empty())
+            {
+                return uirs;
+            }
+            // 2. 如果未命中，从 databases 中获取
+            uirs = listFromDb(uid);
+
+            // 理论上之一步不因该存在
+            if (uirs.empty())
+            {
+                ERR("user identify role not exists");
+                return {};
+            }
             return uirs;
         }
-        // 2. 如果未命中，从 databases 中获取
-        uirs = listFromDb(uid);
-
-        // 理论上之一步不因该存在
-        if (uirs.empty())
+        catch (const vp_error::VPException &e)
         {
-            ERR("user identify role not exists");
-            return {};
+            throw e;
         }
-        return uirs;
     }
     // 4. 判断用户是否具有某种身份
     bool UserIdentifyRoleData::hasIdentify(const std::string &uid, IdentifyType itype)
     {
-        auto uirs = list(uid);
-        for (auto &uir : uirs)
+        try
         {
-            if (uir.identify_type() == itype)
-                return true;
+            auto uirs = list(uid);
+            for (auto &uir : uirs)
+            {
+                if (uir.identify_type() == itype)
+                    return true;
+            }
+            return false;
         }
-        return false;
+        catch (const vp_error::VPException &e)
+        {
+            throw e;
+        }
     }
     // 5. 判断用户是否具有某一种指定的角色
     bool UserIdentifyRoleData::hasRole(const std::string &uid, RoleType rtype)
     {
-        auto uirs = list(uid);
-        for (auto &uir : uirs)
+        try
         {
-            if (uir.role_type() == rtype)
-                return true;
+            auto uirs = list(uid);
+            for (auto &uir : uirs)
+            {
+                if (uir.role_type() == rtype)
+                    return true;
+            }
+            return false;
         }
-        return false;
+        catch (const vp_error::VPException &e)
+        {
+            throw e;
+        }
     }
 
     // 1. 向数据库添加用户身份和角色关系
-    bool UserIdentifyRoleData::insertToDb(const std::string &uir, const IdentifyType& itype, const RoleType& rtype)
+    void UserIdentifyRoleData::insertToDb(const std::string &uir, const IdentifyType &itype, const RoleType &rtype)
     {
         try
         {
             UserIdentifyRole Uir(uir, itype, rtype);
             _mysql.persist(Uir);
-            return true;
         }
         catch (const std::exception &e)
         {
             WRN(e.what());
-            return false;
+            // return false;
+            throw vp_error::VPException(vp_error::VpError::DATABASE_OP_FAILED);
         }
     }
     // 2. 从数据库删除用户身份和角色关系
-    bool UserIdentifyRoleData::removeFromDb(const std::string &uid, const IdentifyType& itype, const RoleType& rtype)
+    void UserIdentifyRoleData::removeFromDb(const std::string &uid, const IdentifyType &itype, const RoleType &rtype)
     {
         try
         {
@@ -115,16 +149,17 @@ namespace vp_data
                 Query::user_id == uid &&
                 Query::identify_type == itype &&
                 Query::role_type == rtype);
-            return true;
         }
         catch (const std::exception &e)
         {
             WRN(e.what());
-            return false;
+            // return false;
+            throw vp_error::VPException(vp_error::VpError::DATABASE_OP_FAILED);
         }
     }
 
-    bool UserIdentifyRoleData::removeFromDb(const std::string& uid, const IdentifyType& itype){
+    void UserIdentifyRoleData::removeFromDb(const std::string &uid, const IdentifyType &itype)
+    {
         try
         {
 
@@ -132,15 +167,16 @@ namespace vp_data
             _mysql.erase_query<UserIdentifyRole>(
                 Query::user_id == uid &&
                 Query::identify_type == itype);
-            return true;
         }
         catch (const std::exception &e)
         {
             WRN(e.what());
-            return false;
+            // return false;
+            throw vp_error::VPException(vp_error::VpError::DATABASE_OP_FAILED);
         }
     }
-    bool UserIdentifyRoleData::removeFromDb(const std::string& uid, const RoleType& rtype){
+    void UserIdentifyRoleData::removeFromDb(const std::string &uid, const RoleType &rtype)
+    {
         try
         {
 
@@ -148,12 +184,11 @@ namespace vp_data
             _mysql.erase_query<UserIdentifyRole>(
                 Query::user_id == uid &&
                 Query::role_type == rtype);
-            return true;
         }
         catch (const std::exception &e)
         {
             WRN(e.what());
-            return false;
+            throw vp_error::VPException(vp_error::VpError::DATABASE_OP_FAILED);
         }
     }
     // 3. 从数据库获取用户身份和角色关系
@@ -161,12 +196,13 @@ namespace vp_data
     {
         try
         {
-            using Query = odb::query<UserIdentifyRole> ;
+            using Query = odb::query<UserIdentifyRole>;
             using Result = odb::result<UserIdentifyRole>;
 
             Result ruirs = _mysql.query<UserIdentifyRole>(Query::user_id == uid);
             std::vector<UserIdentifyRole> uirs;
-            for (auto &uir : ruirs){
+            for (auto &uir : ruirs)
+            {
                 uirs.emplace_back(uir);
             }
             return uirs;
@@ -174,11 +210,11 @@ namespace vp_data
         catch (const std::exception &e)
         {
             WRN(e.what());
-            return {};
+            throw vp_error::VPException(vp_error::VpError::DATABASE_OP_FAILED);
         }
     }
     // 4， 向缓存中添加用户身份和角色关系
-    bool UserIdentifyRoleData::insertToCache(const std::string &uid, const std::vector<UserIdentifyRole> &uirs)
+    void UserIdentifyRoleData::insertToCache(const std::string &uid, const std::vector<UserIdentifyRole> &uirs)
     {
 
         try
@@ -198,13 +234,11 @@ namespace vp_data
 
             // 4. 设置过期时间
             _redis.expire(cache_key, _expire_time + biteutil::Random::number(0, 3600));
-
-            return true;
         }
         catch (const std::exception &e)
         {
             WRN(e.what());
-            return false;
+            throw vp_error::VPException(vp_error::VpError::REDIS_OP_FAILED);
         }
     }
     // 5， 从缓存中获取用户身份和角色关系
@@ -231,11 +265,11 @@ namespace vp_data
         catch (const std::exception &e)
         {
             WRN(e.what());
-            return {};
+            throw vp_error::VPException(vp_error::VpError::REDIS_OP_FAILED);
         }
     }
     // 6. 从缓存中删除用户身份和角色关系
-    bool UserIdentifyRoleData::removeFromCache(const std::string &uid)
+    void UserIdentifyRoleData::removeFromCache(const std::string &uid)
     {
         try
         {
@@ -243,12 +277,11 @@ namespace vp_data
             std::string cache_key = getCacheKey(uid);
             // 2. 删除缓存
             _redis.del(cache_key);
-            return true;
         }
         catch (const std::exception &e)
         {
             WRN(e.what());
-            return false;
+            throw vp_error::VPException(vp_error::VpError::REDIS_OP_FAILED);
         }
     }
     // 7. 获取缓存key

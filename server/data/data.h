@@ -29,8 +29,8 @@ namespace vp_data
         enum class RoleType
         {
                 UNKONWN = 0,
-                SUPER_ADMIN,
-                NORMAL_ADMIN,
+                ADMIN_SUPER,
+                ADMIN_NORMAL,
                 USER_NORMAL,
                 USER_GUEST
         };
@@ -545,5 +545,16 @@ namespace vp_data
                 std::string session_id;
                 std::string code;
                 std::string code_id;
+        };
+
+
+
+        // 定义用户的详细信息
+        struct DetailUser{
+                using ptr = std::shared_ptr<DetailUser>;
+                User::ptr user;
+                UserCount::ptr count;
+                std::vector<UserIdentifyRole> uirs;
+                std::optional<bool> isFollowing;
         };
 }
