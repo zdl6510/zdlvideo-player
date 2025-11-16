@@ -30,7 +30,7 @@ namespace vp_data{
         void insert(UserIdentifyRole& uir);
         void insert(const std::string& uid, const IdentifyType& itype, const RoleType& rtype);
         // 2. 删除用户身份角色关联信息
-        void remove(const std::string& uid, const IdentifyType& itype, const RoleType& rtype);
+        void remove(const std::string& uid, const IdentifyType& itype, const RoleType &rtype = RoleType::UNKONWN);
 
         // 3. 获取用户身份角色关系
         std::vector<UserIdentifyRole> list(const std::string& uid);

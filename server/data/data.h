@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <iostream>
+#include <optional>
 #include <memory>
 #include <cstddef>
 #include <boost/date_time/posix_time/posix_time.hpp>
@@ -20,9 +21,10 @@ namespace vp_data
                 TRANSCODE_FAILED
         };
         enum class UserStatus
-        {
-                DISABLED = 0,
-                ENABLED
+        {       
+                UNKONWN = 0,
+                ENABLED,
+                DISABLED
         };
 
         // 超级管理员, 管理员 登录用户 未登录用户
@@ -518,6 +520,8 @@ namespace vp_data
         {
                 using ptr = std::shared_ptr<StatusIdentifyUser>;
                 std::shared_ptr<User> user;
+                #pragma db column(UserIdentifyRole::_role_type)
+                RoleType role_type;
                 #pragma db column(User::_id + "as order_field")
                 size_t order_field ;
         };
@@ -535,7 +539,7 @@ namespace vp_data
         struct StatusIdentifyUserList
         {
                 using ptr = std::shared_ptr<StatusIdentifyUserList>;
-                std::vector<User::ptr> list;
+                std::vector<StatusIdentifyUser> list;
                 size_t total = 0;
         };
 

@@ -214,10 +214,11 @@ namespace vp_data
     // 判断用户是否为启用状态
     bool UserData::isEnabled(const std::string &uid)
     {
-       return hasStatus(uid, UserStatus::ENABLED);
+        return hasStatus(uid, UserStatus::ENABLED);
     }
     // 判断某一用户是否是某一状态
-    bool UserData::hasStatus(const std::string &uid, const UserStatus &status){
+    bool UserData::hasStatus(const std::string &uid, const UserStatus &status)
+    {
         try
         {
             User::ptr user = getUser(uid);
@@ -411,12 +412,22 @@ namespace vp_data
             auto limit = LIMIT_PAGE(page, size);
             using Query = odb::query<StatusIdentifyUser>;
             using Result = odb::result<StatusIdentifyUser>;
-            Query cond = Query(Query::User::status == status &&
-                               Query::UserIdentifyRole::identify_type == identify);
+
+            Query cond;
+            if (status == vp_data::UserStatus::UNKONWN)
+            {
+                cond = Query(Query::UserIdentifyRole::identify_type == identify);
+            }
+            else
+            {
+                cond = Query(Query::User::status == status &&
+                                   Query::UserIdentifyRole::identify_type == identify);
+            }
+
             Result result = _mysql.query<StatusIdentifyUser>(cond + limit);
             for (auto &r : result)
             {
-                list->list.emplace_back(r.user);
+                list->list.emplace_back(r);
             }
             // 获取指定身份的用户总量
             using CountQuery = odb::query<StatusIdentifyUser>;

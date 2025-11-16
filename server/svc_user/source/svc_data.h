@@ -9,6 +9,7 @@
 #include <verify_code.h>
 #include <user.pb.h>
 #include <base.pb.h>
+#include <data-odb.hxx>
 
 namespace svc_user
 {
@@ -53,12 +54,15 @@ namespace svc_user
         void newAdmin(const std::string& ssid, api_message::AdminInfo& info);
 
         // 编辑管理员信息 （如果更新自己的信息： 不能修改自身的状态）
-        void setAdmin(const std::string& ssid, const std::string& uid, api_message::AdminInfo& info);
+        void setAdmin(const std::string &ssid, api_message::AdminInfo &info);
         // 删除管理员信息
         void delAdmin(const std::string& ssid, const std::string& uid);
-        // 获取管理员列表 （获取管理员信息，判断是否为管理员 是否启用 目标与自己管理员的等级） 获取管理员信息
-        vp_data::User::ptr getAdmin(const std::string& ssid, const std::string&email);
 
+        // 获取管理员列表
+        StatusIdentifyUserList::ptr getAdminList(const std::string& ssid, UserStatus status, size_t page, size_t count);
+        // 通过邮箱获取管理员 （获取管理员信息，判断是否为管理员 是否启用 目标与自己管理员的等级） 获取管理员信息
+        vp_data::User::ptr getAdmin(const std::string& ssid, const std::string&email);
+        // 
 
     private:
             const size_t codeLength = 4;
