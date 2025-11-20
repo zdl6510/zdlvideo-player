@@ -431,9 +431,19 @@ namespace vp_data
             }
             // 获取指定身份的用户总量
             using CountQuery = odb::query<StatusIdentifyUser>;
-            CountQuery condcount = CountQuery(CountQuery::User::status == status &&
+            CountQuery condCount;
+             if (status == vp_data::UserStatus::UNKONWN)
+            {
+                condCount = CountQuery(CountQuery::UserIdentifyRole::identify_type == identify);
+            }
+            else
+            {
+                condCount = CountQuery(CountQuery::User::status == status &&
                                               CountQuery::UserIdentifyRole::identify_type == identify);
-            StatusIdentifyUserCount::ptr count(_mysql.query_one<StatusIdentifyUserCount>(condcount));
+            }
+            // CountQuery condcount = CountQuery(CountQuery::User::status == status &&
+            //                                   CountQuery::UserIdentifyRole::identify_type == identify);
+            StatusIdentifyUserCount::ptr count(_mysql.query_one<StatusIdentifyUserCount>(condCount));
             if (count)
                 list->total = count->count;
             return list;

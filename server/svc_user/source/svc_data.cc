@@ -69,10 +69,10 @@ namespace svc_user
         return result;
     }
     // 返回验证码，添加验证码信息缓存，返回验证id
-    std::string SvcData::getVCode(const std::string &ssid)
+    void SvcData::getVCode(const std::string &ssid, std::string& code_id, std::string& code)
     {
-        auto code_id = biteutil::Random::code();
-        auto code = biteutil::Random::code(codeLength);
+        code_id = biteutil::Random::code();
+        code = biteutil::Random::code(codeLength);
         try
         {
             auto rtx = _redis->transaction(false, false);
@@ -88,7 +88,6 @@ namespace svc_user
             ERR(e.what());
             throw vp_error::VPException(vp_error::VpError::SERVER_INERNAL_ERROR);
         }
-        return code_id;
     }
     // 注册或者登录，获取验证码信息进行比对，判断Email是否已经注册 未注册-新增用户身份信息； 已注册-更新会话信息
     void SvcData::regOrLogin(const std::string &ssid, const std::string &cid, const std::string &code, const std::string &email)
@@ -268,7 +267,7 @@ namespace svc_user
         }
     }
     // 修改头像 获取会话信息 更新头像
-    void SvcData::setAvatar(const std::string &ssid, const std::string &avatar)
+    std::optional<std::string> SvcData::setAvatar(const std::string &ssid, const std::string &avatar)
     {
         try
         {
@@ -288,8 +287,9 @@ namespace svc_user
                 throw vp_error::VPException(vp_error::VpError::SESSION_NOT_LOGIN);
             }
             UserData ud(mtx, rtx, _cache_sync);
-            ud.updateAvatar(*uid, avatar);
+            auto old_avatar = ud.updateAvatar(*uid, avatar);
             mtx.commit();
+            return old_avatar;
         }
         catch (const vp_error::VPException &e)
         {
@@ -433,7 +433,7 @@ namespace svc_user
         }
         return du;
     }
-    // 新增关注 获取会话信息 新增关注关系 （判断自己是否已经关注 目关注目标是否是自己）
+    // 新增关注 获取会话信息 新增关注关系 （判断自己是否已经关注 关注目标是否是自己）
     void SvcData::newFollow(const std::string &ssid, const std::string &uid)
     {
 
@@ -770,7 +770,7 @@ namespace svc_user
         }
     }
 
-    vp_data::User::ptr SvcData::getAdmin(const std::string &ssid, const std::string &email)
+    vp_data::StatusIdentifyUser::ptr SvcData::getAdmin(const std::string &ssid, const std::string &email)
     {
 
         try
@@ -805,10 +805,19 @@ namespace svc_user
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
             // 获取目标用户身份角色信息 -- 用于判断当前会话用户·是否为管理员 而目标用户为超管
-
             auto admin = ud.getUserByEmail(email);
+            if (admin == nullptr){
+                throw vp_error::VpError::USER_NOT_EXIST;
+            }
+            
+            auto result = std::make_shared<StatusIdentifyUser>();
+            result->user = admin;
+            if (uird.hasRole(*cur_uid, vp_data::RoleType::ADMIN_SUPER)) 
+                result->role_type = RoleType::ADMIN_SUPER;
+            else
+                result->role_type = RoleType::ADMIN_NORMAL;
             mtx.commit();
-            return admin;
+            return result;
         }
         catch (const vp_error::VPException &e)
         {

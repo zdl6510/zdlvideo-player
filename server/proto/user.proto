@@ -103,7 +103,7 @@ message LogoutReq{
     optional string sessionId = 2;
 };
 message LogoutResult{
-    bool sessionId = 1;
+    optional string sessionId = 1;
 };
 message LogoutRsp{
     optional string requestId = 1;

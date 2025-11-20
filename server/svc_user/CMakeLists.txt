@@ -8,6 +8,19 @@ set(data_dir ${CMAKE_CURRENT_SOURCE_DIR}/../data)
 set(proto_dir ${CMAKE_CURRENT_SOURCE_DIR}/../proto)
 set(comm_dir ${CMAKE_CURRENT_SOURCE_DIR}/../common)
 set(source_dir ${CMAKE_CURRENT_SOURCE_DIR}/source)
+
+message(STATUS ------------------------------) 
+file(GLOB proto_files ${proto_dir}/*.proto)
+
+if(proto_files)
+    message(STATUS 匹配到.proto 文件)
+    foreach(x ${proto_files})
+        message(STATUS ${x})
+    endforeach(x ${proro})
+endif()
+
+
+
 # 3. 添加生成目标（可执行程序）
 
 
@@ -35,9 +48,11 @@ file(GLOB_RECURSE binary_files ${CMAKE_CURRENT_BINARY_DIR}/*.cc ${CMAKE_CURRENT_
 file(GLOB_RECURSE src_files ${CMAKE_CURRENT_SOURCE_DIR}/source/*.cc)
 file(GLOB proto_files ${proto_dir}/*.proto)
 file(GLOB_RECURSE data_files ${data_dir}/*.cc)
-foreach(x data_files)
-    message(STATUS ${X})
-endforeach(x data_files)
+
+message(STATUS "data_files: ")
+foreach(x ${data_files})
+    message(STATUS ${x})
+endforeach(x)
 
 add_executable(${PROJECT_NAME} ${src_files} ${comm_files} ${data_files} ${binary_files} ${proto_files})
 

@@ -40,13 +40,7 @@ enum UserStatus{
     USER_STATUS_DISABLE = 2;
 };
 
-// 关注状态
-enum FollowStatus{
-    FOLLOW_UNKNOWN = 0;
-    FOLLOW_FOLLOWING = 1;
-    FOLLOW_UNFOLLOW = 2;
-    
-};
+
 
 // 是否为访客
 enum UserType{
@@ -81,7 +75,7 @@ message UserInfo{
     optional int32 followedCount = 7;
     optional int32 followerCount = 8;
     optional UserStatus userStatus = 9;
-    optional FollowStatus isFollowing = 10;
+    optional bool  isFollowing = 10;
     optional string userMemo = 11;
     optional string userCtime  = 12;
     optional string avatarFileId = 13;
