@@ -656,38 +656,46 @@ namespace svc_user
     {
 
         // / 1. 使用done管理器，对done进行管理在函数结束时进行done->Run(), 表示rpc运行
-                                                                            brpc::ClosureGuard done_guard(done);
+        brpc::ClosureGuard done_guard(done);
         vp_error::VpError res_status_code = vp_error::VpError::SUCCESS;
         // 2. 提取请求要素请求id 会话id  获取管理员id
         auto &rid = request->requestid();
         auto &ssid = request->sessionid();
-        auto &email = request->email();
+        auto userStatus =  request->userstatus();
+        auto pageIndex = request->pageindex();
+        auto pageCount = request->pagecount();
 
         try
         {
-            auto user = _svc_data->getAdmin(ssid, email);
-            auto admin_info = response->mutable_result()->mutable_userinfo();
-            admin_info->set_userid(user->user->user_id());
-            admin_info->set_nickname(user->user->nickname());
-            admin_info->add_roletype(static_cast<api_message::RoleType>(user->role_type));
-            admin_info->set_userstatus(static_cast<api_message::UserStatus>(user->user->status()));
-            if (user->user->remark())
-                admin_info->set_usermemo(*user->user->remark());
-            admin_info->set_email(user->user->email());
+            auto result = response->mutable_result();
+            auto userList = result->mutable_userlist();
+
+            auto list = _svc_data->getAdminList(ssid, static_cast<vp_data::UserStatus>(userStatus), pageIndex, pageCount);
+            result->set_totalcount(list->total);
+            for (auto& user : list->list){
+                api_message::AdminInfo admin;
+                admin.set_email(user.user->email());
+                admin.set_nickname(user.user->nickname());
+                admin.add_roletype(static_cast<api_message::RoleType>(user.role_type));
+                admin.set_userstatus(static_cast<api_message::UserStatus>(user.user->status()));
+                if (user.user->remark()) admin.set_usermemo(*user.user->remark());
+                admin.set_userid(user.user->user_id());
+                userList->AddAllocated(&admin);
+            }   
         }
         catch (const vp_error::VPException &e)
         {
-            ERR("通过邮箱获取管理员数据处理异常, {}-{}", ssid, e.what());
+            ERR("通过状态获取管理员列表数据处理异常, {}-{}", ssid, e.what());
             res_status_code = e.errCode();
         }
         catch (const std::exception &e)
         {
-            ERR("通过邮箱获取管理员数据处理异常, {}-{}", ssid, e.what());
+            ERR("通过状态获取管理员列表数据处理异常, {}-{}", ssid, e.what());
             res_status_code = vp_error::VpError::SERVER_INERNAL_ERROR;
         }
         response->set_requestid(rid);
         response->set_errorcode(static_cast<int>(res_status_code));
         response->set_errormsg(vp_error::vp_error_to_string(res_status_code));
-        DBG("通过邮箱获取管理员成功");
+        DBG("通过状态获取管理员列表成功");
     }
 }
