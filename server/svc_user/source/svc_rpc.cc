@@ -134,6 +134,7 @@ namespace svc_user
         auto &ssid = request->sessionid();
         const auto &email = request->email();
         const auto &code = request->vertifycode();
+        INF("code: {}", code);
         const auto &code_id = request->codeid();
         try
         {
