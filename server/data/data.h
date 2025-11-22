@@ -358,6 +358,7 @@ namespace vp_data
                       const std::string &title,
                       const std::string &summary,
                       const std::string &cover_fid,
+                      const std::string& video_fid,
                       const std::string &uploader_uid,
                       const std::string &auditor_uid,
                       int play_count, int duration, int size,
@@ -375,6 +376,7 @@ namespace vp_data
                 size_t size() const;
                 boost::posix_time::ptime upload_time() const;
                 VideoStatus status() const;
+                std::string video_fid() const;
 
                 void set_id(size_t id);
                 void set_video_id(const std::string &video_id);
@@ -388,7 +390,7 @@ namespace vp_data
                 void set_size(size_t size);
                 void set_upload_time(const boost::posix_time::ptime &upload_time);
                 void set_status(VideoStatus status);
-
+                void set_video_fid(const std::string& video_fid);
         private:
                 friend class odb::access;
 #pragma db id auto // 自增索引
@@ -403,6 +405,8 @@ namespace vp_data
                 odb::nullable<std::string> _summary;
 #pragma db type("VARCHAR(64)")
                 std::string _cover_fid;
+#pragma db type("VARCHAR(64)")
+                std::string _video_fid;
 #pragma db type("VARCHAR(64)")
                 std::string _uploader_uid;
 #pragma db index type("VARCHAR(64)")

@@ -38,8 +38,8 @@ namespace vp_data
                 insertToDb(session);
                 return;
             }
-           INF("更新会话的user_id : {}", session.user_id());
-            ss->set_user_id(session.user_id());
+            // ss->set_user_id(*session.user_id()); // 但是你这里解引用了
+            ss->set_user_id(session.user_id()); // 但是你这里解引用了
             updateToDb(*ss);
             _sync->syncCache({this->getCacheKey(session.session_id())});
         }
@@ -162,7 +162,14 @@ namespace vp_data
     {
         try
         {
-
+            if (session.session_id().empty())
+            {
+                std::cout << "session为空" << std::endl;
+            }
+            else
+            {
+                std::cout << "session_id: " << session.session_id() << std::endl;
+            }
             _db.update(session);
         }
         catch (const odb::exception &e)

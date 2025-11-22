@@ -69,7 +69,7 @@ namespace svc_user
         return result;
     }
     // 返回验证码，添加验证码信息缓存，返回验证id
-    void SvcData::getVCode(const std::string &ssid, std::string& code_id, std::string& code)
+    void SvcData::getVCode(const std::string &ssid, std::string &code_id, std::string &code)
     {
         code_id = biteutil::Random::code();
         code = biteutil::Random::code(codeLength);
@@ -106,6 +106,7 @@ namespace svc_user
         UserData ud(mtx, rtx, _cache_sync);
         if (!ud.isExist(email))
         {
+            // 新邮箱注册
             // 2. 判断邮箱是否已经注册（未注册则 登录加注册 /已注册就登录）
             auto uid = biteutil::Random::code();
             ud.insert(uid, email);
@@ -142,6 +143,7 @@ namespace svc_user
             ss->set_user_id(user->user_id());
             sd.update(*ss);
         }
+        mtx.commit();
     }
     // 用户名登录 通过用户名过去会话信息 进行密码比对 获取用户信息 删除历史会话 更新会话
     void SvcData::normalLogin(const std::string &ssid, const std::string &username, const std::string &password)
@@ -192,7 +194,7 @@ namespace svc_user
         }
         catch (const std::exception &e)
         {
-            ERR(e.what());
+            ERR("logout error: {}", e.what());
             throw vp_error::VPException(vp_error::VpError::SERVER_INERNAL_ERROR);
         }
         return ssid;
@@ -806,13 +808,14 @@ namespace svc_user
             }
             // 获取目标用户身份角色信息 -- 用于判断当前会话用户·是否为管理员 而目标用户为超管
             auto admin = ud.getUserByEmail(email);
-            if (admin == nullptr){
+            if (admin == nullptr)
+            {
                 throw vp_error::VpError::USER_NOT_EXIST;
             }
-            
+
             auto result = std::make_shared<StatusIdentifyUser>();
             result->user = admin;
-            if (uird.hasRole(*cur_uid, vp_data::RoleType::ADMIN_SUPER)) 
+            if (uird.hasRole(*cur_uid, vp_data::RoleType::ADMIN_SUPER))
                 result->role_type = RoleType::ADMIN_SUPER;
             else
                 result->role_type = RoleType::ADMIN_NORMAL;

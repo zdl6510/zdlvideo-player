@@ -69,7 +69,7 @@ message CodeLoginReq{
     optional string requestId = 1;
     optional string sessionId = 2;
     optional string email = 3;
-    optional string vertifyCode = 4;
+    optional string verifyCode = 4;
     optional string codeId = 5;
 };
 
@@ -152,7 +152,7 @@ message SetUserStatusReq{
     optional string requestId = 1;
     optional string sessionId = 2;
     optional string userId = 3;
-    optional UserStatus status = 4;
+    optional int32 status = 4;
 };
 message SetUserStatusRsp{       
     optional string requestId = 1;
@@ -252,7 +252,7 @@ message GetAdminListReq{
     optional string sessionId = 2;
     optional int32 pageIndex = 3;
     optional int32 pageCount = 4;
-    UserStatus userStatus = 5;
+    int32 userStatus = 5;
 };
 message GetAdminListResult{
     optional int32 totalCount = 1;

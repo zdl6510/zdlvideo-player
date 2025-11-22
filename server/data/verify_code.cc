@@ -23,7 +23,8 @@ namespace vp_data
             map[_key_cid] = cid;
             _redis.hmset(key, map.begin(), map.end());
             // 4。 设置过期时间
-            _redis.expire(key, _expire_time);
+            // todo:: 设置过期时间长一点方便调试
+            _redis.expire(key, 300); 
         }
         catch (const std::exception &e)
         {

@@ -18,7 +18,7 @@ DEFINE_string(service_name, "user", "服务名称");
 DEFINE_string(service_addr, "192.168.233.137:9000", "服务地址");
 
 DEFINE_int32(mysql_port, 3306, "mysql端口");
-DEFINE_int32(mysql_connection_pool_size, 5, "mysql连接池大小");
+DEFINE_int32(mysql_connection_pool_size, 20, "mysql连接池大小");
 DEFINE_string(mysql_host, "192.168.233.137", "mysql服务器地址");
 DEFINE_string(mysql_user, "root", "mysql用户名");
 DEFINE_string(mysql_passwd, "123456", "mysql密码");

@@ -61,6 +61,8 @@ namespace svc_user
             // 获取会话信息 获取会话是否是临时会话的结果
             auto ret = _svc_data->sessionLogin(ssid);
             auto result = response->mutable_result();
+            if (ret) DBG("是临时用户");
+            else DBG("不是临时用户");
             result->set_isguest(ret);
         }
         catch (const vp_error::VPException &e)
@@ -133,8 +135,7 @@ namespace svc_user
         auto &rid = request->requestid();
         auto &ssid = request->sessionid();
         const auto &email = request->email();
-        const auto &code = request->vertifycode();
-        INF("code: {}", code);
+        const auto &code = request->verifycode();
         const auto &code_id = request->codeid();
         try
         {
@@ -662,7 +663,7 @@ namespace svc_user
         // 2. 提取请求要素请求id 会话id  获取管理员id
         auto &rid = request->requestid();
         auto &ssid = request->sessionid();
-        auto userStatus =  request->userstatus();
+        auto userStatus = request->userstatus();
         auto pageIndex = request->pageindex();
         auto pageCount = request->pagecount();
 
@@ -673,16 +674,18 @@ namespace svc_user
 
             auto list = _svc_data->getAdminList(ssid, static_cast<vp_data::UserStatus>(userStatus), pageIndex, pageCount);
             result->set_totalcount(list->total);
-            for (auto& user : list->list){
+            for (auto &user : list->list)
+            {
                 api_message::AdminInfo admin;
                 admin.set_email(user.user->email());
                 admin.set_nickname(user.user->nickname());
                 admin.add_roletype(static_cast<api_message::RoleType>(user.role_type));
                 admin.set_userstatus(static_cast<api_message::UserStatus>(user.user->status()));
-                if (user.user->remark()) admin.set_usermemo(*user.user->remark());
+                if (user.user->remark())
+                    admin.set_usermemo(*user.user->remark());
                 admin.set_userid(user.user->user_id());
                 userList->AddAllocated(&admin);
-            }   
+            }
         }
         catch (const vp_error::VPException &e)
         {

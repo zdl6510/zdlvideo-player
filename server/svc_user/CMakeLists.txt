@@ -2,6 +2,7 @@
 cmake_minimum_required(VERSION 3.18)
 # 2. 设置工程项目名称（内部会生成一系列的内置变量）
 project(svc_user VERSION 1.0)
+add_compile_options(-g)
 
 # 4. 执行外部命令，生成临时代码文件: cal.pb.h cal.pb.cc
 set(data_dir ${CMAKE_CURRENT_SOURCE_DIR}/../data)
