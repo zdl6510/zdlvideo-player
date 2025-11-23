@@ -554,19 +554,13 @@ namespace svc_user
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
             // 获取目标用户身份角色信息 -- 用于判断当前会话用户·是否为管理员 而目标用户为超管
-            ret = false;
-            for (auto &ry : info.roletype())
-            {
-                if (ry == api_message::RoleType::ROLE_ADMIN_SUPPER)
-                {
-                    ret = true;
-                }
-            }
-            if (ret && uird.hasRole(*cur_uid, RoleType::ADMIN_NORMAL))
-            {
-                ERR("普通管理员无法新增超级管理员信息：{}-{}", ssid, *cur_uid);
+
+           if (info.roletype() == (int)vp_data::RoleType::ADMIN_SUPER &&
+                uird.hasRole(*cur_uid, vp_data::RoleType::ADMIN_NORMAL)) {
+                ERR("普管无法新增超管用户信息: {}-{}", ssid, *cur_uid);
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
+
             //    新增管理员
             // 1. 判断目标用户的邮箱是否已经可用，没有就需要先祖注册普通用户，再新增用户信息
             ret = ud.isExist(info.email());
@@ -574,18 +568,26 @@ namespace svc_user
             {
                 std::string uid = biteutil::Random::code();
                 ud.insert(uid, info.email());
+                ud.updateAdmin(uid, info.nickname(), info.usermemo(), static_cast<UserStatus>(info.userstatus()));
                 uird.insert(uid, IdentifyType::NORMAL, RoleType::USER_NORMAL);
-                uird.insert(uid, IdentifyType::ADMIN, static_cast<RoleType>(info.roletype()[0]));
+                uird.insert(uid, IdentifyType::ADMIN, static_cast<RoleType>(info.roletype()));
             }
             else
             {
                 auto user = ud.getUserByEmail(info.email());
                 if (!user)
                 {
-                    ERR("没有找到用户信息：{}", info.email());
+                    ERR("新增管理员未找到用户邮箱{}", info.email());
                     throw vp_error::VPException(vp_error::VpError::USER_NOT_EXIST);
                 }
-                uird.insert(user->user_id(), IdentifyType::ADMIN, static_cast<RoleType>(info.roletype()[0]));
+
+                ret = uird.hasIdentify(user->user_id(), vp_data::IdentifyType::ADMIN);
+                if (ret){
+                    ERR("目标已经是管理员用户，无法新增管理员信息{}-{}", ssid, *cur_uid);
+                    throw vp_error::VPException(vp_error::VpError::USER_ALREADY_HAS_ADMIN_IDENTIFY);
+                }
+                ud.updateAdmin(user->user_id(), info.nickname(), info.usermemo(), static_cast<UserStatus>(info.userstatus()));
+                uird.insert(user->user_id(), IdentifyType::ADMIN, static_cast<RoleType>(info.roletype()));
             }
             mtx.commit();
         }
@@ -637,12 +639,12 @@ namespace svc_user
             }
             // 获取目标用户身份角色信息 -- 用于判断当前会话用户·是否为管理员 而目标用户为超管
             ret = false;
-            for (auto &ry : info.roletype())
+            // for (auto &ry : info.roletype())
+            // {
+            // if (ry == api_message::RoleType::ROLE_ADMIN_SUPPER)
+            if ((int)info.roletype() == static_cast<int>(vp_data::RoleType::ADMIN_SUPER))
             {
-                if (ry == api_message::RoleType::ROLE_ADMIN_SUPPER)
-                {
-                    ret = true;
-                }
+                ret = true;
             }
             if (ret && uird.hasRole(*cur_uid, RoleType::ADMIN_NORMAL))
             {
@@ -650,7 +652,7 @@ namespace svc_user
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
             // 编辑管理员信息
-            if (info.userid() == *cur_uid && info.userstatus() == api_message::UserStatus::USER_STATUS_DISABLE)
+            if (info.userid() == *cur_uid && info.userstatus() == static_cast<int>(vp_data::UserStatus::DISABLED))
             {
                 ERR("管理员不能禁用自己：{}-{}", ssid, *cur_uid);
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
@@ -812,7 +814,11 @@ namespace svc_user
             {
                 throw vp_error::VpError::USER_NOT_EXIST;
             }
-
+            ret = uird.hasIdentify(admin->user_id(), IdentifyType::ADMIN);
+            if (ret == false){
+                ERR("所查找的用户没有管理员权限：{}-{}", ssid, email);
+                throw vp_error::VPException(vp_error::VpError::USER_ALREADY_HAS_NOT_ADMIN_IDENTIFY);
+            }
             auto result = std::make_shared<StatusIdentifyUser>();
             result->user = admin;
             if (uird.hasRole(*cur_uid, vp_data::RoleType::ADMIN_SUPER))

@@ -413,14 +413,14 @@ namespace svc_user
             // 设置身份角色信息
             for (auto &x : user->uirs)
             {
-                user_info->add_roletype(static_cast<api_message::RoleType>(x.role_type()));
-                user_info->add_identifytype(static_cast<api_message::IdentifyType>(x.identify_type()));
+                user_info->add_roletype(static_cast<int>(x.role_type()));
+                user_info->add_identifytype(static_cast<int>(x.identify_type()));
             }
             user_info->set_likecount(user->count->vlike_count);
             user_info->set_paycount(user->count->vplay_count);
             user_info->set_followedcount(user->count->followed_count);
             user_info->set_followercount(user->count->follower_count);
-            user_info->set_userstatus(static_cast<api_message::UserStatus>(user->user->status()));
+            user_info->set_userstatus(static_cast<int>(user->user->status()));
             if (user->isFollowing)
                 user_info->set_isfollowing(*user->isFollowing); // 如果获取的是自己的信息就不需要进行设置
             if (user->user->remark())
@@ -629,9 +629,9 @@ namespace svc_user
             auto user = _svc_data->getAdmin(ssid, email);
             auto admin_info = response->mutable_result()->mutable_userinfo();
             admin_info->set_userid(user->user->user_id());
-            admin_info->set_nickname(user->user->nickname());
-            admin_info->add_roletype(static_cast<api_message::RoleType>(user->role_type));
-            admin_info->set_userstatus(static_cast<api_message::UserStatus>(user->user->status()));
+            admin_info->set_nickname(*user->user->bakname());
+            admin_info->set_roletype(static_cast<int>(user->role_type));
+            admin_info->set_userstatus(static_cast<int>(user->user->status()));
             if (user->user->remark())
                 admin_info->set_usermemo(*user->user->remark());
             admin_info->set_email(user->user->email());
@@ -674,17 +674,15 @@ namespace svc_user
 
             auto list = _svc_data->getAdminList(ssid, static_cast<vp_data::UserStatus>(userStatus), pageIndex, pageCount);
             result->set_totalcount(list->total);
-            for (auto &user : list->list)
-            {
-                api_message::AdminInfo admin;
-                admin.set_email(user.user->email());
-                admin.set_nickname(user.user->nickname());
-                admin.add_roletype(static_cast<api_message::RoleType>(user.role_type));
-                admin.set_userstatus(static_cast<api_message::UserStatus>(user.user->status()));
-                if (user.user->remark())
-                    admin.set_usermemo(*user.user->remark());
-                admin.set_userid(user.user->user_id());
-                userList->AddAllocated(&admin);
+
+            for (auto &user : list->list) {
+                auto admin_info = result->add_userlist();
+                admin_info->set_userid(user.user->user_id());
+                if (user.user->bakname()) admin_info->set_nickname(user.user->bakname().get()); //管理员昵称获取的是备用昵称
+                admin_info->set_email(user.user->email());
+                admin_info->set_roletype((int)user.role_type);
+                admin_info->set_userstatus((int)user.user->status());
+                if (user.user->remark()) admin_info->set_usermemo(user.user->remark().get());
             }
         }
         catch (const vp_error::VPException &e)
