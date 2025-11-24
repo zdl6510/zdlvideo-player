@@ -642,7 +642,7 @@ namespace svc_user
             // for (auto &ry : info.roletype())
             // {
             // if (ry == api_message::RoleType::ROLE_ADMIN_SUPPER)
-            if ((int)info.roletype() == static_cast<int>(vp_data::RoleType::ADMIN_SUPER))
+            if (uird.hasRole(info.userid(), RoleType::ADMIN_SUPER))
             {
                 ret = true;
             }

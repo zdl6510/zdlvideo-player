@@ -5,17 +5,15 @@
 #include <bite_scaffold/util.h>
 #include <gflags/gflags.h>
 
-#include <file.pb.h>
-#include <base.pb.h>
 #include <message.pb.h>
-
+#include <svc_rpc.h>
 #include <error.h>
 
 
-DEFINE_string(registry_center_addr, "http://192.168.65.128:2379", "注册中心地址");
+DEFINE_string(registry_center_addr, "http://192.168.233.137:2379", "注册中心地址");
 DEFINE_string(service_name, "file", "服务名称");
 
-DEFINE_string(mq_url, "amqp://admin:123456@192.168.65.128:5672/", "消息队列地址");
+DEFINE_string(mq_url, "amqp://admin:123456@192.168.233.137:5672/", "消息队列地址");
 DEFINE_string(delete_queue_info, R"({"exchange": "delete_file_exchange", "type": "direct", "queue": "delete_file_queue", "binding_key": "delete_file_queue"})", "删除文件队列信息");
 
 
@@ -63,7 +61,7 @@ int main(int argc, char *argv[])
         api_message::UploadImageReq request;
         api_message::UploadImageRsp response;
         request.set_requestid("上传图片请求ID");
-        request.set_sessionid("hJ4LcW0taEsqGXKD0001");
+        request.set_sessionid("bRkPReru1OlhLTwM0001");
         auto *file_info = request.mutable_fileinfo();
         file_info->set_filemime("image/jpeg");
         std::string body;
@@ -79,13 +77,14 @@ int main(int argc, char *argv[])
         }
         //1.4 处理响应（获取到了一个文件ID）
         if (response.errorcode() == (int32_t)vp_error::VpError::SUCCESS) {
-            std::cout << "文件ID: " << response.result().fileid() << std::endl;
+            DBG("文件ID: {}", response.result().fileid());
             image_file_id = response.result().fileid();
         }else {
-            std::cout << "上传图片失败: " << response.errormsg() << std::endl;
+            // std::cout << "上传图片失败: " << response.errormsg() << std::endl;
+            ERR("上传图片失败: {}", response.errormsg());
             return -1;
         }
-        std::cout << "上传图片ID:" << image_file_id << std::endl;
+        DBG("上传图片ID: {}", image_file_id);
     }
     {
         //2. 下载图片文件
@@ -137,7 +136,7 @@ int main(int argc, char *argv[])
         api_message::UploadVideoReq request;
         api_message::UploadVideoRsp response;
         request.set_requestid("上传视频请求ID");
-        request.set_sessionid("hJ4LcW0taEsqGXKD0001");
+        request.set_sessionid("bRkPReru1OlhLTwM0001");
         auto *file_info = request.mutable_fileinfo();
         file_info->set_filemime("mpeg/mp4");
         std::string body;

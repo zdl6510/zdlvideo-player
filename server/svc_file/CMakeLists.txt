@@ -26,7 +26,6 @@ include_directories(${data_dir})
 include_directories(${CMAKE_CURRENT_BINARY_DIR})
 include_directories(${source_dir})
 
-
 add_executable(${PROJECT_NAME} ${src_files})
 add_executable(file_client ${client_files})
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
@@ -39,4 +38,4 @@ target_link_libraries(file_client PRIVATE bite_scaffold::bite_scaffold  videoPla
 INSTALL(TARGETS ${PROJECT_NAME} DESTINATION bin)
 INSTALL(TARGETS file_client DESTINATION bin)
 INSTALL(FILES  ${CMAKE_CURRENT_SOURCE_DIR}/client/jj.jpg DESTINATION bin)
-INSTALL(FILES  ${CMAKE_CURRENT_SOURCE_DIR}/client/movie.mp4 DESTINATION bin)
+INSTALL(FILES  ${CMAKE_CURRENT_SOURCE_DIR}/client/movie.mp4 DESTINATION bin)                                                                                                                 

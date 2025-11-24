@@ -467,7 +467,7 @@ namespace vp_data
     {
         return _video_fid;
     }
-   void Video::set_video_fid(const std::string& video_fid) 
+    void Video::set_video_fid(const std::string &video_fid)
     {
         _video_fid = video_fid;
     }
@@ -596,4 +596,62 @@ namespace vp_data
         _video_id = video_id;
     }
     /*VideoLike end -*/
+    /*VideoCatogoryTag*/
+    VideoCatgoryTag::VideoCatgoryTag() {}
+
+    VideoCatgoryTag::VideoCatgoryTag(const std::string &video_id,
+                                     const unsigned int &catgory_id,
+                                     const unsigned int &tag_id)
+        : _video_id(video_id), _catgory_id(catgory_id), _tag_id(tag_id) {}
+    size_t VideoCatgoryTag::id() const
+    {
+        return _id;
+    }
+    std::string VideoCatgoryTag::video_id() const
+    {
+        return _video_id;
+    }
+   unsigned int VideoCatgoryTag::catgory_id() const
+    {
+        return _catgory_id;
+    }
+   unsigned int VideoCatgoryTag::tag_id() const
+    {
+        return _tag_id;
+    }
+
+    void VideoCatgoryTag::set_id(size_t id)
+    {
+        _id = id;
+    }
+    void VideoCatgoryTag::set_video_id(const std::string &video_id) { _video_id = video_id; }
+    void VideoCatgoryTag::set_catgory_id(const unsigned int &catgory_id) { _catgory_id = catgory_id; }
+    void VideoCatgoryTag::set_tag_id(const unsigned int &tag_id) { _tag_id = tag_id; }
+
+    size_t Barrage::id() const { return _id; }
+    std::string Barrage::barrage_id() const { return _barrage_id; }
+    std::string Barrage::video_id() const { return _video_id; }
+    std::string Barrage::user_id() const { return _user_id; }
+    string Barrage::content() const { return _content; }
+    boost::posix_time::ptime Barrage::time() const { return _time; }
+
+    void Barrage::set_id(size_t id) { _id = id; }
+    void Barrage::set_barrage_id(const std::string &barrage_id) { _barrage_id = barrage_id; }
+    void Barrage::set_video_id(const std::string &video_id) { _video_id = video_id; }
+    void Barrage::set_user_id(const std::string &user_id) { _user_id = user_id; }
+    void Barrage::set_content(const string &content) { _content = content; }
+    void Barrage::set_time(const boost::posix_time::ptime &time) { _time = time; }
+    Barrage::Barrage() {}
+
+    Barrage::Barrage(const std::string &barrage_id,
+                     const std::string &video_id,
+                     const std::string &user_id,
+                     const std::string &content,
+                     const boost::posix_time::ptime &time) : _barrage_id(barrage_id),
+                                                             _video_id(video_id),
+                                                             _user_id(user_id),
+                                                             _content(content),
+                                                             _time(time)
+    {
+    }
 }

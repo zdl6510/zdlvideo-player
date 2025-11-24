@@ -409,7 +409,7 @@ namespace vp_data
         {
             // 获取指定身份的用户列表
             StatusIdentifyUserList::ptr list = std::make_shared<StatusIdentifyUserList>();
-            auto limit = LIMIT_PAGE(page, size);
+            auto limit = ASC_LIMIT_PAGE(page, size);
             using Query = odb::query<StatusIdentifyUser>;
             using Result = odb::result<StatusIdentifyUser>;
 

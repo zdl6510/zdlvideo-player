@@ -10,7 +10,7 @@ namespace svc_file {
             using ptr = std::shared_ptr<SvcData>;
             SvcData(const std::shared_ptr<sw::redis::Redis> &redis,
                 const std::shared_ptr<odb::database> &mysql,
-                const vp_sync::CacheSync::ptr &cache_sync);
+                const vp_data::RemoveCache::ptr &cache_sync);
             std::string getSessionUser(const std::string &session_id);
             void newFileMeta(vp_data::File &file);
             void removeFileMeta(const std::string &file_id);
@@ -19,6 +19,7 @@ namespace svc_file {
         private:
             std::shared_ptr<sw::redis::Redis> _redis;
             std::shared_ptr<odb::database> _mysql;
-            vp_sync::CacheSync::ptr _cache_sync;
+            vp_data::RemoveCache::ptr _cache_sync;
+            
     };
 }
