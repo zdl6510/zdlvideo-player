@@ -100,6 +100,15 @@ message FileInfo{
     optional int32 fileSize = 5;
 };
 
+message NewVideoInfo{
+    optional string videoFieldId = 1;
+    optional string photoFieldId = 2;
+    optional string videoTitle = 3;
+    optional string videoDesc = 4;
+    optional int32 duartion = 5;
+    optional int32 videoType = 6;
+    optional int32 videoTag = 7;
+}
 message VideoInfo{
     optional string videoId = 1;
     optional string userId = 2;

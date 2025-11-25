@@ -383,10 +383,10 @@ namespace vp_data
                 void set_id(size_t id);
                 void set_video_id(const std::string &video_id);
                 void set_title(const std::string &title);
-                void set_summary(const odb::nullable<std::string> &summary);
+                void set_summary(const std::string& summary);
                 void set_cover_fid(const std::string &cover_fid);
                 void set_uploader_uid(const std::string &uploader_uid);
-                void set_auditor_uid(const odb::nullable<std::string> &auditor_uid);
+                void set_auditor_uid(const std::string& auditor_uid);
                 void set_play_count(size_t play_count);
                 void set_duration(size_t duration);
                 void set_size(size_t size);
@@ -761,4 +761,10 @@ namespace vp_data
                 size_t total = 0;
         };
        
+
+        struct VideoCount{
+                using ptr = std::shared_ptr<VideoCount>;
+                size_t play_count = 0;
+                size_t like_count = 0;  
+        };
 }

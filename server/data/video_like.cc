@@ -48,4 +48,6 @@ namespace vp_data
             throw vp_error::VPException(vp_error::VpError::DATABASE_OP_FAILED);
         }
     }
+
+
 }

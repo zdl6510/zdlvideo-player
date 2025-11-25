@@ -524,7 +524,7 @@ namespace vp_data
     {
         _title = title;
     }
-    void Video::set_summary(const odb::nullable<std::string> &summary)
+    void Video::set_summary(const std::string& summary)
     {
         _summary = summary;
     }
@@ -536,7 +536,7 @@ namespace vp_data
     {
         _uploader_uid = uploader_uid;
     }
-    void Video::set_auditor_uid(const odb::nullable<std::string> &auditor_uid)
+    void Video::set_auditor_uid(const std::string& auditor_uid)
     {
         _auditor_uid = auditor_uid;
     }
