@@ -616,20 +616,20 @@ namespace vp_data
                         const std::string &video_id,
                         const std::string &user_id,
                         const std::string &content,
-                        const boost::posix_time::ptime &time);
+                        const size_t &time);
                 size_t id() const;
                 std::string barrage_id() const;
                 std::string video_id() const;
                 std::string user_id() const;
                 string content() const;
-                boost::posix_time::ptime time() const;
+                size_t time() const;
 
                 void set_id(size_t id);
                 void set_barrage_id(const std::string &barrage_id);
                 void set_video_id(const std::string &video_id);
                 void set_user_id(const std::string &user_id);
                 void set_content(const string &content);
-                void set_time(const boost::posix_time::ptime &time);
+                void set_time(const size_t &time);
 
         private:
                 friend class odb::access;
@@ -643,8 +643,8 @@ namespace vp_data
                 std::string _user_id;
 #pragma db type("VARCHAR(256)")
                 std::string _content;
-#pragma db type("DATETIME")
-                boost::posix_time::ptime _time;
+#pragma db type("bigint")
+                size_t _time;
         };
 
 #pragma db view object(Video) \
@@ -656,7 +656,7 @@ namespace vp_data
         };
 
 #pragma db view object(Barrage) \
-    query((?))
+    query ((?) + " order by " + Barrage::_time)
         struct BarragePtr
         {
                 using ptr = std::shared_ptr<BarragePtr>;

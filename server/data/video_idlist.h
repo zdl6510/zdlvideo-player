@@ -1,0 +1,72 @@
+#pragma once
+#include <bite_scaffold/odb.h>
+
+#include <bite_scaffold/mq.h>
+#include <bite_scaffold/log.h>
+#include <bite_scaffold/redis.h>
+#include "../common/error.h"
+#include "data.h"
+#include <data-odb.hxx>
+#include "cache_sync.h"
+
+namespace vp_data
+{
+    class VideoIdListData
+    {
+
+        template <typename T>
+        using vector = std::vector<T>;
+
+    public:
+        VideoIdListData(odb::transaction &mtx, sw::redis::Transaction &rtx, CacheSync::ptr cache_sync) : _mysql(mtx.database()), _redis(rtx.redis()), _cache_sync(cache_sync) {}
+        vector<string> getMainPageList(size_t apge, size_t count);
+        vector<string> getUserPageList(const string &uid, size_t page, size_t count);
+        vector<string> getCatgoryPageList(const string &category, size_t page, size_t count);
+        vector<string> getTagPageList(size_t tag, size_t page, size_t count);
+        StatusVideoList::ptr getStatusPageList(size_t page_type, size_t page, size_t count);
+        void syncPageListCache(const std::string &vid, const std::string &uid, size_t catorgory_type, const vector<size_t> &tag_type);
+
+    private:
+        string getMainPageKey();
+        string getUserPageKey(const string &uid);
+        string getCatgoryPageKey(size_t catgory_type);
+        string getTagPageKey(size_t tag_type);
+        void syncCache(const string &key); // 删除缓存 并发布缓存删除消息
+        void syncMainPageCache(const string &video_id);
+        void syncUserPageCache(const string &uid, const string &video_id);
+        void syncCatgoryPageCache(size_t catgory_type, const string &video_id);
+        void syncTagPageCache(size_t tag_type, const string &video_id);
+
+        vector<VideoMainIdList> getMainPageListFromDB(size_t page, size_t count);
+        vector<VideoMainIdList> getMainPageListFromDB();
+
+        vector<VideoUserPlayList> getUserPageListFromDB(const string &uid);
+        vector<VideoCatgoryPlayList> getCatgoryPageListFromDB(size_t catgory_type, size_t page, size_t count);
+        vector<VideoCatgoryPlayList> getCatgoryPageListFromDB(size_t catgory_type);
+        vector<VideoTagPlayList> getTagPageListFromDB(size_t tag_type, size_t page, size_t count);
+        vector<VideoTagPlayList> getTagPageListFromDB(size_t tag_type);
+        StatusVideoList::ptr getStatusPageListFromDB(VideoStatus status, size_t page, size_t count);
+
+        void insertMainPageListToCache(vector<VideoMainIdList> &list);
+        void insertUserPageListToCache(const string &uid, size_t page, size_t count);
+        void insertCatgoryPageListToCache(size_t catgory_type, size_t page, size_t count);
+        void insertTagPageListToCache(size_t tag_type, size_t page, size_t count);
+
+        vector<string> getMainPageListFromCache(size_t apge, size_t count);
+
+        vector<string> getUserPageListFromCache(const string &uid, size_t page, size_t count);
+        vector<string> getCatgoryPageListFromCache(const string &category, size_t page, size_t count);
+        vector<string> getTagPageListFromCache(size_t tag, size_t page, size_t count);
+
+    private:
+        static const size_t _cache_list_size;
+        static const size_t _expire_time;
+        static const std::string _key_main_page_list;
+        static const std::string _key_user_page_list_prefix;
+        static const std::string _key_catogory_page_list_prefix;
+        static const std::string _key_tag_page_list_prefix;
+        odb::database &_mysql;
+        sw::redis::Redis _redis;
+        CacheSync::ptr _cache_sync;
+    };
+}

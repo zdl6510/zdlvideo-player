@@ -243,7 +243,7 @@ namespace vp_data
         // 但是本质上也只是发送了一条消息 ，具体的操作在回调函数中就已经完成
         auto key = getCacheKey(vid);
         api_message::CacheToDBMsg msg;
-        msg.add_key(key);
+        msg.add_video_id(vid);
         //
         _cache_sync->sync(msg);
     }
@@ -256,12 +256,13 @@ namespace vp_data
 
         while (true)
         {
-            auto rtx = redis->transaction(false, false);
-            auto redis_temp = rtx.redis();
-            odb::transaction mtx(mysql->begin());
-            auto &mysql_temp = mtx.database();
+
             try
             {
+                auto rtx = redis->transaction(false, false);
+                auto redis_temp = rtx.redis();
+                odb::transaction mtx(mysql->begin());
+                auto &mysql_temp = mtx.database();
                 auto key = getCacheKey(vid);
                 // 1. 缓存统计数据监控
                 redis_temp.watch(key);
@@ -308,7 +309,7 @@ namespace vp_data
             catch (const std::exception &e)
             {
                 ERR("Failed to synchronize the play count statistics of videos to the database, reason: {}-{}", vid, e.what());
-                return ;
+                return;
             }
         }
     }

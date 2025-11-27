@@ -16,7 +16,7 @@ namespace vp_data{
         public:
         using ptr = std::shared_ptr<VideoCountData>;
         VideoCountData(odb::transaction& mtx, sw::redis::Transaction& rtx,
-        CacheSync::ptr& cache_delete_sync, CacheSync::ptr& cache_to_db_sync)
+        CacheSync::ptr& cache_delete_sync)
         : _mysql(mtx.database()), _redis(rtx.redis()), _rtx(rtx),
         _cache_sync(cache_delete_sync) {}
         VideoCount::ptr get(const std::string& vid);

@@ -93,13 +93,37 @@ int main()
 
     {
         // 首先怎加视频播放量
+
+        odb::transaction mtx(mysql->begin());
+        auto rtx = redis->transaction(false, false);
+        vp_data::VideoCountData vcd(mtx, rtx, cache_sync);
+        auto count = vcd.getCount("video_1");
+        std::cout << "play count: " << count->play_count << std::endl;
+        std::cout << "like count : " << count->like_count << std::endl;
+        std::cout << "---------------------" << std::endl;
+
+        vcd.updatePlayCount("video_1", 1);
+        vcd.updatePlayCount("video_1", 1);
+        vcd.updateLikeCount("video_1", 2);
+
+        mtx.commit();
     }
     {
         // 获取视频播放量
+         odb::transaction mtx(mysql->begin());
+        auto rtx = redis->transaction(false, false);
+        vp_data::VideoCountData vcd(mtx, rtx, cache_sync);
+        auto count = vcd.getCount("video_1");
+        std::cout << "play count: " << count->play_count << std::endl;
+        std::cout << "like count : " << count->like_count << std::endl;
+        std::cout << "---------------------" << std::endl;
+        mtx.commit();
     }
 
     {
         // 检查视频播放量
     }
+
+    getchar();
     return 0;
 }

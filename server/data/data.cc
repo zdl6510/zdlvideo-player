@@ -633,21 +633,21 @@ namespace vp_data
     std::string Barrage::video_id() const { return _video_id; }
     std::string Barrage::user_id() const { return _user_id; }
     string Barrage::content() const { return _content; }
-    boost::posix_time::ptime Barrage::time() const { return _time; }
+    size_t Barrage::time() const { return _time; }
 
     void Barrage::set_id(size_t id) { _id = id; }
     void Barrage::set_barrage_id(const std::string &barrage_id) { _barrage_id = barrage_id; }
     void Barrage::set_video_id(const std::string &video_id) { _video_id = video_id; }
     void Barrage::set_user_id(const std::string &user_id) { _user_id = user_id; }
     void Barrage::set_content(const string &content) { _content = content; }
-    void Barrage::set_time(const boost::posix_time::ptime &time) { _time = time; }
+    void Barrage::set_time(const size_t &time) { _time = time; }
     Barrage::Barrage() {}
 
     Barrage::Barrage(const std::string &barrage_id,
                      const std::string &video_id,
                      const std::string &user_id,
                      const std::string &content,
-                     const boost::posix_time::ptime &time) : _barrage_id(barrage_id),
+                     const size_t &time) : _barrage_id(barrage_id),
                                                              _video_id(video_id),
                                                              _user_id(user_id),
                                                              _content(content),
