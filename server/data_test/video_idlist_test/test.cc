@@ -1,5 +1,5 @@
 #include <video_idlist.h>
-
+#include <message.pb.h>
 int main(){
     bitelog::bitelog_init();
     // 1. 实例化消息队列客户端对象
@@ -45,16 +45,97 @@ int main(){
         mq_client, mqsettings, cb);
     
     {
-        // 获取主页信息的测试·列表接口
+        // // 获取主页信息的测试·列表接口
         odb::transaction mtx(mysql->begin());
         auto rtx = redis->transaction();
         vp_data::VideoIdListData data(mtx, rtx, sync);
-        auto list = data.getMainPageList(0, 10);
+        auto list = data.getMainPageList(0, 5);
         for (auto &item : list)
         {
-            std::cout << item.id << " " << item.title << std::endl;
+            std::cout << item << std::endl;
         }
         mtx.commit();
     }
+
+    {
+
+        // 缓存同步的测试
+        odb::transaction mtx(mysql->begin());
+        auto rtx = redis->transaction();
+        vp_data::VideoIdListData data(mtx, rtx, sync);
+        
+        data.syncMainPageCache("video");
+        mtx.commit();
+    }
+
+
+        {
+        // // 获取主页信息的测试·列表接口
+        odb::transaction mtx(mysql->begin());
+        auto rtx = redis->transaction();
+        vp_data::VideoIdListData data(mtx, rtx, sync);
+        auto list = data.getUserPageList("user_id_1", 0, 5);
+        for (auto &item : list)
+        {
+            std::cout << item << std::endl;
+        }
+        mtx.commit();
+        std::cout << "user page test -----------" << std::endl;
+    }
+
+    {
+    // //     // // 获取主页信息的测试·列表接口
+        odb::transaction mtx(mysql->begin());
+        auto rtx = redis->transaction();
+        vp_data::VideoIdListData data(mtx, rtx, sync);
+        auto list = data.getCatgoryPageList(1, 0, 5);
+        for (auto &item : list)
+        {
+            std::cout << item << std::endl;
+        }
+        mtx.commit();
+        std::cout << "category page test -----------" << std::endl;
+    }
+    {
+        // // 获取主页信息的测试·列表接口
+        odb::transaction mtx(mysql->begin());
+        auto rtx = redis->transaction();
+        vp_data::VideoIdListData data(mtx, rtx, sync);
+        auto list = data.getTagPageList(3, 0, 5);
+        for (auto &item : list)
+        {
+            std::cout << item << std::endl;
+        }
+        mtx.commit();
+        std::cout << "Tag page test -----------" << std::endl;
+    }
+
+    {
+        // 获取主页信息的测试·列表接口·
+        // 测试状态列表的获取结果，还有结果的使用 还是中间件使用还是很有必要的 
+        odb::transaction mtx(mysql->begin());
+        auto rtx = redis->transaction();
+        vp_data::VideoIdListData data(mtx, rtx, sync);
+        auto list = data.getStatusPageList(vp_data::VideoStatus::ONLINE, 0, 5);
+        for (auto &item : list->videos)
+        {
+            std::cout << item->video_id() << std::endl;
+            std::cout << item->upload_time() << std::endl;
+        }
+        mtx.commit();
+        std::cout << "Status page test -----------" << std::endl;
+    }
+
+    // 走到这一步·基本上前面所有的缓存基本都已经添加，现在需要开始验证的恰好就是缓存同步 
+    {
+        odb::transaction mtx(mysql->begin());
+        auto rtx = redis->transaction();
+        vp_data::VideoIdListData data(mtx, rtx, sync);
+        data.syncPageListCache("video_5", "user_id_1", 1, {3,4});
+        
+        mtx.commit();
+        std::cout << "Status page test -----------" << std::endl;
+    }
+    getchar();
     return 0;
 }

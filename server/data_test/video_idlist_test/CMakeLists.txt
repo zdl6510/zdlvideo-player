@@ -74,4 +74,4 @@ set(lib "/home/dev/workspace/zdlvidoe-player/server/build/lib")
 find_package(bite_scaffold REQUIRED)
 
 target_link_directories(${PROJECT_NAME} PRIVATE ${lib})
-target_link_libraries(${PROJECT_NAME} PRIVATE bite_scaffold::bite_scaffold videoPlayer)
+target_link_libraries(${PROJECT_NAME} PRIVATE  videoPlayer bite_scaffold::bite_scaffold)

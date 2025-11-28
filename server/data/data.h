@@ -713,7 +713,7 @@ namespace vp_data
         query((?))
         struct VideoCatgoryPlayList{
                 using ptr = std::shared_ptr<VideoCatgoryPlayList>;
-                #pragma db column(Video::_video_id)
+                #pragma db column("DISTINCT " + Video::_video_id)
                 std::string video_id;
                 #pragma db column(Video::_play_count + " as order_field")
                 size_t order_field;
@@ -725,7 +725,7 @@ namespace vp_data
         query((?))
         struct VideoTagPlayList{
                 using ptr = std::shared_ptr<VideoTagPlayList>;
-                #pragma db column(Video::_video_id)     
+                #pragma db column("DISTINCT " + Video::_video_id)     
                 std::string video_id;
                 #pragma db column(Video::_play_count + " as order_field")
                 size_t order_field;
