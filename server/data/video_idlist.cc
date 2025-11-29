@@ -140,7 +140,7 @@ namespace vp_data
     StatusVideoList::ptr VideoIdListData::getStatusPageList(VideoStatus status, size_t page, size_t count) {
         return getStatusPageListFromDB(status, page, count);
     }
-    void VideoIdListData::syncPageListCache(const std::string &vid, const std::string &uid, size_t catorgory_type, const vector<size_t> &tag_type) {
+    void VideoIdListData::syncPageListCache(const std::string &vid, const std::string &uid, size_t catorgory_type, const vector<unsigned int> &tag_type) {
         syncMainPageCache(vid);
         syncUserPageCache(uid, vid);
         syncCatgoryPageCache(catorgory_type, vid);

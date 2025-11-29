@@ -50,12 +50,6 @@ namespace svc_user
             std::abort();
         }
 
-        // std::string exchange;
-        // // 交换机类型： direct、fanout、topic、headers、delayed
-        // std::string exchange_type;
-        // std::string queue;
-        // std::string binding_key;
-        // size_t delayed_ttl = 0;
         _mq_settings = {
             .exchange = (*delete_queue_info)["exchange"].asString(),
             .exchange_type = (*delete_queue_info)["type"].asString(),

@@ -25,7 +25,7 @@ namespace vp_data
         vector<string> getCatgoryPageList(size_t category, size_t page, size_t count);
         vector<string> getTagPageList(size_t tag, size_t page, size_t count);
         StatusVideoList::ptr getStatusPageList(VideoStatus status, size_t page, size_t count);
-        void syncPageListCache(const std::string &vid, const std::string &uid, size_t catorgory_type, const vector<size_t> &tag_type);
+        void syncPageListCache(const std::string &vid, const std::string &uid, size_t catorgory_type, const vector<unsigned int> &tag_type);
 
         void syncMainPageCache(const string &video_id);
         void syncUserPageCache(const string &uid, const string &video_id);

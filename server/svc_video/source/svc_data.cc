@@ -111,9 +111,15 @@ namespace svc_video
                 ERR("非法操作：{}", vid);
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
+            // 同步视频列表缓存
+            VideoCatgoryTagData vctd(mtx);
+            unsigned int catgory_id;
+            std::vector<unsigned int> tag_ids;
+            vctd.getCatgoryTags(vid, catgory_id, tag_ids);
+
+
             vd.remove(vid);
             // 5. 删除视频分类标签
-            VideoCatgoryTagData vctd(mtx);
             vctd.remove(vid);
             // 6. 删除视频点赞信息
             VideoLikeData vld(mtx);
@@ -128,6 +134,11 @@ namespace svc_video
             msg.add_file_id(video->video_fid());
             msg.add_file_id(video->cover_fid());
             _del_file_publisher->publish(msg.SerializeAsString());
+
+            // 将同步操作放在最后是最合适的
+            VideoIdListData vild(mtx, rtx, _cache_delete_sync);
+            vild.syncPageListCache(video->video_id(), video->uploader_uid(), catgory_id, tag_ids);
+
             // 提交事务
             mtx.commit();
         }
@@ -354,6 +365,13 @@ namespace svc_video
         {
             VideoSearchData vsd(_es_client);
             vsd.insert(video->video_id(), video->title(), *video->summary(), true);
+
+            VideoCatgoryTagData vctd(mtx);
+            unsigned int catgory_id;
+            std::vector<unsigned int> tag_ids;
+            vctd.getCatgoryTags(vid, catgory_id, tag_ids);
+            VideoIdListData vild(mtx, rtx, _cache_delete_sync);
+            vild.syncPageListCache(video->video_id(), video->uploader_uid(), catgory_id, tag_ids);
         }
         // 提交事务
         mtx.commit();
@@ -452,6 +470,13 @@ namespace svc_video
             VideoSearchData vsd(_es_client);
             auto desc = *video->summary();
             vsd.update(video->video_id(), video->title(), desc, false);
+
+            VideoCatgoryTagData vctd(mtx);
+            unsigned int catgory_id;
+            std::vector<unsigned int> tag_ids;
+            vctd.getCatgoryTags(vid, catgory_id, tag_ids);
+            VideoIdListData vild(mtx, rtx, _cache_delete_sync);
+            vild.syncPageListCache(video->video_id(), video->uploader_uid(), catgory_id, tag_ids);
             // 提交事务
             mtx.commit();
         }
@@ -802,7 +827,7 @@ namespace svc_video
         }
     }
 
-    void SvcData::deleteSync(const char *body, size_t len)
+    void SvcData::deleteSync(std::shared_ptr<sw::redis::Redis>&_redis, const char *body, size_t len)
     {
         api_message::DeleteCacheMsg msg;
         if (!msg.ParseFromArray(body, len))
@@ -818,7 +843,11 @@ namespace svc_video
             INF("收到缓存同步消息: {}", key);
         }
     }
-    void SvcData::cacheToDBSync(const char *body, size_t len)
+    void SvcData::cacheToDBSync(
+        std::shared_ptr<odb::database> _mysql,
+        std::shared_ptr<sw::redis::Redis> _redis,
+        vp_data::CacheSync::ptr _cache_to_db_sync,
+        const char *body, size_t len)
     {
         api_message::CacheToDBMsg msg;
         if (!msg.ParseFromArray(body, len))

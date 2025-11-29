@@ -50,10 +50,13 @@ namespace svc_video
         std::vector<api_message::VideoInfo> getCatgoryPageList(int catgory_id, const int &page, const int &size);
         std::vector<api_message::VideoInfo> getTagPageList(size_t tag_id, const int &page, const int &size);
         std::vector<api_message::VideoInfo> getSearchPageList(const string& search_key, const int &page, const int &size);
-
+        static void deleteSync(std::shared_ptr<sw::redis::Redis>&_redis, const char *body, size_t len);
+        static void cacheToDBSync( std::shared_ptr<odb::database> _mysql,
+        std::shared_ptr<sw::redis::Redis> _redis,
+        vp_data::CacheSync::ptr _cache_to_db_sync,
+        const char *body, size_t len);
     private:
-        void deleteSync(const char *body, size_t len);
-        void cacheToDBSync(const char *body, size_t len);
+
         string getSessionUser(const string& ssid, odb::transaction& mtx, sw::redis::Transaction& rtx);
         std::vector<api_message::VideoInfo> getDetailVideoList
         (odb::transaction& mtx, sw::redis::Transaction &rtx, const std::vector<string>& vid_list);

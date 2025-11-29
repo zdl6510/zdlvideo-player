@@ -11,6 +11,14 @@ set(source_dir ${CMAKE_CURRENT_SOURCE_DIR}/source)
 
 file(GLOB src_files ${source_dir}/*.cc)
 
+if(src_files)
+foreach(x src_files)
+    message(STATUS ${x})
+endforeach()
+
+    
+endif(src_files)
+
 # 3. 添加生成目标（可执行程序）
 # file(GLOB_RECURSE client_files ${CMAKE_CURRENT_SOURCE_DIR}/client/*.cc)
 # add_executable(user_client ${client_files})

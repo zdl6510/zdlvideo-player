@@ -8,7 +8,7 @@ import "base.proto";
 message NewVideoReq{
     optional string requestId = 1;
     optional string sessionId = 2;
-    VideoInfo videoInfo = 3;
+    optional NewVideoInfo videoInfo = 3;
 };
 
 message NewVideoRsp{
