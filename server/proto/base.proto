@@ -107,7 +107,8 @@ message NewVideoInfo{
     optional string videoDesc = 4;
     optional int32 duartion = 5;
     optional int32 videoType = 6;
-    optional int32 videoTag = 7;
+    repeated int32 videoTag = 7;
+    optional int64 videoSize = 8;
 }
 message VideoInfo{
     optional string videoId = 1;
@@ -115,7 +116,7 @@ message VideoInfo{
     optional string userAvatarId = 3;
     optional string nickname = 4;
     optional int32 videoType = 5;
-    optional int32 videoTag = 6;
+    repeated int32 videoTag = 6;
     optional string videoFileId = 7;
     optional string photoFileId = 8;
     optional int32 likeCount = 9;

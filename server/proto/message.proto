@@ -14,3 +14,7 @@ message DeleteFileMsg{
 message CacheToDBMsg{
     repeated string video_id = 1;
 }
+
+message HLSTranscodeMsg{
+    repeated string video_id = 1;
+}

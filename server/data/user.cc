@@ -80,16 +80,16 @@ namespace vp_data
         }
     }
 
-    std::unordered_set<User::ptr> UserData::getListById(const std::unordered_set<std::string> &uids)
+    std::unordered_map<string, User::ptr> UserData::getListById(const std::unordered_set<std::string> &uids)
     {
         try
         {
-            std::unordered_set<User::ptr> users;
+            std::unordered_map<string, User::ptr> users;
             for (auto &uid : uids)
             {
                 User::ptr user = getUser(uid);
                 if (user)
-                    users.emplace(user);
+                    users.emplace(uid, user);
             }
             return users;
         }

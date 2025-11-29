@@ -12,6 +12,7 @@ namespace vp_data
     SessionData::SessionData(odb::transaction &mtx, sw::redis::Transaction &rtx, RemoveCache::ptr &sync)
         : _db(mtx.database()), _redis(rtx.redis()), _sync(sync)
     {
+
     }
 
     // 1. 新增数据库会话

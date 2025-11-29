@@ -5,7 +5,7 @@
 #include <bite_scaffold/log.h>
 #include <bite_scaffold/redis.h>
 #include "../common/error.h"
-
+#include "cache_sync.h"
 #include "data.h"
 #include "data-odb.hxx"
 #include "remove_cache.h"

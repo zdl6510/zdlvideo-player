@@ -24,7 +24,7 @@ namespace vp_data
         bool isExist(const std::string &email, const IdentifyType type = vp_data::IdentifyType::NORMAL);
         User::ptr verify(const std::string &username, const std::string &password);
         User::ptr getUser(const std::string &uid);
-        std::unordered_set<User::ptr> getListById(const std::unordered_set<std::string> &uids);
+        std::unordered_map<string, User::ptr> getListById(const std::unordered_set<std::string> &uids);
         // 获取指定的状态及用户信息列表和总量
         StatusIdentifyUserList::ptr getIdentifyUserList(const UserStatus &status, const IdentifyType &identify, int page, int size);
         // 修改头像，同时会返回之前的avatar id

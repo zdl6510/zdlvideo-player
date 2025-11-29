@@ -53,7 +53,7 @@ set(CMAKE_INSTALL_PREFIX ${CMAKE_CURRENT_BINARY_DIR})
 # 接下来添加各个子模块的目录
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/svc_user)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/svc_file)
-# add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/svc_video)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/svc_video)
 # add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/svc_transcode)
 # add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/svc_gateway)
 
