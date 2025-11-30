@@ -71,7 +71,7 @@ message UserInfo{
     repeated int32 roleType = 3;
     repeated int32 identifyType = 4;
     optional int32 likeCount = 5;
-    optional int32 payCount = 6;
+    optional int32 playCount = 6;
     optional int32 followedCount = 7;
     optional int32 followerCount = 8;
     optional int32 userStatus = 9;

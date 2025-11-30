@@ -10,14 +10,14 @@ DEFINE_bool(log_async, false, "日志是否异步");
 DEFINE_string(log_format, "[%H:%M:%S][%-7l]: %v", "日志格式");
 DEFINE_string(log_path, "stdout", "日志输出目标");
 
-DEFINE_int32(listen_port, 9000, "文件子服务监听端口");
+DEFINE_int32(listen_port, 9003, "文件子服务监听端口");
 
 DEFINE_string(mq_url, "amqp://admin:123456@192.168.233.137:5672/", "消息队列地址");
 DEFINE_string(es_url, "http://elastic:123456@192.168.233.137:9200/", "搜索引擎服务器地址");
 
 DEFINE_string(registry_center_addr, "http://192.168.233.137:2379", "注册中心地址");
 DEFINE_string(service_name, "video", "服务名称");
-DEFINE_string(service_addr, "192.168.233.137:9000", "服务地址");
+DEFINE_string(service_addr, "192.168.233.137:9003", "服务地址");
 
 DEFINE_int32(mysql_port, 3306, "mysql端口");
 DEFINE_int32(mysql_connection_pool_size, 20, "mysql连接池大小");
@@ -33,14 +33,9 @@ DEFINE_string(redis_passwd, "123456", "redis密码");
 DEFINE_string(redis_user, "default", "redis用户名");
 
 DEFINE_string(delete_file_queue_info, R"({"exchange": "delete_file_exchange", "type": "direct", "queue": "delete_file_queue", "binding_key": "delete_file_queue"})", "删除文件队列信息");
-DEFINE_string(hls_transcode_queue_info, R"({"exchange": "cache_sync_to_db_exchange", "type": "direct", "queue": "cache_sync_to_db_queue", "binding_key": "cache_sync_to_db_queue"})", "缓存同步队列信息");
-DEFINE_string(cache_sync_to_db_queue_info, R"({"exchange": "delete_file_exchange", "type": "delayed", "queue": "delete_file_queue", "binding_key": "delete_file_queue", "delayed_ttl":300})", "删除文件队列信息");
-DEFINE_string(delete_cache_queue_info, R"({"exchange": "delete_cache_exchange", "type": "delayed", "queue": "delete_cache_queue", "binding_key": "delete_cache_queue", "delayed_ttl":300})", "删除文件队列信息");
-
-
-
-
-
+DEFINE_string(hls_transcode_queue_info, R"({"exchange": "hls_transcode_exchange", "type": "direct", "queue": "hls_transcode_queue", "binding_key": "hls_transcode_queue"})", "HLS转码队列信息");
+DEFINE_string(cache_sync_to_db_queue_info, R"({"exchange": "cache_sync_to_db_exchange", "type": "delayed", "queue": "cache_sync_to_db_queue", "binding_key": "cache_sync_to_db_queue", "delayed_ttl":30})", "数据库同步队列信息");
+DEFINE_string(clear_cache_queue_info, R"({"exchange": "delete_cache_exchange", "type": "delayed", "queue": "delete_cache_queue", "binding_key": "delete_cache_key", "delayed_ttl":3})", "清空缓存队列信息");
 
 int main(int argc, char *argv[])
 {
@@ -80,7 +75,7 @@ int main(int argc, char *argv[])
                       .withMysqlSettings(msettings)
                       .withRedisSettings(rsettings)
                       .withElasticSettings(FLAGS_es_url)
-                      .withMqDelCacheSettings(FLAGS_delete_cache_queue_info)
+                      .withMqDelCacheSettings(FLAGS_clear_cache_queue_info)
                       .withMqDelFileSettings(FLAGS_delete_file_queue_info)
                       .withMqSyncCacheSettings(FLAGS_cache_sync_to_db_queue_info)
                       .withMqTranscodeSettings(FLAGS_hls_transcode_queue_info)

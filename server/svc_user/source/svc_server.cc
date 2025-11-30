@@ -95,7 +95,7 @@ namespace svc_user
         ret = server->Start(_listen_port, &options);
         if (ret == -1)
         {
-            ERR("启动brpc失败， 端口：%d", _listen_port);
+            ERR("启动brpc失败， 端口：{}", _listen_port);
             std::abort();
         }
         // 注册服务

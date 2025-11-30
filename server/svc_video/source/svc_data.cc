@@ -58,9 +58,12 @@ namespace svc_video
             video.set_title(info.videotitle());
             video.set_summary(info.videodesc());
             video.set_cover_fid(info.photofieldid());
+            video.set_video_fid(info.videofieldid());
             video.set_uploader_uid(cur_uid);
             video.set_duration(info.duartion());
             video.set_size(info.videosize());
+            video.set_upload_time(boost::posix_time::second_clock::universal_time());
+            video.set_play_count(0);
             // 3. 向数据库新增信息
             VideoData vd(mtx, rtx, _cache_to_db_sync);
             vd.insert(video);
@@ -164,7 +167,7 @@ namespace svc_video
             auto cur_uid = getSessionUser(ssid, mtx, rtx);
             // 判断用户是否对指定视频点赞
             VideoLikeData vld(mtx);
-            bool ret = vld.judge(cur_uid, vid);
+            bool ret = vld.judge(vid, cur_uid);
             mtx.commit();
             return ret;
         }

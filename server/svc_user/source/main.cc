@@ -37,7 +37,7 @@ DEFINE_string(fdfs_tracker_host, "92.168.233.137:22122", "fdfs服务器地址");
 
 // mail
 DEFINE_string(mail_username, "19183751812@163.com", "邮箱用户名");
-DEFINE_string(mail_password, "LRyf8QbAYXPtDERu", "邮箱验证密码");
+DEFINE_string(mail_password, "YYVyWLbW6MtTi4uZ", "邮箱验证密码");
 DEFINE_string(mail_url, "smtps://smtp.163.com:465", "邮箱url");
 DEFINE_string(mail_from, "19183751812@163.com", "邮箱发送客户端");
 #include <svc_data.h>
