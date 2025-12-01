@@ -35,7 +35,7 @@ DEFINE_string(redis_user, "default", "redis用户名");
 DEFINE_string(delete_file_queue_info, R"({"exchange": "delete_file_exchange", "type": "direct", "queue": "delete_file_queue", "binding_key": "delete_file_queue"})", "删除文件队列信息");
 DEFINE_string(hls_transcode_queue_info, R"({"exchange": "hls_transcode_exchange", "type": "direct", "queue": "hls_transcode_queue", "binding_key": "hls_transcode_queue"})", "HLS转码队列信息");
 DEFINE_string(cache_sync_to_db_queue_info, R"({"exchange": "cache_sync_to_db_exchange", "type": "delayed", "queue": "cache_sync_to_db_queue", "binding_key": "cache_sync_to_db_queue", "delayed_ttl":30})", "数据库同步队列信息");
-DEFINE_string(clear_cache_queue_info, R"({"exchange": "delete_cache_exchange", "type": "delayed", "queue": "delete_cache_queue", "binding_key": "delete_cache_key", "delayed_ttl":3})", "清空缓存队列信息");
+DEFINE_string(clear_cache_queue_info, R"({"exchange": "clear_cache_exchange", "type": "delayed", "queue": "clear_cache_queue", "binding_key": "clear_cache_key", "delayed_ttl":3})", "清空缓存队列信息");
 
 int main(int argc, char *argv[])
 {

@@ -52,8 +52,7 @@ namespace svc_video
             .exchange_type = (*delete_queue_info)["type"].asString(),
             .queue = (*delete_queue_info)["queue"].asString(),
             .binding_key = (*delete_queue_info)["binding_key"].asString(),
-            .delayed_ttl = static_cast<size_t>((*delete_queue_info)["delayed_ttl"].asInt64() * 1000)
-        };
+            .delayed_ttl = static_cast<size_t>((*delete_queue_info)["delayed_ttl"].asInt64() * 1000)};
         return *this;
     }
     VideoServerBuilder &VideoServerBuilder::withMqSyncCacheSettings(const std::string &declare_settings)
@@ -70,8 +69,7 @@ namespace svc_video
             .exchange_type = (*delete_queue_info)["type"].asString(),
             .queue = (*delete_queue_info)["queue"].asString(),
             .binding_key = (*delete_queue_info)["binding_key"].asString(),
-            .delayed_ttl = static_cast<size_t>((*delete_queue_info)["delayed_ttl"].asInt64() * 1000)
-        };
+            .delayed_ttl = static_cast<size_t>((*delete_queue_info)["delayed_ttl"].asInt64() * 1000)};
         return *this;
     }
     VideoServerBuilder &VideoServerBuilder::withMqDelFileSettings(const std::string &declare_settings)
@@ -127,14 +125,11 @@ namespace svc_video
         auto mysql = biteodb::DBFactory::mysql(_mysql_settings);
         // const vp_data::CacheSync::ptr &_cache_to_db_sync,
         auto del_cb = std::bind(&svc_video::SvcData::deleteSync, redis, std::placeholders::_1, std::placeholders::_2);
-        auto cache_to_db_sync = std::make_shared<vp_data::CacheSync>
-        (mq_client, _sync_cache_settings, del_cb);
         // const vp_data::CacheSync::ptr &_cache_delete_sync,
+        auto cache_delete_sync = std::make_shared<vp_data::CacheSync>(mq_client, _del_cache_settings, del_cb);
 
-        auto cache_delete_sync = std::make_shared<vp_data::CacheSync>
-        (mq_client,_del_cache_settings, [&](const char* body, size_t len){
-            SvcData::cacheToDBSync(mysql, redis, cache_to_db_sync, body, len);
-        });
+        auto sync_cb = std::bind(&svc_video::SvcData::cacheToDBSync, mysql, redis, cache_delete_sync, std::placeholders::_1, std::placeholders::_2);
+        auto cache_to_db_sync = std::make_shared<vp_data::CacheSync>(mq_client, _sync_cache_settings, sync_cb);
         // const vp_data::RemoveCache::ptr &del_sync,
         auto del_sync = std::make_shared<vp_data::RemoveCache>(mq_client, redis);
         // const biteics::ESClient::ptr &_es_client,
@@ -144,12 +139,11 @@ namespace svc_video
 
         // const bitemq::Publisher::ptr &_transcode_publisher);
 
-        auto svc_data = std::make_shared<svc_video::SvcData>
-        (redis, mysql, cache_to_db_sync,
-        cache_delete_sync, del_sync, es_client,
-        del_file_publisher, transcode_publisher);
+        auto svc_data = std::make_shared<svc_video::SvcData>(redis, mysql, cache_to_db_sync,
+                                                             cache_delete_sync, del_sync, es_client,
+                                                             del_file_publisher, transcode_publisher);
 
-        auto* video_service = new VideoServiceImpl(svc_data);
+        auto *video_service = new VideoServiceImpl(svc_data);
         auto server = std::make_shared<brpc::Server>();
         int ret = server->AddService(video_service, brpc::SERVER_OWNS_SERVICE);
         if (ret == -1)

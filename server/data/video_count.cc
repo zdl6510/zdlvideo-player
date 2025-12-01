@@ -66,7 +66,7 @@ namespace vp_data
                     // 6. 启动事务
                     _rtx.hmset(key, count_info.begin(), count_info.end()).exec();
                     // 数据添加到缓存之后 不要忘记 发布延迟同步消息
-                    syncCache(vid);
+                    syncCache(vid); // 对着呢，只有向缓存添加数据的时候才发布同步到数据库的消息，其他时候不发布消息
                     return;
                 }
             }
@@ -77,7 +77,7 @@ namespace vp_data
             catch (const sw::redis::WatchError &e)
             {
                 ERR("updating the data cache error, while watching the key: {}-{}", vid, e.what());
-                throw vp_error::VPException(vp_error::VpError::REDIS_OP_FAILED);
+                continue;
             }
             catch (const std::exception &e)
             {

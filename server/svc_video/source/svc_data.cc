@@ -120,7 +120,6 @@ namespace svc_video
             std::vector<unsigned int> tag_ids;
             vctd.getCatgoryTags(vid, catgory_id, tag_ids);
 
-
             vd.remove(vid);
             // 5. 删除视频分类标签
             vctd.remove(vid);
@@ -830,7 +829,7 @@ namespace svc_video
         }
     }
 
-    void SvcData::deleteSync(std::shared_ptr<sw::redis::Redis>&_redis, const char *body, size_t len)
+    void SvcData::deleteSync(std::shared_ptr<sw::redis::Redis> &_redis, const char *body, size_t len)
     {
         api_message::DeleteCacheMsg msg;
         if (!msg.ParseFromArray(body, len))
@@ -849,7 +848,7 @@ namespace svc_video
     void SvcData::cacheToDBSync(
         std::shared_ptr<odb::database> _mysql,
         std::shared_ptr<sw::redis::Redis> _redis,
-        vp_data::CacheSync::ptr _cache_to_db_sync,
+        vp_data::CacheSync::ptr del_cache_sync,
         const char *body, size_t len)
     {
         api_message::CacheToDBMsg msg;
@@ -863,7 +862,7 @@ namespace svc_video
         {
             auto key = msg.video_id(i);
             INF("收到缓存同步消息: {}", key);
-            VideoCountData::syncCacheToDB(key, _mysql, _redis, _cache_to_db_sync);
+            VideoCountData::syncCacheToDB(key, _mysql, _redis, del_cache_sync);
         }
     }
 
