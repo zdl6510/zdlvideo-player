@@ -1,0 +1,50 @@
+cmake_minimum_required(VERSION 3.18)
+
+# 设置项目的名称
+project(user_count_test VERSION 1.0)
+
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}  -std=c++17")
+# 执行外部命令，社工车工临时代码文件 cal.pb.cc cal.pb.h
+set(data_dir ${CMAKE_CURRENT_SOURCE_DIR}/../../data)
+set(odb_files ${data_dir}/data.h)
+
+set(proto_dir ${data_dir}/../proto)
+file(GLOB proto_files ${proto_dir}/*.proto)
+
+
+
+if(proto_files)
+    message(STATUS "匹配到proto文件")
+    foreach(X ${proto_files})
+        message (STATUS "proto文件 ${X}")
+    endforeach(X ${proto_files})
+    
+endif()
+
+
+execute_process(
+    COMMAND odb -d mysql --std c++11 --generate-query --generate-schema --profile boost/date-time ${odb_files}
+    COMMAND protoc --experimental_allow_proto3_optional -I ${proto_dir} --cpp_out ${CMAKE_CURRENT_BINARY_DIR} ${proto_files}
+)
+
+# 添加生成目标
+file(GLOB_RECURSE data_files ${data_dir}/*.h ${data_dir}/*.cc)
+file(GLOB_RECURSE temp_files ${CMAKE_CURRENT_BINARY_DIR}/*.cc ${CMAKE_CURRENT_BINARY_DIR}/*.cxx)
+file(GLOB_RECURSE src_files  ${CMAKE_CURRENT_SOURCE_DIR}/*.cc)
+
+set(common_dir /home/dev/workspace/zdlvidoe-player/server/common)
+file(GLOB common_file ${common_dir}/*.cc)
+
+
+add_executable(${PROJECT_NAME} ${data_files} ${src_files} ${temp_files} ${common_file})
+
+
+# 设置头文件路径
+include_directories(${CMAKE_CURRENT_BINARY_DIR})
+include_directories(${data_dir})
+include_directories(${common_dir})
+#  查找依赖库
+find_package(bite_scaffold REQUIRED)
+
+# 链接依赖库
+target_link_libraries(${PROJECT_NAME} PRIVATE bite_scaffold::bite_scaffold)
