@@ -28,7 +28,7 @@ namespace svc_file
         {
             // 2. 通过会话ID查询会话信息, 获得上传者用户ID（缓存未命中则从数据库获取）
             auto p_uploader = _svc_data->getSessionUser(session_id);
-            DBG("图片上传用户: {}", p_uploader);
+            // DBG("图片上传用户: {}", p_uploader);
             // 3. 将文件数据上传到FDFS进行存储,并获取FDFS文件ID--作为存储路径PATH
             size_t file_size = file_data.size();
             auto file_path = bitefdfs::FDFSClient::upload_from_buff(file_data);
@@ -193,7 +193,7 @@ namespace svc_file
         {
             // 2. 通过会话ID查询会话信息, 获得上传者用户ID（缓存未命中则从数据库获取）
             auto p_uploader = _svc_data->getSessionUser(session_id);
-            DBG("图片上传用户: {}", p_uploader);
+            // DBG("图片上传用户: {}", p_uploader);
             // 3. 将文件数据上传到FDFS进行存储,并获取FDFS文件ID--作为存储路径PATH
             size_t file_size = file_data.size();
             auto file_path = bitefdfs::FDFSClient::upload_from_buff(file_data);
@@ -201,7 +201,7 @@ namespace svc_file
             {
                 throw vp_error::VPException(vp_error::VpError::UPLOAD_FILE_TO_FDFS_FAILED);
             }
-            DBG("come to here: {}", request->sessionid());
+            // DBG("come to here: {}", request->sessionid());
             // 4. 生成文件ID, 向数据库新增文件信息（文件ID，文件大小，文件mime，上传用户ID，存储路径）
             std::string file_id = biteutil::Random::code(uuid_length);
             vp_data::File file;
