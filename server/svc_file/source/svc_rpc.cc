@@ -150,7 +150,7 @@ namespace svc_file
         //     // 4. 生成文件ID, 向数据库新增文件信息（文件ID，文件大小，文件mime，上传用户ID，存储路径）
         //     std::string file_id = biteutil::Random::code(uuid_length);
         //     vp_data::File file;
-        //     file.set_file_id(file_id);
+        //     file.set_file_id(file_id); 
         //     file.set_uploader_uid(p_uploader);
         //     file.set_path(*file_path);
         //     file.set_size(file_size);
@@ -201,7 +201,7 @@ namespace svc_file
             {
                 throw vp_error::VPException(vp_error::VpError::UPLOAD_FILE_TO_FDFS_FAILED);
             }
-            // DBG("come to here: {}", request->sessionid());
+            // DBG("come to here: {}", request->sessionid());                          
             // 4. 生成文件ID, 向数据库新增文件信息（文件ID，文件大小，文件mime，上传用户ID，存储路径）
             std::string file_id = biteutil::Random::code(uuid_length);
             vp_data::File file;

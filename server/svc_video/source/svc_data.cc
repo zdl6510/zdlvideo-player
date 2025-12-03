@@ -109,9 +109,11 @@ namespace svc_video
                 ERR("视频信息不存在：{}", vid);
                 throw vp_error::VPException(vp_error::VpError::VIDEO_NOT_EXISTS);
             }
-            if (video->uploader_uid() != cur_uid)
+            UserIdentifyRoleData uird(mtx, rtx, _del_sync);
+            bool ret = uird.hasIdentify(cur_uid, IdentifyType::ADMIN);
+            if (video->uploader_uid() != cur_uid && !ret)
             {
-                ERR("非法操作：{}", vid);
+                ERR("您既不是视频上传者也不具有管理员权限，不能删除该视频： {}", vid);
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
             // 同步视频列表缓存
@@ -271,7 +273,7 @@ namespace svc_video
             barrage.set_video_id(info.videoid());
             barrage.set_user_id(cur_uid);
             barrage.set_content(info.barragecontent());
-            barrage.set_time(std::stoul(info.barragetime()));
+            barrage.set_time(info.barragetime());
             // 向数据库新增弹幕信息
             BarrageData bd(mtx);
             bd.insert(barrage);
@@ -307,7 +309,7 @@ namespace svc_video
                 api_message::BarrageInfo info;
                 info.set_barrageid(barrage->barrage_id());
                 info.set_barragecontent(barrage->content());
-                info.set_barragetime(std::to_string(barrage->time()));
+                info.set_barragetime(barrage->time());
                 info.set_userid(barrage->user_id());
                 barrage_list.emplace_back(info);
             }

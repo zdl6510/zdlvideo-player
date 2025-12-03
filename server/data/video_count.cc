@@ -12,7 +12,7 @@ namespace vp_data
         if (count)
             return count;
         count = getVideoCountFromDB(vid);
-        if (count)
+        if (!count)
         {
             ERR("Video count do not exist, vid: {}", vid);
         }

@@ -417,7 +417,7 @@ namespace svc_user
                 user_info->add_identifytype(static_cast<int>(x.identify_type()));
             }
             user_info->set_likecount(user->count->vlike_count);
-            user_info->set_paycount(user->count->vplay_count);
+            user_info->set_playcount(user->count->vplay_count);
             user_info->set_followedcount(user->count->followed_count);
             user_info->set_followercount(user->count->follower_count);
             user_info->set_userstatus(static_cast<int>(user->user->status()));

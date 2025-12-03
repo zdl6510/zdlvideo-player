@@ -459,7 +459,7 @@ namespace vp_data
         {
             auto key = getMainPageKey();
             // 2 从缓存获取数据 以降序获取
-            _redis.zrevrange(key, (page - 1) * count, page * count - 1, std::back_inserter(ret));
+            _redis.zrevrange(key, (page) * count, (page + 1 )* count - 1, std::back_inserter(ret));
             return ret;
         }
         catch (const sw::redis::Error &e)
@@ -474,7 +474,7 @@ namespace vp_data
         {
             auto key = getUserPageKey(uid);
             // 2 从缓存获取数据 以降序获取
-            _redis.zrevrange(key, (page - 1) * count, page * count - 1, std::back_inserter(ret));
+            _redis.zrevrange(key, (page) * count,( page + 1 )* count - 1, std::back_inserter(ret));
             return ret;
         }
         catch (const sw::redis::Error &e)
@@ -489,7 +489,7 @@ namespace vp_data
         {
             auto key = getCatgoryPageKey(catgory_type);
             // 2 从缓存获取数据 以降序获取
-            _redis.zrevrange(key, (page - 1) * count, page * count - 1, std::back_inserter(ret));
+            _redis.zrevrange(key, (page) * count,( page + 1 )* count - 1, std::back_inserter(ret));
             return ret;
         }
         catch (const sw::redis::Error &e)
@@ -504,7 +504,7 @@ namespace vp_data
         {
             auto key = getCatgoryPageKey(tag);
             // 2 从缓存获取数据 以降序获取
-            _redis.zrevrange(key, (page - 1) * count, page * count - 1, std::back_inserter(ret));
+            _redis.zrevrange(key, (page) * count,( page + 1 )* count - 1, std::back_inserter(ret));
             return ret;
         }
         catch (const sw::redis::Error &e)
