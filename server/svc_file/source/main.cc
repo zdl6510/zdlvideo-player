@@ -31,7 +31,7 @@ DEFINE_string(redis_user, "default", "redis用户名");
 
 
 DEFINE_string(delete_file_queue_info, R"({"exchange": "delete_file_exchange", "type": "direct", "queue": "delete_file_queue", "binding_key": "delete_file_queue"})", "删除文件队列信息");
-DEFINE_string(cache_del_queue_info, R"({"exchange": "delete_cache_exchange", "type": "delayed", "queue": "delete_cache_queue", "binding_key": "delete_cache_queue", "delayed_ttl":3})", "删除缓存队列信息");
+DEFINE_string(cache_del_queue_info, R"({"exchange": "delete_cache_exchange", "type": "delayed", "queue": "delete_cache_queue", "binding_key": "delete_cache_key", "delayed_ttl":3})", "删除缓存队列信息");
 
 DEFINE_string(fdfs_tracker_host, "192.168.233.137:22122", "fdfs服务器地址");
 

@@ -5,17 +5,16 @@
 #include <bite_scaffold/log.h>
 #include <bite_scaffold/redis.h>
 #include "../common/error.h"
-#include "cache_sync.h"
+#include "../common/sync.h"
 #include "data.h"
 #include "data-odb.hxx"
-#include "remove_cache.h"
 
 namespace vp_data{
     class SessionData{
         public:
 
         using ptr = std::shared_ptr<SessionData>;
-        SessionData(odb::transaction& mtx, sw::redis::Transaction& rtx, RemoveCache::ptr& sync);
+        SessionData(odb::transaction& mtx, sw::redis::Transaction& rtx, vp_sync::CacheSync::ptr& sync);
 
         // 1. 新增数据库会话    
         void insert(Session& session);
@@ -62,7 +61,7 @@ namespace vp_data{
         static const std::string _field_user_id;
         odb::database& _db;
         sw::redis::Redis _redis;
-        RemoveCache::ptr& _sync;
+        vp_sync::CacheSync::ptr& _sync;
     };
 }
 

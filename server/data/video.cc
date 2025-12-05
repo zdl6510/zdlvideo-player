@@ -21,7 +21,7 @@ namespace vp_data
     {
         try
         {
-            insertVidoeToDB(video);
+            insertVideoToDB(video);
         }
         catch (const vp_error::VPException &e)
         {
@@ -101,7 +101,7 @@ namespace vp_data
         return result;
     }
     // 1. 向数据库新增视频信息
-    void VideoData::insertVidoeToDB(Video &video)
+    void VideoData::insertVideoToDB(Video &video)
     {
         try
         {
@@ -259,11 +259,9 @@ namespace vp_data
     {
         // 1. 组织缓存key
         std::string cache_key = getCacheKey(vid);
-        // 2. 组织缓存删除消息
-        api_message::DeleteCacheMsg msg;
-        msg.add_key(cache_key);
+
         // 3. 发布延迟同步删除消息
-        _cache_sync->sync(msg);
+        _cache_sync->sync(cache_key);
     }
 
 }

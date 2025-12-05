@@ -1,6 +1,5 @@
 #pragma once
 
-#include "remove_cache.h"
 #include <bite_scaffold/odb.h>
 
 #include <bite_scaffold/mq.h>
@@ -9,7 +8,6 @@
 #include "../common/error.h"
 #include "data.h"
 #include "data-odb.hxx"
-#include "remove_cache.h"
 
 namespace vp_data
 {

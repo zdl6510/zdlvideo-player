@@ -5,9 +5,9 @@
 #include <bite_scaffold/log.h>
 #include <bite_scaffold/redis.h>
 #include "../common/error.h"
+#include "../common/sync.h"
 #include "data.h"
 #include <data-odb.hxx>
-#include "cache_sync.h"
 
 
 namespace vp_data
@@ -16,7 +16,7 @@ namespace vp_data
     {
     public:
         using ptr = std::shared_ptr<VideoData>;
-        VideoData(odb::transaction &mtx, sw::redis::Transaction &tx, const CacheSync::ptr &cache_sync) : _mysql(mtx.database()), _redis(tx.redis()), _cache_sync(cache_sync) {}
+        VideoData(odb::transaction &mtx, sw::redis::Transaction &tx, const vp_sync::CacheSync::ptr &cache_sync) : _mysql(mtx.database()), _redis(tx.redis()), _cache_sync(cache_sync) {}
 
         void insert(Video &video);
         Video::ptr remove(const std::string &vid);
@@ -27,7 +27,7 @@ namespace vp_data
 
     private:
         // 1. 向数据库新增视频信息
-        void insertVidoeToDB(Video &video);
+        void insertVideoToDB(Video &video);
         // 2. 从数据库获取视频信息
         Video::ptr getVideoFromDB(const std::string &vid);
         // 3. 修改视频信息
@@ -75,6 +75,6 @@ namespace vp_data
     private:
         odb::database &_mysql;
         sw::redis::Redis _redis;
-        CacheSync::ptr _cache_sync;
+        vp_sync::CacheSync::ptr _cache_sync;
     };
 }

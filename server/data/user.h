@@ -1,12 +1,11 @@
 
 #pragma once
-#include "remove_cache.h"
 #include <bite_scaffold/odb.h>
-
 #include <bite_scaffold/mq.h>
 #include <bite_scaffold/log.h>
 #include <bite_scaffold/redis.h>
 #include "../common/error.h"
+#include "../common/sync.h"
 #include "data.h"
 #include <data-odb.hxx>
 
@@ -18,8 +17,7 @@ namespace vp_data
     public:
         using ptr = std::shared_ptr<UserData>;
 
-        UserData(odb::transaction &mtx, sw::redis::Transaction &rtx, RemoveCache::ptr &sync) : _mysql(mtx.database()), _redis(rtx.redis()), _sync(sync) {}
-
+        UserData(odb::transaction &mtx, sw::redis::Transaction &rtx, vp_sync::CacheSync::ptr &sync) : _mysql(mtx.database()), _redis(rtx.redis()), _sync(sync) {}
         void insert(const std::string &uid, const std::string &email);
         bool isExist(const std::string &email, const IdentifyType type = vp_data::IdentifyType::NORMAL);
         User::ptr verify(const std::string &username, const std::string &password);
@@ -89,6 +87,6 @@ namespace vp_data
         // 操作句柄
         sw::redis::Redis _redis;
         odb::database &_mysql;
-        RemoveCache::ptr _sync;
+        vp_sync::CacheSync::ptr _sync;
     };
 }

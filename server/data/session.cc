@@ -9,10 +9,9 @@ namespace vp_data
     ;
     const std::string SessionData::_field_user_id = "userId";
 
-    SessionData::SessionData(odb::transaction &mtx, sw::redis::Transaction &rtx, RemoveCache::ptr &sync)
+    SessionData::SessionData(odb::transaction &mtx, sw::redis::Transaction &rtx, vp_sync::CacheSync::ptr &sync)
         : _db(mtx.database()), _redis(rtx.redis()), _sync(sync)
     {
-
     }
 
     // 1. 新增数据库会话
@@ -42,7 +41,7 @@ namespace vp_data
             // ss->set_user_id(*session.user_id()); // 但是你这里解引用了
             ss->set_user_id(session.user_id()); // 但是你这里解引用了
             updateToDb(*ss);
-            _sync->syncCache({this->getCacheKey(session.session_id())});
+            _sync->sync(this->getCacheKey(session.session_id()));
         }
         catch (const vp_error::VPException &e)
         {
@@ -55,7 +54,7 @@ namespace vp_data
         try
         {
             removeBySidFromDb(sid);
-            _sync->syncCache({this->getCacheKey(sid)});
+            _sync->sync(this->getCacheKey(sid));
         }
         catch (const vp_error::VPException &e)
         {
@@ -73,16 +72,13 @@ namespace vp_data
             if (list.empty())
                 return;
             // 2. 删除所有会话缓存
-            std::vector<std::string> sids;
+            // 4. 删除数据库会话
+            removeByUidFromDb(uid);
             for (auto &session : list)
             {
                 DBG("删除用户{}, 原有的会话: {}", *session->user_id(), session->session_id());
-                sids.emplace_back(this->getCacheKey(session->session_id()));
+                _sync->sync(this->getCacheKey(session->session_id()));
             }
-            // 3. 发布删除消息
-            _sync->syncCache(sids);
-            // 4. 删除数据库会话
-            removeByUidFromDb(uid);
         }
         catch (const vp_error::VPException &e)
         {

@@ -1,6 +1,5 @@
 #pragma once
 #include <user_identify_role.h>
-#include <cache_sync.h>
 #include <user_count.h>
 #include <barrage.h>
 #include <session.h>
@@ -15,6 +14,7 @@
 #include <base.pb.h>
 #include <data-odb.hxx>
 #include <message.pb.h>
+#include "svc_sync.h"
 
 namespace svc_video
 {
@@ -25,9 +25,8 @@ namespace svc_video
         using ptr = std::shared_ptr<SvcData>;
         SvcData(const std::shared_ptr<sw::redis::Redis> &_redis,
                 const std::shared_ptr<odb::database> &_mysql,
-                const vp_data::CacheSync::ptr &_cache_to_db_sync,
-                const vp_data::CacheSync::ptr &_cache_delete_sync,
-                const vp_data::RemoveCache::ptr &del_sync,
+                const vp_sync::CacheSync::ptr &_cache_to_db_sync,
+                const vp_sync::CacheSync::ptr &_cache_delete_sync,
                 const biteics::ESClient::ptr &_es_client,
                 const bitemq::Publisher::ptr &_del_file_publisher,
                 const bitemq::Publisher::ptr &_transcode_publisher);
@@ -50,11 +49,7 @@ namespace svc_video
         std::vector<api_message::VideoInfo> getCatgoryPageList(int catgory_id, const int &page, const int &size);
         std::vector<api_message::VideoInfo> getTagPageList(size_t tag_id, const int &page, const int &size);
         std::vector<api_message::VideoInfo> getSearchPageList(const string& search_key, const int &page, const int &size);
-        static void deleteSync(std::shared_ptr<sw::redis::Redis>&_redis, const char *body, size_t len);
-        static void cacheToDBSync( std::shared_ptr<odb::database> _mysql,
-        std::shared_ptr<sw::redis::Redis> _redis,
-        vp_data::CacheSync::ptr _cache_to_db_sync,
-        const char *body, size_t len);
+
     private:
 
         string getSessionUser(const string& ssid, odb::transaction& mtx, sw::redis::Transaction& rtx);
@@ -64,9 +59,8 @@ namespace svc_video
         const int uuid_length = 16;
         std::shared_ptr<sw::redis::Redis> _redis;
         std::shared_ptr<odb::database> _mysql;
-        vp_data::CacheSync::ptr _cache_to_db_sync;
-        vp_data::CacheSync::ptr _cache_delete_sync;
-        vp_data::RemoveCache::ptr _del_sync;
+        vp_sync::CacheSync::ptr _cache_to_db_sync;
+        vp_sync::CacheSync::ptr _cache_delete_sync;
         biteics::ESClient::ptr _es_client;
 
         bitemq::Publisher::ptr _del_file_publisher;

@@ -5,9 +5,8 @@ namespace svc_video
 
     SvcData::SvcData(const std::shared_ptr<sw::redis::Redis> &_redis,
                      const std::shared_ptr<odb::database> &_mysql,
-                     const vp_data::CacheSync::ptr &_cache_to_db_sync,
-                     const vp_data::CacheSync::ptr &_cache_delete_sync,
-                     const vp_data::RemoveCache::ptr &del_sync,
+                     const vp_sync::CacheSync::ptr &_cache_to_db_sync,
+                     const vp_sync::CacheSync::ptr &_cache_delete_sync,
                      const biteics::ESClient::ptr &_es_client,
                      const bitemq::Publisher::ptr &_del_file_publisher,
                      const bitemq::Publisher::ptr &_transcode_publisher) : _redis(_redis),
@@ -16,15 +15,14 @@ namespace svc_video
                                                                            _cache_delete_sync(_cache_delete_sync),
                                                                            _es_client(_es_client),
                                                                            _del_file_publisher(_del_file_publisher),
-                                                                           _transcode_publisher(_transcode_publisher),
-                                                                           _del_sync(del_sync)
+                                                                           _transcode_publisher(_transcode_publisher)
     {
     }
 
     string SvcData::getSessionUser(const string &ssid, odb::transaction &mtx, sw::redis::Transaction &rtx)
     {
 
-        SessionData sd(mtx, rtx, _del_sync);
+        SessionData sd(mtx, rtx, _cache_delete_sync);
         auto ss = sd.selectBySid(ssid);
         if (!ss)
         {
@@ -109,7 +107,7 @@ namespace svc_video
                 ERR("视频信息不存在：{}", vid);
                 throw vp_error::VPException(vp_error::VpError::VIDEO_NOT_EXISTS);
             }
-            UserIdentifyRoleData uird(mtx, rtx, _del_sync);
+            UserIdentifyRoleData uird(mtx, rtx, _cache_delete_sync);
             bool ret = uird.hasIdentify(cur_uid, IdentifyType::ADMIN);
             if (video->uploader_uid() != cur_uid && !ret)
             {
@@ -336,7 +334,7 @@ namespace svc_video
         auto rtx = _redis->transaction(false, false);
         // 2. 通过会话Id 获取会话信息 提取操作用户 Id
         auto cur_uid = getSessionUser(ssid, mtx, rtx);
-        UserIdentifyRoleData uird(mtx, rtx, _del_sync);
+        UserIdentifyRoleData uird(mtx, rtx, _cache_delete_sync);
         bool ret = uird.hasIdentify(cur_uid, IdentifyType::ADMIN);
         if (!ret)
         {
@@ -345,7 +343,7 @@ namespace svc_video
         }
 
         // 判断该管理员是否为启用状态
-        UserData ud(mtx, rtx, _del_sync);
+        UserData ud(mtx, rtx, _cache_delete_sync);
         ret = ud.isEnabled(cur_uid);
         if (!ret)
         {
@@ -390,7 +388,7 @@ namespace svc_video
             // 通过会话Id 获取会话信息 提取操作用户 Id
             auto cur_uid = getSessionUser(ssid, mtx, rtx);
             // 判断用户是否为管理员
-            UserIdentifyRoleData uird(mtx, rtx, _del_sync);
+            UserIdentifyRoleData uird(mtx, rtx, _cache_delete_sync);
             bool ret = uird.hasIdentify(cur_uid, IdentifyType::ADMIN);
             if (ret == false)
             {
@@ -398,7 +396,7 @@ namespace svc_video
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
             // 判断该管理员是否为启用状态
-            UserData ud(mtx, rtx, _del_sync);
+            UserData ud(mtx, rtx, _cache_delete_sync);
             ret = ud.isEnabled(cur_uid);
             if (ret == false)
             {
@@ -444,7 +442,7 @@ namespace svc_video
             // 通过会话Id 获取会话信息 提取操作用户 Id
             auto cur_uid = getSessionUser(ssid, mtx, rtx);
             // 判断用户是否为管理员
-            UserIdentifyRoleData uird(mtx, rtx, _del_sync);
+            UserIdentifyRoleData uird(mtx, rtx, _cache_delete_sync);
             bool ret = uird.hasIdentify(cur_uid, IdentifyType::ADMIN);
             if (ret == false)
             {
@@ -452,7 +450,7 @@ namespace svc_video
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
             // 判断该管理员是否为启用状态
-            UserData ud(mtx, rtx, _del_sync);
+            UserData ud(mtx, rtx, _cache_delete_sync);
             ret = ud.isEnabled(cur_uid);
             if (ret == false)
             {
@@ -510,7 +508,7 @@ namespace svc_video
         {
             uids.emplace(video.second->uploader_uid());
         }
-        UserData ud(mtx, rtx, _del_sync);
+        UserData ud(mtx, rtx, _cache_delete_sync);
         auto user_list = ud.getListById(uids);
         // 组织响应进行返回
         for (auto &vid : vid_list)
@@ -625,7 +623,7 @@ namespace svc_video
                 uids.emplace(video.second->uploader_uid());
                 uids.emplace(*video.second->auditor_uid());
             }
-            UserData ud(mtx, rtx, _del_sync);
+            UserData ud(mtx, rtx, _cache_delete_sync);
             auto user_list = ud.getListById(uids);
             // 组织响应进行返回
             for (auto &vid : vid_list)
@@ -828,43 +826,6 @@ namespace svc_video
         {
             ERR("获取搜索视频列表失败, {}", e.what());
             throw vp_error::VPException(vp_error::VpError::SERVER_INERNAL_ERROR);
-        }
-    }
-
-    void SvcData::deleteSync(std::shared_ptr<sw::redis::Redis> &_redis, const char *body, size_t len)
-    {
-        api_message::DeleteCacheMsg msg;
-        if (!msg.ParseFromArray(body, len))
-        {
-            ERR("队列消息反序列化失败!");
-            return;
-        }
-        int sz = msg.key_size();
-        for (int i = 0; i < sz; i++)
-        {
-            auto key = msg.key(i);
-            _redis->del(key);
-            INF("收到缓存同步消息: {}", key);
-        }
-    }
-    void SvcData::cacheToDBSync(
-        std::shared_ptr<odb::database> _mysql,
-        std::shared_ptr<sw::redis::Redis> _redis,
-        vp_data::CacheSync::ptr del_cache_sync,
-        const char *body, size_t len)
-    {
-        api_message::CacheToDBMsg msg;
-        if (!msg.ParseFromArray(body, len))
-        {
-            ERR("队列消息反序列化失败!");
-            return;
-        }
-        int sz = msg.video_id_size();
-        for (int i = 0; i < sz; i++)
-        {
-            auto key = msg.video_id(i);
-            INF("收到缓存同步消息: {}", key);
-            VideoCountData::syncCacheToDB(key, _mysql, _redis, del_cache_sync);
         }
     }
 

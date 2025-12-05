@@ -55,7 +55,7 @@ namespace vp_data
         // 先从缓存获取视频Id
         // 1- 获取的数据量刚好直接返回数据
         result = getUserPageListFromCache(uid, page, count);
-        if (!result.empty() && result.size() == count)
+        if (!result.empty())
             return result;
         // 0- 缓存未命中 获取的数据量不足 -》 从数据获取数据
 
@@ -69,6 +69,28 @@ namespace vp_data
 
         return result;
     }
+    // VideoUserStatusIdList::ptr VideoIdListData::getUserPageList(const std::string &uid, VideoStatus status, size_t page, size_t count) {
+    //     VideoUserStatusIdList::ptr result = std::make_shared<VideoUserStatusIdList>();
+    //     // 1. 从缓存获取视频ID列表：    获取的时上架视频列表时从缓存获取
+    //     result->total = getUserPageListCountFromDB(uid, status);
+    //     if (status == VideoStatus::ONLINE) {
+    //         result->videos = getUserPageListFromCache(uid, page, count);
+    //         //  1-获取到了足量数据；  则直接返回数据
+    //         if (result->videos.size() != 0) return result;
+    //         //  0- 缓存未命中；2-获取的数据不足量   -》 从数据库获取数据
+    //     }
+    //     // 2. 从数据库获取视频ID列表： 如果时未命中则添加缓存
+    //     auto list = getUserPageListFromDB(uid, status); 
+    //     //缓存未命中，则获取用户所有数据添加缓存，  缓存中只存放上架状态的视频ID列表
+    //     if (status == VideoStatus::ONLINE) insertUserPageListToCache(uid, list);
+    //     //组织要返回的ID，需要注意的时list中可能有1000条数据，人家获取的只是其中的区间ID即可
+    //     for (int i = page * count; i < (page+1) * count && i < list.size(); i++) {
+    //         result->videos.push_back(list[i].video_id);
+    //     }
+    //     // 3. 返回数据
+    //     return result;
+        
+    // }
     vector<string> VideoIdListData::getCatgoryPageList(size_t category, size_t page, size_t count) {
         vector<string> result;
 
@@ -112,7 +134,7 @@ namespace vp_data
         if (!result.empty() && result.size() == count)
             return result;
         // 0- 缓存未命中 获取的数据量不足 -》 从数据获取数据
-        if (result.empty() || count < _cache_list_size)
+        if (result.empty() && count < _cache_list_size)
         {
             auto list = getTagPageListFromDB(tag); // 1000条数据
             // 缓存未命中 直接组织1000条数据添加缓存
@@ -157,9 +179,7 @@ namespace vp_data
         try
         {
             _redis.del(key);
-            api_message::DeleteCacheMsg msg;
-            msg.add_key(key);
-            _cache_sync->sync(msg);
+            _cache_sync->sync(key);
         }
         catch (const sw::redis::Error &e)
         {

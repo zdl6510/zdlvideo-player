@@ -1,7 +1,8 @@
 #pragma once
 #include <iostream>
 #include <string>
-
+#include <memory>
+#include "error.h"
 namespace vp_sync {
     class CacheSync {
         public:

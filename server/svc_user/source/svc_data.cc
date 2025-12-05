@@ -6,11 +6,12 @@ namespace svc_user
 
     using namespace vp_data;
     using string = std::string;
-    SvcData::SvcData(const biteodb::mysql_settings &ms,
-                     const biteredis::redis_settings &rs,
-                     const bitemq::MQClient::ptr &mq) : _redis(biteredis::RedisFactory::create(rs)),
-                                                        _mysql(biteodb::DBFactory::mysql(ms)),
-                                                        _cache_sync(vp_data::RemoveCacheFactory::create(mq, _redis)) {}
+    SvcData::SvcData(std::shared_ptr<sw::redis::Redis> &redis, 
+                std::shared_ptr<odb::database>& mysql,
+                const vp_sync::CacheSync::ptr &cache_sync): 
+                                                        _redis(redis),
+                                                        _mysql(mysql),
+                                                        _cache_sync(cache_sync) {}
 
     // 临时用户登录数据处理， 生成会话id， 像数据库新增临时会话信息
     std::string SvcData::tempLogin()

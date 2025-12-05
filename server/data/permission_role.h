@@ -1,22 +1,20 @@
 #pragma once
 
-#include "remove_cache.h"
 #include <bite_scaffold/odb.h>
-
 #include <bite_scaffold/mq.h>
 #include <bite_scaffold/log.h>
 #include <bite_scaffold/redis.h>
 #include "../common/error.h"
+#include "../common/sync.h"
 #include "data.h"
 #include "data-odb.hxx"
-#include "remove_cache.h"
 
 
 namespace vp_data{
     class PermissionRoleData {
         public:
         using ptr = std::shared_ptr<PermissionRoleData>;
-        PermissionRoleData(odb::transaction& mtx, sw::redis::Transaction& rtx, const RemoveCache::ptr& sync) : 
+        PermissionRoleData(odb::transaction& mtx, sw::redis::Transaction& rtx, const vp_sync::CacheSync::ptr& sync) : 
         _mysql(mtx.database()), _redis(rtx.redis()), _sync(sync) {}
         // 1. 新增权限操作角色
         void insert( const std::string& url, const RoleType& roles);
@@ -52,6 +50,6 @@ namespace vp_data{
         // 缓存操作句柄
         sw::redis::Redis _redis;
         // 缓存操作对象
-        RemoveCache::ptr _sync;
+        vp_sync::CacheSync::ptr _sync;
     };
 }

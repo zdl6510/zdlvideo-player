@@ -4,7 +4,7 @@
 namespace svc_file {
     SvcData::SvcData(const std::shared_ptr<sw::redis::Redis> &redis,
         const std::shared_ptr<odb::database> &mysql,
-        const vp_data::RemoveCache::ptr &cache_sync)
+        const vp_sync::CacheSync::ptr &cache_sync)
         : _redis(redis)
         , _mysql(mysql)
         , _cache_sync(cache_sync) {}

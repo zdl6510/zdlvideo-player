@@ -139,5 +139,5 @@ message BarrageInfo{
     optional string videoId = 2;
     optional string userId = 3;
     optional string barrageContent = 6;
-    optional string barrageTime = 7;
+    optional int64 barrageTime = 7;
 }

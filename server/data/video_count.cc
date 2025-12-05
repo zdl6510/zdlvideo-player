@@ -241,77 +241,10 @@ namespace vp_data
 
         // 而是发布删除消息 在一定时间之后 从缓存加载数据 将播放量同步到数据库
         // 但是本质上也只是发送了一条消息 ，具体的操作在回调函数中就已经完成
-        auto key = getCacheKey(vid);
-        api_message::CacheToDBMsg msg;
-        msg.add_video_id(vid);
+
         //
-        _cache_sync->sync(msg);
+        _cache_sync->sync(vid);
     }
 
-    void VideoCountData::syncCacheToDB(const std::string &vid,
-                                       const std::shared_ptr<odb::database> &mysql,
-                                       const std::shared_ptr<sw::redis::Redis> &redis,
-                                       const CacheSync::ptr &delete_sync)
-    {
-
-        while (true)
-        {
-
-            try
-            {
-                auto rtx = redis->transaction(false, false);
-                auto redis_temp = rtx.redis();
-                odb::transaction mtx(mysql->begin());
-                auto &mysql_temp = mtx.database();
-                auto key = getCacheKey(vid);
-                // 1. 缓存统计数据监控
-                redis_temp.watch(key);
-                // 2. 获取缓存中的统计数据
-                std::unordered_map<std::string, std::string> video_info;
-                // 3. 从数据库获取视频原信息
-                redis_temp.hgetall(key, std::inserter(video_info, video_info.begin()));
-                // 4. 修改视频源信息中的播放量字段
-                if (video_info.empty())
-                    return;
-                else
-                {
-                    // 5. 删除缓存中的视频播放量信息
-                    VideoCount::ptr count = std::make_shared<VideoCount>();
-                    count->play_count = std::stoul(video_info[_key_play_count]);
-                    count->like_count = std::stoul(video_info[_key_like_count]);
-
-                    // 再从数据库获取到视频信息
-                    using Query = odb::query<Video>;
-                    auto video(mysql_temp.query_one<Video>(Query::video_id == vid));
-                    if (!video)
-                    {
-                        ERR("fetch video from databese error while synchronizing the data, reason, {}", vid);
-                        throw vp_error::VPException(vp_error::VpError::DATABASE_OP_FAILED);
-                    }
-
-                    video->set_play_count(count->play_count);
-                    mysql_temp.update(*video);
-                    mtx.commit();
-
-                    // 在这里必须使用事务来删除这个缓存，因为在事务执行期间，
-                    // 若缓存发生了修改，只能退出重新再来，这样才算是发挥了监控的作用
-                    rtx.del(key).exec();
-                    // 6. 发布延迟删除消息 （对缓存中的统计数据进行二次延迟删除）
-                    api_message::DeleteCacheMsg del_msg;
-                    del_msg.add_key(key);
-                    delete_sync->sync(del_msg);
-                }
-            }
-            catch (const sw::redis::WatchError &e)
-            {
-                ERR("Failed to update video statistics like count in cache, reason: {}-{}", vid, e.what());
-            }
-            catch (const std::exception &e)
-            {
-                ERR("Failed to synchronize the play count statistics of videos to the database, reason: {}-{}", vid, e.what());
-                return;
-            }
-        }
-    }
 
 }

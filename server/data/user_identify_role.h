@@ -7,16 +7,15 @@
     4. 判断用户是否具有某种身份（获取关系信息，进行判断）
     5， 判断用户是否具有某一种指定的角色（获取关系信息，进行判断）
 */
-#include "remove_cache.h"
 #include <bite_scaffold/odb.h>
 
 #include <bite_scaffold/mq.h>
 #include <bite_scaffold/log.h>
 #include <bite_scaffold/redis.h>
 #include "../common/error.h"
+#include "../common/sync.h"
 #include "data.h"
 #include "data-odb.hxx"
-#include "remove_cache.h"
 
 
 namespace vp_data{
@@ -24,7 +23,7 @@ namespace vp_data{
 
         public:
         using ptr = std::shared_ptr<UserIdentifyRoleData>;
-        UserIdentifyRoleData(odb::transaction& mtx, sw::redis::Transaction& rtx, const RemoveCache::ptr& sync):
+        UserIdentifyRoleData(odb::transaction& mtx, sw::redis::Transaction& rtx, const vp_sync::CacheSync::ptr& sync):
             _mysql(mtx.database()), _redis(rtx.redis()), _sync(sync) {}
         // 1. 新增用户身份角色关联信息
         void insert(UserIdentifyRole& uir);
@@ -65,6 +64,6 @@ namespace vp_data{
         // 2. 缓存句柄
         sw::redis::Redis _redis;
         // 3. 缓存同步对象
-        RemoveCache::ptr _sync;
+        vp_sync::CacheSync::ptr _sync;
     };
 }

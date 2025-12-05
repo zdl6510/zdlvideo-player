@@ -10,6 +10,7 @@
 #include <user.pb.h>
 #include <base.pb.h>
 #include <data-odb.hxx>
+#include "svc_sync.h"
 
 namespace svc_user
 {
@@ -18,9 +19,9 @@ namespace svc_user
     {
     public:
         using ptr = std::shared_ptr<SvcData>;
-        SvcData(const biteodb::mysql_settings &ms,
-                const biteredis::redis_settings &rs,
-                const bitemq::MQClient::ptr &mq);
+        SvcData(std::shared_ptr<sw::redis::Redis> &redis, 
+                std::shared_ptr<odb::database> &mysql,
+                const vp_sync::CacheSync::ptr &cache_sync);
 
         // 临时用户登录数据处理， 生成会话id， 像数据库新增临时会话信息
         std::string tempLogin();
@@ -68,6 +69,6 @@ namespace svc_user
         const size_t codeLength = 4;
         std::shared_ptr<sw::redis::Redis> _redis;
         std::shared_ptr<odb::database> _mysql;
-        vp_data::RemoveCache::ptr _cache_sync;
+        vp_sync::CacheSync::ptr _cache_sync;
     };
 }

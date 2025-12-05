@@ -43,8 +43,7 @@ namespace vp_data
             // 2. 删除数据库中的数据
             removeFromCache(url);
             // 3. 发布删除消息
-            if (!_sync->syncCache({getCacheKey(url)}))
-                throw vp_error::VPException(vp_error::VpError::MQ_OP_FAILED);
+            _sync->sync(getCacheKey(url));
         }
         catch (const vp_error::VPException &e)
         {
@@ -57,13 +56,15 @@ namespace vp_data
 
         try
         {
-            // 1. 删除缓存中的数据
-            removeFromCache(url);
-            // 2. 删除数据库中的数据
             removeFromDb(url, roles);
+            // 1. 删除缓存中的数据
+            removeFromCache(url);            
+            // 2. 删除数据库中的数据
+
             // 3. 发布删除消息
-            if (!_sync->syncCache({getCacheKey(url)}))
-                throw vp_error::VPException(vp_error::VpError::MQ_OP_FAILED);
+            // if (!_sync->syncCache({getCacheKey(url)}))
+            _sync->sync(getCacheKey(url));
+            //     throw vp_error::VPException(vp_error::VpError::MQ_OP_FAILED);
         }
         catch (const vp_error::VPException &e)
         {

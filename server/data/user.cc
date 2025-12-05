@@ -131,7 +131,7 @@ namespace vp_data
             user->set_avatar_id(avatar_fid);
             updateToDB(user);
             // 4. 进行缓存同步
-            _sync->syncCache({getCacheKey(uid)});
+            _sync->sync(getCacheKey(uid));
             // 5. 返回原来的头像文件ID
             if (old_avatar)
                 return *old_avatar;
@@ -155,7 +155,7 @@ namespace vp_data
                 updateToDB(user);
                 // 删除缓存，
                 // 进行缓存的二次延迟删除
-                _sync->syncCache({getCacheKey(uid)});
+                _sync->sync(getCacheKey(uid));
                 return;
             }
             ERR("用户信息不存在{}", uid);
@@ -178,7 +178,7 @@ namespace vp_data
                 updateToDB(user);
                 // 删除缓存，
                 // 进行缓存的二次延迟删除
-                _sync->syncCache({getCacheKey(uid)});
+                _sync->sync(getCacheKey(uid));
                 return;
             }
             ERR("用户信息不存在{}", uid);
@@ -255,7 +255,7 @@ namespace vp_data
             // 2.1 更新数据库
             updateToDB(user);
             // 2.3 进行缓存的二次延迟删除
-            _sync->syncCache({getCacheKey(uid)});
+            _sync->sync(getCacheKey(uid));
         }
         catch (const vp_error::VPException &e)
         {

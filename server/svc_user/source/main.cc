@@ -31,7 +31,7 @@ DEFINE_string(redis_passwd, "123456", "redis密码");
 DEFINE_string(redis_user, "default", "redis用户名");
 
 DEFINE_string(delete_file_queue_info, R"({"exchange": "delete_file_exchange", "type": "direct", "queue": "delete_file_queue", "binding_key": "delete_file_queue"})", "删除文件队列信息");
-DEFINE_string(cache_del_queue_info, R"({"exchange": "delete_cache_exchange", "type": "delayed", "queue": "delete_cache_queue", "binding_key": "delete_cache_queue", "delayed_ttl":3})", "删除缓存队列信息");
+DEFINE_string(cache_del_queue_info, R"({"exchange": "delete_cache_exchange", "type": "delayed", "queue": "delete_cache_queue", "binding_key": "delete_cache_key", "delayed_ttl":3})", "删除缓存队列信息");
 
 DEFINE_string(fdfs_tracker_host, "92.168.233.137:22122", "fdfs服务器地址");
 
@@ -41,33 +41,6 @@ DEFINE_string(mail_password, "YYVyWLbW6MtTi4uZ", "邮箱验证密码");
 DEFINE_string(mail_url, "smtps://smtp.163.com:465", "邮箱url");
 DEFINE_string(mail_from, "19183751812@163.com", "邮箱发送客户端");
 #include <svc_data.h>
-
-void get_admin_list_test(biteodb::mysql_settings &ms,
-                         const biteredis::redis_settings &rs,
-                         bitemq::MQClient::ptr &mq_client)
-{
-    // 现在还是需要进行测试来说明现在应该存在的问题
-    svc_user::SvcData sd(ms, rs, mq_client);
-    auto list = sd.getAdminList("session_id_3", vp_data::UserStatus::UNKONWN, 0, 5);
-    std::cout << "管理员数量: " << list->total << std::endl;
-    for (auto &user : list->list)
-    {
-        std::cout << "用户角色： " << static_cast<int>(user.role_type) << std::endl;
-    }
-    std::cout << "----------" << std::endl;
-    for (auto &user : list->list)
-    {
-        std::cout << "用户角色： " << static_cast<int>(user.role_type) << std::endl;
-        std::cout << "用户id: " << user.user->user_id() << std::endl;
-        std::cout << "用户昵称: " << user.user->nickname() << std::endl;
-        std::cout << "用户状态: " << static_cast<int>(user.user->status()) << std::endl;
-        std::cout << "用户邮箱: " << user.user->email() << std::endl;
-
-        std::cout << "------------" << std::endl;
-    }
-    std::cout << "----------------------" << std::endl;
-}
-
 int main(int argc, char *argv[])
 {
     google::ParseCommandLineFlags(&argc, &argv, true);
@@ -111,7 +84,8 @@ int main(int argc, char *argv[])
                       .withMysqlSettings(msettings)
                       .withRedisSettings(rsettings)
                       .withMailSettings(masettings)
-                      .withMqDeclareSettings(FLAGS_delete_file_queue_info)
+                      .withMqDeleteFileSettings(FLAGS_delete_file_queue_info)
+                      .withMqDeleteCacheSettings(FLAGS_cache_del_queue_info)
                       .build();
     // 启动服务
     server->start();
