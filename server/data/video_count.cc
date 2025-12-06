@@ -22,7 +22,7 @@ namespace vp_data
     {
         upadtePlayCountToCache(vid, count);
     }
-    void VideoCountData::updateLikeCount(const std::string &vid, const size_t &count)
+    void VideoCountData::updateLikeCount(const std::string &vid, const int &count)
     {
         upadteLikeCountToCache(vid, count);
     }
@@ -87,7 +87,7 @@ namespace vp_data
         }
     }
     // 2. 修改缓存视频点赞数
-    void VideoCountData::upadteLikeCountToCache(const std::string &vid, const size_t &count)
+    void VideoCountData::upadteLikeCountToCache(const std::string &vid, const int &count)
     {
         while (true)
         {

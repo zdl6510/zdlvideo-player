@@ -14,6 +14,8 @@ namespace vp_data{
         _db.erase_query<File>(Query::file_id == file_id);
     }
     File::ptr FileData::selectById(const std::string &file_id){
-        return std::make_shared<File>(*_db.query_one<File>(odb::query<File>::file_id == file_id));
+        auto filePtr = _db.query_one<File>(odb::query<File>::file_id == file_id);
+        if (filePtr == nullptr) return  nullptr;
+        return std::make_shared<File>(*filePtr);
     }
 }

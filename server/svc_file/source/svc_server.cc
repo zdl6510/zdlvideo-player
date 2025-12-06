@@ -90,7 +90,7 @@ namespace svc_file {
         options.idle_timeout_sec = -1;
         ret = server->Start(_listen_port, &options);
         if (ret == -1) {
-            ERR("启动brpc::Server失败，端口：%d", _listen_port);
+            ERR("启动brpc::Server失败，端口：{}", _listen_port);
             abort();
         }
         //注册服务

@@ -24,7 +24,7 @@ namespace vp_data{
         // count 要增加或减少数据 而不是设置数据
         VideoCount::ptr getCount(const std::string& vid);
         void updatePlayCount(const std::string& vid, const size_t& count);
-        void updateLikeCount(const std::string& vid, const size_t& count);
+        void updateLikeCount(const std::string& vid, const int& count);
 
                 // 8. 获取视频统计缓存key
         static std::string getCacheKey(const std::string& vid);
@@ -34,7 +34,7 @@ namespace vp_data{
         // 1. 修改缓存视频的播放量
         void upadtePlayCountToCache(const std::string& vid, const size_t& count);
         // 2. 修改缓存视频点赞数
-        void upadteLikeCountToCache(const std::string& vid, const size_t& count);
+        void upadteLikeCountToCache(const std::string& vid, const int& count);
         // 3. 从数据库获取视频点赞数
         VideoCount::ptr getVideoCountFromDB(const std::string& vid);
         // 4. 从缓存获取视频点赞数

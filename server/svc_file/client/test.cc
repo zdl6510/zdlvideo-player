@@ -61,7 +61,7 @@ int main(int argc, char *argv[])
         api_message::UploadImageReq request;
         api_message::UploadImageRsp response;
         request.set_requestid("上传图片请求ID");
-        request.set_sessionid("3kkDjVPfnyAqwCCW0001");
+        request.set_sessionid("ZDaRqSK4FxvLi6Jc0002");
         auto *file_info = request.mutable_fileinfo();
         file_info->set_filemime("image/jpeg");
         std::string body;
@@ -77,14 +77,13 @@ int main(int argc, char *argv[])
         }
         //1.4 处理响应（获取到了一个文件ID）
         if (response.errorcode() == (int32_t)vp_error::VpError::SUCCESS) {
-            DBG("文件ID: {}", response.result().fileid());
+            std::cout << "文件ID: " << response.result().fileid() << std::endl;
             image_file_id = response.result().fileid();
         }else {
-            // std::cout << "上传图片失败: " << response.errormsg() << std::endl;
-            ERR("上传图片失败: {}", response.errormsg());
+            std::cout << "上传图片失败: " << response.errormsg() << std::endl;
             return -1;
         }
-        DBG("上传图片ID: {}", image_file_id);
+        std::cout << "上传图片ID:" << image_file_id << std::endl;
     }
     // {
     //     //2. 下载图片文件
@@ -136,7 +135,7 @@ int main(int argc, char *argv[])
         api_message::UploadVideoReq request;
         api_message::UploadVideoRsp response;
         request.set_requestid("上传视频请求ID");
-        request.set_sessionid("3kkDjVPfnyAqwCCW0001");
+        request.set_sessionid("ZDaRqSK4FxvLi6Jc0002");
         auto *file_info = request.mutable_fileinfo();
         file_info->set_filemime("mpeg/mp4");
         std::string body;
