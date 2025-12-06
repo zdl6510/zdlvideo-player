@@ -17,7 +17,7 @@ namespace vp_data
     const string VideoData::_key_video_duration = "videoDuration";
     const string VideoData::_key_video_status = "videoStatus";
 
-    void VideoData::insert( Video &video)
+    void VideoData::insert(Video &video)
     {
         try
         {
@@ -40,7 +40,7 @@ namespace vp_data
                 removeVideoFromDB(vid);
                 syncCache(vid);
             }
-            return video;   
+            return video;
         }
         catch (const vp_error::VPException &e)
         {
@@ -242,10 +242,13 @@ namespace vp_data
     // 7. 删除视频信息缓存
     void VideoData::removeVideoFromCache(const std::string &vid)
     {
-        try{
+        try
+        {
             std::string cache_key = getCacheKey(vid);
             _redis.del(cache_key);
-        }catch(const sw::redis::Error &e){
+        }
+        catch (const sw::redis::Error &e)
+        {
             ERR("Remove video from cache failed, reason: {}-{}", vid, e.what());
             throw vp_error::VPException(vp_error::VpError::REDIS_OP_FAILED);
         }
@@ -262,6 +265,38 @@ namespace vp_data
 
         // 3. 发布延迟同步删除消息
         _cache_sync->sync(cache_key);
+    }
+
+    VideoDBData::VideoDBData(odb::transaction &mtx):_mysql(mtx.database())
+    {
+
+    }
+    Video::ptr VideoDBData::get(const std::string &vid)
+    {
+        try{
+            Video::ptr video(_mysql.query_one<Video>(odb::query<Video>::video_id == vid));
+            if (video == nullptr) throw vp_error::VPException(vp_error::VpError::VIDEO_NOT_EXISTS);
+            return video;
+        }catch(const vp_error::VPException &e){
+            ERR("Get video failed, reason: {}-{}", vid, e.what());
+            throw vp_error::VPException(vp_error::VpError::DATABASE_OP_FAILED);
+        }catch(const std::exception &e){
+            ERR("Get video failed, reason: {}-{}", vid, e.what());
+            throw vp_error::VPException(vp_error::VpError::SERVER_INERNAL_ERROR);
+        }
+    }
+    void VideoDBData::set(Video::ptr &video)
+    {
+        auto vid = video->video_id();
+        try{
+            _mysql.update(*video);
+        }catch(const vp_error::VPException &e){
+            ERR("update video failed, reason: {}-{}", vid, e.what());
+            throw vp_error::VPException(vp_error::VpError::DATABASE_OP_FAILED);
+        }catch(const std::exception &e){
+            ERR("update video failed, reason: {}-{}", vid, e.what());
+            throw vp_error::VPException(vp_error::VpError::SERVER_INERNAL_ERROR);
+        }
     }
 
 }

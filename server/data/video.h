@@ -77,4 +77,18 @@ namespace vp_data
         sw::redis::Redis _redis;
         vp_sync::CacheSync::ptr _cache_sync;
     };
+
+
+    class VideoDBData{
+
+        public:
+        using ptr = std::shared_ptr<VideoDBData>;
+
+        VideoDBData(odb::transaction& mtx);
+        Video::ptr get(const std::string& vid);
+        void set(Video::ptr& video);
+
+        private:
+        odb::database& _mysql;
+    };
 }
