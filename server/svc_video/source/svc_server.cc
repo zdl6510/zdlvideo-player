@@ -162,7 +162,6 @@ namespace svc_video
             _reg_settings.service_name, _reg_settings.service_addr);
         // 注册服务
         provider->registry();
-
         auto user_server = std::make_shared<VideoServer>(server, provider);
         return user_server;
     }

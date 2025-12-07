@@ -16,6 +16,8 @@ namespace vp_data{
         using ptr = std::shared_ptr<PermissionRoleData>;
         PermissionRoleData(odb::transaction& mtx, sw::redis::Transaction& rtx, const vp_sync::CacheSync::ptr& sync) : 
         _mysql(mtx.database()), _redis(rtx.redis()), _sync(sync) {}
+        PermissionRoleData(odb::transaction& mtx, sw::redis::Transaction& rtx) : 
+        _mysql(mtx.database()), _redis(rtx.redis()), _sync(nullptr) {}
         // 1. 新增权限操作角色
         void insert( const std::string& url, const RoleType& roles);
         void insert( const std::string& url, const std::vector<RoleType>& roles);

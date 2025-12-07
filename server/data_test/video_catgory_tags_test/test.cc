@@ -1,5 +1,4 @@
 #include <video_catgory_tag.h>
-#include <cache_sync.h>
 
 int main()
 {

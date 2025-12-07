@@ -9,7 +9,7 @@ namespace vp_data
     ;
     const std::string SessionData::_field_user_id = "userId";
 
-    SessionData::SessionData(odb::transaction &mtx, sw::redis::Transaction &rtx, vp_sync::CacheSync::ptr &sync)
+    SessionData::SessionData(odb::transaction &mtx, sw::redis::Transaction &rtx, const vp_sync::CacheSync::ptr &sync)
         : _db(mtx.database()), _redis(rtx.redis()), _sync(sync)
     {
     }

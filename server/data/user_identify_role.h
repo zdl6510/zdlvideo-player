@@ -25,6 +25,8 @@ namespace vp_data{
         using ptr = std::shared_ptr<UserIdentifyRoleData>;
         UserIdentifyRoleData(odb::transaction& mtx, sw::redis::Transaction& rtx, const vp_sync::CacheSync::ptr& sync):
             _mysql(mtx.database()), _redis(rtx.redis()), _sync(sync) {}
+            UserIdentifyRoleData(odb::transaction& mtx, sw::redis::Transaction& rtx):
+            _mysql(mtx.database()), _redis(rtx.redis()), _sync(nullptr) {}
         // 1. 新增用户身份角色关联信息
         void insert(UserIdentifyRole& uir);
         void insert(const std::string& uid, const IdentifyType& itype, const RoleType& rtype);
