@@ -183,7 +183,12 @@ namespace vp_data
                 // 如果用户提供的缓存key 不存在就需要进行任何的操作，直接退出
                 bool ret = _redis.exists(key);
                 if (!ret)
-                    break;
+                {
+                    auto uc = getCountFromDb(uid);
+                    if (uc){
+                        insertToCache(uid, uc);
+                    }
+                }
                 // 开始更新
                 _tran.hincrby(key, ckey, count);
                 _tran.exec();

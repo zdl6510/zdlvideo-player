@@ -117,6 +117,7 @@ namespace svc_transcode
             // 8. 将 m3u8文件的存储路径 更新到文件源信息中 （并修改文件 mime）
             file->set_path(*m3u8_remote_path);
             file->set_mime("application/x-mpegURL");
+            file->set_size(std::filesystem::file_size(m3u8_path));
             _svc_data->setFile(file);
             // 9. 修改视频源信息 转码中-》审核中
             video_info->set_status(vp_data::VideoStatus::AUDITING);

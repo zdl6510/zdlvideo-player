@@ -12,9 +12,9 @@ namespace vp_data
         if (count)
             return count;
         count = getVideoCountFromDB(vid);
-        if (!count)
-        {
-            ERR("Video count do not exist, vid: {}", vid);
+        if (count){
+            insertVideoCountToCache(vid, count);
+            syncCache(vid);
         }
         return count;
     }
@@ -119,9 +119,7 @@ namespace vp_data
                     vc->like_count += count;
                     std::unordered_map<std::string, std::string> count_info;
                     count_info[_key_play_count] = std::to_string(vc->play_count);
-                    ;
                     count_info[_key_like_count] = std::to_string(vc->like_count);
-                    ;
                     // 6. 启动事务
                     _rtx.hmset(key, count_info.begin(), count_info.end()).exec();
                     // 数据添加到缓存之后 不要忘记 发布延迟同步消息

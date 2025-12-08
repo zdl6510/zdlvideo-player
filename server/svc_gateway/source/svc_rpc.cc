@@ -1203,7 +1203,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1214,7 +1214,11 @@ namespace svc_gateway
                 brpc::ClosureGuard done_guard(done);
                 std::unique_ptr<brpc::Controller> ctnl_guard(ctnl);
                 if (ctnl->Failed()){
-                    ERR("newVideo failed!");
+                    ERR("newVideo RPC call failed! request_id={}, service_name={}, error={}, timeout_ms={}",
+        request->requestid(),  // 请求ID，方便关联客户端
+        _video_svc_name,        // 目标服务名，确认是否正确
+        ctnl->ErrorText(),     // brpc 详细错误描述（核心！）
+        ctnl->timeout_ms());   // 超时时间，判断是否超时
                     err_response(vp_error::VpError::RPC_REQUEST_FAILED);
                 } });
 
@@ -1225,7 +1229,7 @@ namespace svc_gateway
         catch (const vp_error::VPException &e)
         {
             brpc::ClosureGuard done_guard(done);
-            ERR("sessionLogin exception : {}", e.what());
+            ERR("newVideo exception : {}", e.what());
             err_response(e.errCode());
         }
     }
@@ -1252,7 +1256,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1301,7 +1305,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1351,7 +1355,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1400,7 +1404,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1449,7 +1453,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1498,7 +1502,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1547,7 +1551,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1596,7 +1600,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1645,7 +1649,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1694,7 +1698,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1743,7 +1747,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1792,7 +1796,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1841,7 +1845,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1890,7 +1894,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
@@ -1939,7 +1943,7 @@ namespace svc_gateway
             // 3. 进行客户端请求
             _svc_data->judgePermission(ssid, url);
             // 4. 获取服务信道 箱子服务转发请求
-            auto channel = _channels->getNode(_user_svc_name);
+            auto channel = _channels->getNode(_video_svc_name);
             if (!channel)
             {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);

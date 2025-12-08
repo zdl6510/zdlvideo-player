@@ -49,6 +49,11 @@ namespace svc_gateway
             WRN("用户权限不足： {}-{}", session_id, url);
             throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
         }
+        catch (const vp_error::VPException &e)
+        {
+            ERR("judgePermission error: {}", e.what());
+            throw;
+        }
         catch (const std::exception &e)
         {
             ERR("judgePermission error: {}", e.what());

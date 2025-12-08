@@ -61,7 +61,7 @@ int main(int argc, char *argv[])
         api_message::UploadImageReq request;
         api_message::UploadImageRsp response;
         request.set_requestid("上传图片请求ID");
-        request.set_sessionid("ZDaRqSK4FxvLi6Jc0002");
+        request.set_sessionid("l8jEKZthNezWm8Qw0005");
         auto *file_info = request.mutable_fileinfo();
         file_info->set_filemime("image/jpeg");
         std::string body;
@@ -135,7 +135,7 @@ int main(int argc, char *argv[])
         api_message::UploadVideoReq request;
         api_message::UploadVideoRsp response;
         request.set_requestid("上传视频请求ID");
-        request.set_sessionid("ZDaRqSK4FxvLi6Jc0002");
+        request.set_sessionid("l8jEKZthNezWm8Qw0005");
         auto *file_info = request.mutable_fileinfo();
         file_info->set_filemime("mpeg/mp4");
         std::string body;

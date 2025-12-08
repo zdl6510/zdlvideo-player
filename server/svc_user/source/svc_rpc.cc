@@ -523,7 +523,6 @@ namespace svc_user
         // 2. 提取请求要素请求id 会话id  管理员信息
 
         auto &rid = request->requestid();
-
         auto &ssid = request->sessionid();
         auto admin_info = request->userinfo();
         try

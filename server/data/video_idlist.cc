@@ -389,10 +389,12 @@ namespace vp_data
             }
 
             // 添加缓存
+            if (video_info.size()){
             _redis.zadd(key, video_info.begin(), video_info.end());
             // 添加缓存过期时间
             // auto key_ = biteutil::Random::code();
             _redis.expire(key, _expire_time + biteutil::Random::number(0, _expire_time));
+            }
         }
         catch (const sw::redis::Error &e)
         {
@@ -413,10 +415,12 @@ namespace vp_data
             }
 
             // 添加缓存
+            if (video_info.size()){
             _redis.zadd(key, video_info.begin(), video_info.end());
             // 添加缓存过期时间
             // auto key_ = biteutil::Random::code();
             _redis.expire(key, _expire_time + biteutil::Random::number(0, _expire_time));
+            }
         }
         catch (const sw::redis::Error &e)
         {
@@ -437,10 +441,12 @@ namespace vp_data
             }
 
             // 添加缓存
+            if (video_info.size()){
             _redis.zadd(key, video_info.begin(), video_info.end());
             // 添加缓存过期时间
             // auto key_ = biteutil::Random::code();
             _redis.expire(key, _expire_time + biteutil::Random::number(0, _expire_time));
+            }
         }
         catch (const sw::redis::Error &e)
         {
@@ -458,12 +464,13 @@ namespace vp_data
             {
                 video_info[l.video_id] = static_cast<size_t>(l.order_field);
             }
-
+            if (video_info.size()){
             // 添加缓存
             _redis.zadd(key, video_info.begin(), video_info.end());
             // 添加缓存过期时间
             // auto key_ = biteutil::Random::code();
             _redis.expire(key, _expire_time + biteutil::Random::number(0, _expire_time));
+            }
         }
         catch (const sw::redis::Error &e)
         {
