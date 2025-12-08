@@ -12,7 +12,7 @@ namespace svc_gateway
     public:
         using ptr = std::shared_ptr<GateWayServer>;
         GateWayServer(const std::shared_ptr<brpc::Server> &server) :_server(server) {}
-
+        void start(){ _server->RunUntilAskedToQuit();}
     private:
         // 在gateway服务器中不粗要保留其他多余的对象，只需要保留可以发现服务器的etcd对象
         std::shared_ptr<brpc::Server> _server;

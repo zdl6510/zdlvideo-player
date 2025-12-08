@@ -46,6 +46,7 @@ namespace svc_gateway
                     return ;
                 }
             }
+            WRN("用户权限不足： {}-{}", session_id, url);
             throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
         }
         catch (const std::exception &e)

@@ -466,6 +466,11 @@ namespace svc_user
                 throw vp_error::VPException(vp_error::VpError::USER_ALREADY_FOLLOWING);
             }
             fd.insert(*cur_uid, uid);
+
+            // 同时要更新缓存中关注数
+            vp_data::UserCountData ucd(mtx, rtx);
+            ucd.updataFollowedCount(*cur_uid, 1);
+            ucd.updataFollowerCount(uid, 1);
             mtx.commit();
         }
         catch (const vp_error::VPException &e)
@@ -507,6 +512,9 @@ namespace svc_user
                 throw vp_error::VPException(vp_error::VpError::USER_NOT_FOLLOWING);
             }
             fd.remove(*cur_uid, uid);
+            vp_data::UserCountData ucd(mtx, rtx);
+            ucd.updataFollowedCount(*cur_uid, -1);
+            ucd.updataFollowerCount(uid, -1);
             mtx.commit();
         }
         catch (const vp_error::VPException &e)
