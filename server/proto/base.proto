@@ -79,6 +79,7 @@ message UserInfo{
     optional string userMemo = 11;
     optional string userCtime  = 12;
     optional string avatarFileId = 13;
+    optional string email = 14;
 };
 // 管理员信息结构
 message AdminInfo{

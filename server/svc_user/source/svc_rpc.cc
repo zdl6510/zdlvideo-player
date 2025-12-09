@@ -428,6 +428,8 @@ namespace svc_user
             user_info->set_userctime(boost::posix_time::to_simple_string(user->user->register_time()));
             if (user->user->avatar_id())
                 user_info->set_avatarfileid(*user->user->avatar_id());
+
+            user_info->set_email(user->user->email());
             //
         }
         catch (const vp_error::VPException &e)
