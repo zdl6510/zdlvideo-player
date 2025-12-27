@@ -114,7 +114,7 @@ background-color:transparent;
        <set>Qt::AlignmentFlag::AlignCenter</set>
       </property>
      </widget>
-     <widget class="QLineEdit" name="phoneLabel">
+     <widget class="QLineEdit" name="emailLabel">
       <property name="geometry">
        <rect>
         <x>348</x>
@@ -124,13 +124,13 @@ background-color:transparent;
        </rect>
       </property>
       <property name="styleSheet">
-       <string notr="true">#phoneLabel{
+       <string notr="true">#emailLabel{
 border:none;
 background-color:transparent;
 }</string>
       </property>
       <property name="text">
-       <string>18612345678</string>
+       <string>jtsws34@qq.com</string>
       </property>
       <property name="alignment">
        <set>Qt::AlignmentFlag::AlignCenter</set>

@@ -236,8 +236,13 @@ void Login::setRegularInput()
     ui->emailNum->setValidator(validator);
 
     // 验证码设置限制
-    auto intValidator = new QIntValidator(0, 999999, ui->authCode);
-    ui->authCode->setValidator(intValidator);
+    // auto intValidator = new QIntValidator(0, 999999, ui->authCode);
+    // ui->authCode->setValidator(intValidator);
+    QRegularExpression regExp1(R"([0-9A-Za-z]{0,4})");
+    // 2. 创建正则校验器，父对象设为ui->authCode（利用Qt父子机制自动释放内存）
+    auto codeValidator = new QRegularExpressionValidator(regExp1, ui->authCode);
+    // 3. 设置校验器到输入框
+    ui->authCode->setValidator(codeValidator);
     ui->authCode->setMaxLength(6);
 
     ui->passwdNum->setEchoMode(QLineEdit::Password);

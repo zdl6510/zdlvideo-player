@@ -76,10 +76,11 @@ void MyselfWidget::getMyselfInfo()
         // 先获取当前用户的个人信息
         dataCenter->getMyselfInfoAsync();
 
-    }else{
-        // 用户信息之前已经获取了，需要更新界面的数据
-        getMyselfInfoDone();
     }
+    else
+    // 用户信息之前已经获取了，需要更新界面的数据
+    getMyselfInfoDone();
+
 }
 
 void MyselfWidget::loadMyself()
@@ -90,7 +91,7 @@ void MyselfWidget::loadMyself()
     // 加载个人视频
     getUserVideoList("", 1);
 
-    // 切换个个人模式，即允许用户修改头像
+    // 切换个人模式，即允许用户修改头像
     ui->avatarbtn->changeMode(true);
     ui->avatarbtn->setEnabled(true);
 

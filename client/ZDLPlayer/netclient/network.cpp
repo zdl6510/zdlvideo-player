@@ -13,6 +13,11 @@ NetClient::NetClient(model::DataCenter *DataCenter):
 {
 }
 
+void NetClient::setHTTPURL(const QString &http_url)
+{
+    HTTP_URL = http_url;
+}
+
 /*
  * 请求 url post
  * {
@@ -773,7 +778,7 @@ void NetClient::getAuthcode(const QString &email)
     QJsonObject reqBody;
 
     reqBody["sessionId"] = dataCenter->getLoginSessionId();
-    reqBody["emial"] = email;
+    reqBody["email"] = email;
 
     // 2. 发送请求
     auto httpReply = sendHttpRequest("/HttpService/getCode", reqBody);

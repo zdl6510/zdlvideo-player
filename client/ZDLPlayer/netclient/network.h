@@ -17,6 +17,8 @@ class NetClient : public QObject
     Q_OBJECT
 public:
     NetClient(model::DataCenter* dataCenter);
+
+    void setHTTPURL(const QString& HTTP_URL);
     // 给服务器发送hello的请求， 服务器响应 world的结果
     void hello();
     void ping();
@@ -106,7 +108,7 @@ private:
     QJsonObject handleHttpResponse(QNetworkReply* httpReply, bool& ok, QString& resaon);
 
 private:
-    const QString HTTP_URL = "http://127.0.0.1:8000"; //默认使用本地回环id端口号设置为8000
+    QString HTTP_URL = "http://127.0.0.1:8000"; //默认使用本地回环id端口号设置为8000
     QNetworkAccessManager httpClient;
     model::DataCenter* dataCenter;
 signals:

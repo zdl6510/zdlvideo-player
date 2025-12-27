@@ -18,7 +18,7 @@ public:
     explicit EditUserDialog(QWidget *parent, const QString& text , model::AdminInfo& adminInfo);
     ~EditUserDialog();
     bool getCommitResult() const;
-    void setPhoneEditReadOnly(bool isReadOnly);
+    void setEmailEditReadOnly(bool isReadOnly);
 private:
     Ui::EditUserDialog *ui;
     model::AdminInfo& adminInfo;

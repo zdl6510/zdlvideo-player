@@ -123,7 +123,7 @@ void RoleTableItem::onEditBtnClicked()
     }
     //从 roleTaleItem中提取信息
     auto editUserDlg = new EditUserDialog(nullptr, "编辑后台用户", adminInfo);
-    editUserDlg->setPhoneEditReadOnly(true);
+    editUserDlg->setEmailEditReadOnly(true);
     editUserDlg->exec();
     // 检测如果用户点击了提交按钮，向服务器发送编辑用户请求
     if (editUserDlg->getCommitResult()){

@@ -19,8 +19,8 @@ EditUserDialog::EditUserDialog(QWidget *parent, const QString& text, model::Admi
                                                  (zdlplayer->height() - ui->content->height()) / 2)));
     this->move(zdlplayer->mapToGlobal(QPoint(0, 0)));
 
-    // 对手机记号进行限制
-    QRegularExpression regexp("^1\\d{10}$");
+    // 对邮箱进行限制
+    QRegularExpression regexp(R"([a-zA-Z0-9._%*-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$)");
     QValidator* validator = new QRegularExpressionValidator(regexp, this);
     ui->emailEdit->setValidator(validator);
 
@@ -76,6 +76,11 @@ bool EditUserDialog::getCommitResult() const
 
 void EditUserDialog::onSubmitBtnClicked()
 {
+    //验证邮箱的格式是否正确
+    if (!ui->emailEdit->hasAcceptableInput()){
+        Toast::showMessage("管理员邮箱格式错误！");
+        return ;
+    }
     // 当用户点击提交时，将新增或编辑的管理员信息收集 adminInfo
     adminInfo.email = ui->emailEdit->text();
 
@@ -107,7 +112,7 @@ void EditUserDialog::onCancelBtnClicked()
     close();
 }
 
-void EditUserDialog::setPhoneEditReadOnly(bool isReadOnly)
+void EditUserDialog::setEmailEditReadOnly(bool isReadOnly)
 {
     ui->emailEdit->setReadOnly(isReadOnly);
 }

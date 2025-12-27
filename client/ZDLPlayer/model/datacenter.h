@@ -73,7 +73,7 @@ private:
     // 当前客户端登录的服务器对应的当前的登录会话Id
     QString loginSessionId = "";
     VideoList* videoListPtr = nullptr;
-    const QString serviceUrl = "http://127.0.0.1:8000";
+    QString serviceUrl;
     network::NetClient httpClient;
 
     // 弹幕信息

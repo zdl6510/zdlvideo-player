@@ -118,7 +118,7 @@ font-weight:900;</string>
         <string>*</string>
        </property>
       </widget>
-      <widget class="QLabel" name="phoneLabel">
+      <widget class="QLabel" name="emailLabel">
        <property name="geometry">
         <rect>
          <x>38</x>
@@ -128,16 +128,16 @@ font-weight:900;</string>
         </rect>
        </property>
        <property name="styleSheet">
-        <string notr="true">#phoneLabel{
+        <string notr="true">#emailLabel{
 line-height:19px;
 font-weight:900;
 }</string>
        </property>
        <property name="text">
-        <string>用户手机号</string>
+        <string>用户邮箱</string>
        </property>
       </widget>
-      <widget class="QLineEdit" name="phoneEdit">
+      <widget class="QLineEdit" name="emailEdit">
        <property name="geometry">
         <rect>
          <x>122</x>
@@ -147,7 +147,7 @@ font-weight:900;
         </rect>
        </property>
        <property name="styleSheet">
-        <string notr="true">#phoneEdit{
+        <string notr="true">#emailEdit{
 background-color:rgb(247, 247, 247);
 border:none;
 border-radius:8px;
@@ -158,7 +158,7 @@ placeholder-text-color:#999999;
 }</string>
        </property>
        <property name="placeholderText">
-        <string>请输入用户手机号</string>
+        <string>请输入用户邮箱</string>
        </property>
       </widget>
       <widget class="QLabel" name="startLabel2">

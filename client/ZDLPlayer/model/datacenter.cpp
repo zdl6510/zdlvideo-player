@@ -1,3 +1,5 @@
+
+#include <qsettings.h>
 #include "datacenter.h"
 #include <QDir>
 #include "../netclient/network.h"
@@ -137,6 +139,20 @@ void DataCenter::loadDataFile()
         myselfInfo->identityType.append(identityTypeArray[i].toInt());
     }
 
+
+    // 加载服务器的IP地址和端口号
+    QDir dir(QDir::currentPath());
+    auto configPath = dir.absolutePath();
+    configPath += "/config.ini";
+    //读取ini文件中的信息
+    LOG() << "configPath : " << configPath;
+    QSettings config(configPath, QSettings::IniFormat);;
+    config.beginGroup("server");// 进入server节
+    serviceUrl += "http://";
+    serviceUrl += config.value("serverIp").toString(); // 获取服务器的IP并且
+    serviceUrl += ":";
+    serviceUrl += config.value("serverPort").toString(); // 读取端口号进行拼接
+    LOG() << serviceUrl;
 }
 
 void model::DataCenter::setSessionId(const QString sessionId)
@@ -410,6 +426,7 @@ void DataCenter::loadBarrageAsync(const QString &videoId, const BarrageInfo &bar
 
 void model::DataCenter::getMyselfInfoAsync()
 {
+    // 获取到自己的
     httpClient.getUserInfo("");
 }
 
@@ -582,6 +599,7 @@ DataCenter::DataCenter(QObject *parent)
 {
     // 将文件中的数据读取到 datacenter
     loadDataFile();
+    httpClient.setHTTPURL(serviceUrl);
 }
 
 }

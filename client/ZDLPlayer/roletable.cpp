@@ -12,9 +12,9 @@ RoleTable::RoleTable(QWidget *parent)
     ui->userStatus->addItem("禁用");
     ui->userStatus->setCurrentIndex(0);
 
-    // 限制编辑框只能输入的格式是手机号码
+    // 限制编辑框只能输入的格式是邮箱
     //! 正则表达式
-    QRegularExpression refExp("^1\\d{10}$");
+    QRegularExpression refExp(R"([a-zA-Z0-9._%*-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$)");
     auto validator = new QRegularExpressionValidator(refExp, this);
     ui->email->setValidator(validator);
 
@@ -97,7 +97,7 @@ void RoleTable::onInsertBtnClicked()
 {
     model::AdminInfo adminInfo;
     auto editUserDialog = new EditUserDialog(nullptr, "新增后台用户", adminInfo);
-    editUserDialog->setPhoneEditReadOnly(false);
+    editUserDialog->setEmailEditReadOnly(false);
     editUserDialog->exec();
     if (editUserDialog->getCommitResult()){
         // 如果用户点击了提交, 向服务器发送新增管理员请求
@@ -158,14 +158,14 @@ void RoleTable::getAdminList(int page)
     auto datacenter = model::DataCenter::getInstance();
     auto adminList = datacenter->getAdminList();
     adminList->adminInfos.clear();
-    // 如果手机号不为空优先按照手机号查找
-    QString phoneNumber = ui->email->text();
-    if (phoneNumber.isEmpty() == false){
-        if (phoneNumber.size() != 11){
+    // 如果邮箱不为空优先按照邮箱查找
+    QString emailNumber = ui->email->text();
+    if (emailNumber.isEmpty() == false){
+        if (!ui->email->hasSelectedText()){
             Toast::showMessage("输入的手机号有误，请重新输入!");
             return ;
         }
-        datacenter->getAdminInfoByEmailAsync(phoneNumber);
+        datacenter->getAdminInfoByEmailAsync(emailNumber);
     }else{
         // 通过状态来筛选管理员信息
         model::AdminStatus adminStatus = static_cast<model::AdminStatus>(ui->userStatus->currentIndex());
