@@ -389,7 +389,7 @@ namespace svc_user
             // 获取基础信息
             string dst_uid;
             UserData ud(mtx, rtx, _cache_sync);
-            if (uid)
+            if (uid && (*uid).size())
                 dst_uid = *uid;
             else
                 dst_uid = *cur_uid;
