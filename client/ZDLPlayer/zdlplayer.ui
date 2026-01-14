@@ -303,6 +303,9 @@
               <property name="text">
                <string/>
               </property>
+              <property name="pixmap">
+               <pixmap resource="imageRes.qrc">:/images/homePage/logo.png</pixmap>
+              </property>
              </widget>
             </item>
            </layout>
@@ -576,6 +579,8 @@
    <container>1</container>
   </customwidget>
  </customwidgets>
- <resources/>
+ <resources>
+  <include location="imageRes.qrc"/>
+ </resources>
  <connections/>
 </ui>

@@ -256,7 +256,7 @@ void MyselfWidget::initUi()
 {
     ui->attentionBtn->hide();
     login = new Login();
-
+    ui->layout->setAlignment(Qt::AlignTop | Qt::AlignLeft);;
 #ifndef TEST_UI
 
     //往视屏区域添加 videoBox
@@ -385,7 +385,6 @@ void MyselfWidget::getUserVideoList(const QString &userId, int pageIndex)
     datacenter->getUserVideoListAsync(userId, pageIndex, "mypage");
 
     // pageIndex + 1， 在获取下一页视频的时候就可以直接使用videoList中的 pageindex
-
     userVideoList->setPageIndex(pageIndex + 1);
 }
 

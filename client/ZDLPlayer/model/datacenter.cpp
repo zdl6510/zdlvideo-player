@@ -210,6 +210,7 @@ void model::DataCenter::setUserVideoList(const QJsonObject &videoListJson)
 {
     getUserVideoList();
     // 解析视频的信息
+    LOG() << videoListJson;
     QJsonArray videoListArray = videoListJson["videoList"].toArray();
     for (int i = 0; i < videoListArray.size(); i++)
     {

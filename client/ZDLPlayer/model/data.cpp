@@ -195,12 +195,14 @@ void UserInfo::loadUserInfo(const QJsonObject &userInfoJson)
     email = userInfoJson["email"].toString();
     nickName = userInfoJson["nickname"].toString();
     auto roleTypeArray = userInfoJson["roleType"].toArray();
-    for (int i = 0; i < roleTypeArray.size(); i++)
+    roleType.clear();
+        for (int i = 0; i < roleTypeArray.size(); i++)
     {
         roleType.append(roleTypeArray[i].toInt());
     }
     // 角色类型， 普通用户， 普通管理员， 超级管理员， 临时用户
     auto identityTypeArray = userInfoJson["identifyType"].toArray();
+    identityType.clear();
     for (int i = 0; i < identityTypeArray.size(); i++)
     {
         identityType.append(identityTypeArray[i].toInt());
@@ -245,7 +247,9 @@ void UserInfo::buildTempUserInfo()
     email = 0;
     nickName = "临时用户";
     // roleType.append(TempUser);    // 角色类型， 普通用户， 普通管理员， 超级管理员， 临时用户
+    roleType.clear();
     roleType.append(TempUser);
+    identityType.clear();
     identityType.append(CUser); // 身份类型： B端用户 C端用户
     likeCount = 0;  // 点赞量
     playCount = 0;  //播放量

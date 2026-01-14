@@ -40,6 +40,12 @@ private slots:
     void initVideo();
     // 置顶按钮点击
     void onTopBtnClicked();
+
+    // 文本为标签的分类点击之后
+    void onKindsBtnClicked();
+
+    // 文本为标签的按钮点击之后
+    void onTagsBtnClicked();
     // 刷新按钮点击
     void onReafreshBtnClickde();
     // 获取所有视频的槽函数

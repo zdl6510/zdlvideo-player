@@ -24,11 +24,11 @@ private:
     Ui::ModifyMyselfDialog *ui;
     QString newPasswd;
 private:
-    const QString hidePhoneNum(const QString& phoneNum){
-        if (phoneNum.isEmpty() || phoneNum.length() < 11){
-            return phoneNum;
+    const QString hidEmailNum(const QString& emailnum){
+        if (emailnum.isEmpty() || emailnum.length() < 11){
+            return emailnum;
         }
-        return phoneNum.left(3) + "****" + phoneNum.right(4);
+        return emailnum.left(3) + "****" + emailnum.right(4);
     }
 };
 

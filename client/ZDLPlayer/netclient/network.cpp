@@ -289,7 +289,7 @@ void NetClient::downLoadPhoto(const QString &photoFileId)
     queryString += "requestId=";
     queryString += makeRquestID();
     queryString += "&";
-    queryString += "sessionId";
+    queryString += "sessionId=";
     queryString += dataCenter->getLoginSessionId();
     queryString += "&";
     queryString += "fileId=";
@@ -559,11 +559,12 @@ void NetClient::getUserInfo(const QString &userId)
     QJsonObject reqBody;
 
     reqBody["sessionId"] = dataCenter->getLoginSessionId();
-    reqBody["userId"] = userId;
+
     if (userId.isEmpty()){
-        LOG() << "获取当前用户的信息";
+       // 获取的是他人的用户信息
+        reqBody["userId"] = userId;
     }else{
-        LOG() << "获取其他用户的信息";
+        // 获取的是自己的用户信息
     }
     // 2. 发送请求
     auto httpReply = sendHttpRequest("/HttpService/getUserInfo", reqBody);
@@ -662,6 +663,7 @@ void NetClient::getUserVideoList(const QString &userId, int pageIndex ,const QSt
             return ;
         }
         // 将个人信息保存在 datacenter中
+        LOG() << replyObj;
         auto resultJson = replyObj["result"].toObject();
         if ("mypage" == whichPage){
             dataCenter->setUserVideoList(resultJson);

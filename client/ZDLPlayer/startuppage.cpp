@@ -11,7 +11,7 @@ startupPage::startupPage(QDialog *parent)
     // 显示图像
     QLabel* imageLabel = new QLabel(this);
     imageLabel->setPixmap(QPixmap(":/images/startupPage/biteshipin.png"));
-    imageLabel->move(524, 374);
+    imageLabel->move(0, 0);
     initSlots();
 
 }

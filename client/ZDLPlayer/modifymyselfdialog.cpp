@@ -12,7 +12,7 @@ ModifyMyselfDialog::ModifyMyselfDialog(QWidget *parent)
     // 加载用户邮箱和昵称到界面设计
     auto datacenter = model::DataCenter::getInstance();
     auto myselfInfo = datacenter->getMyselfInfo();
-    ui->emialNumLabel->setText(hidePhoneNum(myselfInfo->email));
+    ui->emialNumLabel->setText(hidEmailNum(myselfInfo->email));
     ui->nickNameEdit->setText(myselfInfo->nickName);
 
     // 绑定按钮中的槽函数

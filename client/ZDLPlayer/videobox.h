@@ -43,7 +43,7 @@ private:
         return retString;
     }
 
-    // 涉资视频封面
+    // 设置视频封面
     void setVideoImage(const QString& photoFileId);
 
     // 重写painEvent事件, 避免图片平铺重叠显示

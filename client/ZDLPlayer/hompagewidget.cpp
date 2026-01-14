@@ -26,10 +26,11 @@ void HomPageWidget::initKindAndTag()
     auto datacenter = model::DataCenter::getInstance();
     auto kindAndTags = datacenter->getKindAndTagClassPtr();
     auto kinds = kindAndTags->getAllKinds();
-
     // 先来创建分类按钮
     QPushButton* kindBtn = kindBtn = buildSelectBtn(ui->classifys, "#3eceff", "分类");
+    kindBtn->setObjectName("kindBtn");
     ui->classifyHLayout->addWidget(kindBtn);
+    connect(kindBtn, &QPushButton::clicked, this, &HomPageWidget::onKindsBtnClicked);
     // 具体的分类按钮
     for (auto& kind : kinds)
     {
@@ -43,20 +44,7 @@ void HomPageWidget::initKindAndTag()
         });
     }
     ui->classifyHLayout->setSpacing(8);
-    // 分类和该分类下所有标签映射
-    auto tags = kindAndTags->getTagsByKind(kinds[0]).keys();
-    // tags = {
-    // {"历史", {"中国史", "世界史", "历史人物", "艺术", "文化", "奇闻"}},
-    // {"美食", {"美食测评", "美食制作", "美食攻略", "美食记录", "探店", "水果", "海鲜"}},
-    // {"游戏", {"游戏攻略", "单机游戏", "电子竞技", "手机游戏", "网络游戏", "游戏赛事","桌游棋牌"}},
-    // {"科技", {"数码", "软件应用", "智能家居", "手机", "电脑", "人工智能", "基础设施"}},
-    // {"运动", {"篮球", "足球", "乒乓球", "羽毛球", "健身", "竞技体育", "运动装备"}},
-    //  {"动物", {"喵星人", "汪星人", "宠物知识", "动物资讯", "野生动物", "动物世界", "萌宠"}},
-    // {"旅行", {"旅游攻略", "旅行Vlog", "自驾游", "交通", "环球旅行", "露营", "野外生存"}},
-    // {"电影", {"电影解说", "电影推荐", "电影剪辑", "搞笑", "吐槽", "悬疑", "经典"}}};
 
-    //  创建分类后的所有标签
-     resetTags(tags);
 }
 
 QPushButton* HomPageWidget::buildSelectBtn(QWidget *parent, const QString &color, const QString &text)
@@ -73,8 +61,9 @@ void HomPageWidget::resetTags(const QList<QString> &tags)
 {
     // 创建标签的说明
     auto tag = buildSelectBtn(ui->labels, "#666666", "标签");
+    tag->setObjectName("tagBtn");
     ui->labelHLayout->addWidget(tag);
-
+    connect(tag, &QPushButton::clicked, this, &HomPageWidget::onTagsBtnClicked);
     // 创建具体的每一个标签
     for (auto& tagText : tags)
     {
@@ -233,10 +222,69 @@ void HomPageWidget::initVideo()
 
 void HomPageWidget::onTopBtnClicked()
 {
-    //将垂直滚动条设置到最开始
     ui->videoScroll->verticalScrollBar()->setValue(0);
-
 }
+
+void HomPageWidget::onKindsBtnClicked()
+{
+    // 只展示分类按钮不展示的标签按钮，将所有的标签按钮删除掉
+    auto tagsBtn = ui->labels->findChildren<QPushButton*>();
+    for (auto tagBtn : tagsBtn){
+        ui->labelHLayout->removeWidget(tagBtn);
+        delete tagBtn;
+    }
+    // 先清空界面上的旧视频
+    clearLayoutVideos();
+    // 将所有的分类按钮样式设置为未点击的样式
+    QList<QPushButton*> kindBtns = ui->classifys->findChildren<QPushButton*>();
+    for (auto& kindBtn : kindBtns){
+        kindBtn->setStyleSheet("color : #222222;");
+    }
+    // 让文本为分类的按钮高亮
+    QPushButton* kind = ui->classifys->findChild<QPushButton*>("kindBtn");
+    kind->setStyleSheet("color : #3eceff;"
+                        "background-color : #f1fdff");
+    // 分类按钮点击获取所有的视频列表
+    curKind = "";
+    curTag = "";
+    videoListStyle = AllStyle;
+    auto dataCenter = model::DataCenter::getInstance();
+    dataCenter->getAllVideoListAsync();
+}
+
+void HomPageWidget::onTagsBtnClicked()
+{
+    // 文本为标签的按钮被点击之后，获取该标签下的所有视频列表
+    // 先清空这个界面的视频
+    clearLayoutVideos();
+
+
+    // 重置所有的标签按钮的样式
+    if (auto tagBtns = ui->labels->findChildren<QPushButton*>(); tagBtns.size()){
+    for (auto& tagBtn : tagBtns){
+        tagBtn->setStyleSheet("color:#666666");
+    }
+    auto tag = ui->labels->findChild<QPushButton*>("tagBtn");
+    tag->setStyleSheet("background-color: #f1fdff;"
+                       "color : #3eceff");
+    }
+
+    // 接下来获取到当前所有的标签视频
+    curTag = "";
+    videoListStyle = TagStyle;
+    // 获取到数据中心的示例
+    auto datacenter = model::DataCenter::getInstance();
+    // 获取到当前的tagid
+    auto kindAndTag = datacenter->getKindAndTagClassPtr();
+    // 通过函数的指针指标获取到当前的页面的kindid
+    auto kindid = kindAndTag->getKindId(curKind);
+    // 现在可以在数据中心获取到当前的视频列表
+    datacenter->getAllVideolistInKindAsync(kindid);
+}
+
+
+
+
 
 void HomPageWidget::onReafreshBtnClickde()
 {
@@ -324,6 +372,27 @@ void HomPageWidget::onSearchVideoList(const QString& searchText)
     // 清空界面上的旧数据
     clearLayoutVideos();
 
+    // 清空所有的分类和标签的标记
+    curKind = "";
+    curTag = "";
+
+    // 重置所有分类按钮的状态，并选中文本为分类的按钮
+    QList<QPushButton*> kindBtns = ui->classifys->findChildren<QPushButton*>();
+    for (auto& kindBtn : kindBtns){
+        kindBtn->setStyleSheet("color : #222222;");
+    }
+    auto kind = ui->classifys->findChild<QPushButton*>("kindBtn");
+    kind->setStyleSheet("background-color: #f1fdff;"
+                        "color : #3eceff");
+    // 重置所有标签按状态，并选中文本为标签的按钮
+    if (auto tagBtns = ui->labels->findChildren<QPushButton*>(); tagBtns.size()){
+        for (auto& tagBtn : tagBtns){
+        tagBtn->setStyleSheet("color:#666666");
+    }
+    auto tag = ui->labels->findChild<QPushButton*>("tagBtn");
+    tag->setStyleSheet("background-color: #f1fdff;"
+                        "color : #3eceff");
+    }
     // 向服务器获取搜索视频的列表
     videoListStyle = SearchStyle;
     auto datacenter = model::DataCenter::getInstance();
