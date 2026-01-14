@@ -356,7 +356,7 @@ namespace svc_video
         auto &rid = request->requestid();
         vp_error::VpError res_status_code = vp_error::VpError::SUCCESS;
         std::string ssid = request->sessionid();
-        auto pageIndex = request->pageindex();
+        auto pageIndex = request->pageindex() - 1;
         auto pageCount = request->pagecount();
         auto lastVideoId = request->lastvideoid();
         std::optional<std::string> uid;
