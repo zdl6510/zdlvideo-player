@@ -977,7 +977,7 @@ QHttpServerResponse HttpServer::getUserInfo(const QHttpServerRequest &request)
     if(userId.isEmpty()){
         // 当前用户个人信息
         userInfoJson["userId"] = "100001";             // 用户id
-        userInfoJson["phoneNum"] = "19183751812";      // 用户手机号
+        userInfoJson["email"] = "jtsws34@qq.com";      // 用户手机号
         userInfoJson["nickname"] = "张三";             // 用户昵称
         // 角色类型：0-未知用户  1-超级管理员  2-普通管理员  3-普通用户  4-临时用户
         QJsonArray roleTyleArray;
@@ -1000,7 +1000,7 @@ QHttpServerResponse HttpServer::getUserInfo(const QHttpServerRequest &request)
     }else{
         // 其他用户个人信息
         userInfoJson["userId"] = "100002";             // 用户id
-        userInfoJson["phoneNum"] = "15012345679";      // 用户手机号
+        userInfoJson["email"] = "jtsws34@qq.com";      // 用户手机号
         userInfoJson["nickname"] = "李四";             // 用户昵称
         // 角色类型：0-未知用户  1-超级管理员  2-普通管理员  3-普通用户  4-临时用户
         QJsonArray roleTyleArray;
@@ -1230,16 +1230,16 @@ QHttpServerResponse HttpServer::vcodeLogin(const QHttpServerRequest &request)
     LOG()<<"[vcodeLogin] 收到 vcodeLogin 请求， requestId = "<<jsonReq["requestId"].toString();
 
     // 要发送验证码的手机号
-    QString phoneNum = jsonReq["phoneNumber"].toString();
+    QString phoneNum = jsonReq["email"].toString();
     QString authcode = jsonReq["verifyCode"].toString();
     QString authcodeId = jsonReq["codeId"].toString();
     LOG()<<"登录手机号："<<phoneNum<<" 验证码: "<<authcode<<" 验证码id："<<authcodeId;
 
     int errorCode = 0;
     QString errorMsg;
-    if(phoneNum != "19183751812"){
+    if(phoneNum != "jtsws34@qq.com"){
         errorCode = 600;
-        errorMsg = "手机号输入有误";
+        errorMsg = "邮箱入有误";
     }
 
     if(authcode != "123456"){
