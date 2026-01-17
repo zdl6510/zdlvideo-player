@@ -1116,68 +1116,125 @@ namespace svc_gateway
                                         ::google::protobuf::Closure *done)
     {
 
-        DBG("recive a downloadVideo request");
-        brpc::Controller *http_cntl = static_cast<brpc::Controller *>(controller);
-        auto rid = http_cntl->http_request().uri().GetQuery("requestId");
+        // DBG("recive a downloadVideo request");
+        // brpc::Controller *http_cntl = static_cast<brpc::Controller *>(controller);
+        // auto rid = http_cntl->http_request().uri().GetQuery("requestId");
+        // auto url = http_cntl->http_request().uri().path();
+        // auto ssid = http_cntl->http_request().uri().GetQuery("sessionId");
+        // try
+        // {
+        //     // 1. 提取会话id （临时用户不需要）
+
+        //     if (!ssid)
+        //         throw vp_error::VPException(vp_error::VpError::INVALID_SESSION);
+        //     _svc_data->judgePermission(*ssid, url);
+        //     // 2. 根据请求正文中的文件数据，提取下载文件的文件id
+        //     auto file_id = http_cntl->http_request().uri().GetQuery("fileId");
+        //     if (!file_id)
+        //         throw vp_error::VPException(vp_error::VpError::CLIENT_REQUEST_PARAM_ERROR);
+
+        //     // 3. 根据http请求的中提取到的文件信息 组织rpc请求对象
+        //     auto rpc_req = new api_message::DownloadVideoReq;
+        //     auto rpc_rsp = new api_message::DownloadVideoRsp;
+        //     if (rid)
+        //         rpc_req->set_requestid(*rid);
+        //     rpc_req->set_sessionid(*ssid);
+        //     rpc_req->set_fileid(*file_id);
+
+        //     // 4. 发起请求
+        //     auto channel = _channels->getNode(_file_svc_name);
+        //     if (!channel)
+        //     {
+        //         throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
+        //     }
+        //     auto ctnl = new brpc::Controller;
+        //     auto closure = biterpc::ClosureFactory::create([=]()
+        //                                                    {
+        //         brpc::ClosureGuard done_guard(done);
+        //         std::unique_ptr<brpc::Controller> ctnl_guard(ctnl);
+        //         std::unique_ptr<api_message::DownloadVideoReq> req_guard(rpc_req);
+        //         std::unique_ptr<api_message::DownloadVideoRsp> rsp_guard(rpc_rsp);
+        //         if (ctnl->Failed() || static_cast<vp_error::VpError>(rpc_rsp->errorcode()) != vp_error::VpError::SUCCESS){
+        //             ERR("downloadVideo failed!");
+        //             http_cntl->http_response().set_status_code(500);
+        //             return ;
+        //         }
+        //         http_cntl->http_response().set_status_code(200);
+        //         // 返回的格式是json字符串
+        //         http_cntl->http_response().set_content_type(rpc_rsp->result().filemime());
+        //         http_cntl->response_attachment().append(rpc_rsp->result().filedata()); });
+
+        //     api_message::FileService_Stub stub(channel.get());
+        //     stub.downloadVideo(ctnl, rpc_req, rpc_rsp, closure);
+        //     DBG("downloadVideo success");
+        // }
+        // catch (const vp_error::VPException &e)
+        // {
+        //     brpc::ClosureGuard done_guard(done);
+        //     ERR("downloadVideo exception : {}", e.what());
+        //     api_message::DownloadVideoRsp rsp;
+        //     rsp.set_errorcode(static_cast<int>(e.errCode()));
+        //     rsp.set_errormsg(e.what());
+        //     rsp.set_requestid(*rid);
+        //     http_cntl->http_response().set_status_code(500);
+        //     http_cntl->response_attachment().append(rsp.SerializeAsString());
+        //     http_cntl->http_response().set_content_type("application/json");
+        // }
+        // 1. 提取会话ID（临时用户登录不需要），提取HTTP请求的URI，进行客户端请求鉴权
+        
+        brpc::Controller *http_cntl = (brpc::Controller *)controller;
+        std::string uri = http_cntl->http_request().uri().path();
+        const std::string *ssid = http_cntl->http_request().uri().GetQuery("sessionId");
+        const std::string *rid = http_cntl->http_request().uri().GetQuery("requestId");
         try
         {
-            // 1. 提取会话id （临时用户不需要）
-            auto url = http_cntl->http_request().uri().path();
-            auto ssid = http_cntl->http_request().uri().GetQuery("sessionId");
-            if (!ssid)
-                throw vp_error::VPException(vp_error::VpError::INVALID_SESSION);
-            _svc_data->judgePermission(*ssid, url);
-            // 2. 根据请求正文中的文件数据，提取下载文件的文件id
-            auto file_id = http_cntl->http_request().uri().GetQuery("fileId");
+            // if (!ssid) {
+            //     throw vp_error::VPException(vp_error::VpError::SESSION_INVALID);
+            // }
+            // _svc_data->judgePermission(*ssid, uri);
+            // 2. 提取请求中的图片文件ID（http请求的查询字符串中）
+            const std::string *file_id = http_cntl->http_request().uri().GetQuery("fileId");
             if (!file_id)
+            {
                 throw vp_error::VPException(vp_error::VpError::CLIENT_REQUEST_PARAM_ERROR);
-
-            // 3. 根据http请求的中提取到的文件信息 组织rpc请求对象
-            auto rpc_req = new api_message::DownloadVideoReq;
-            auto rpc_rsp = new api_message::DownloadVideoRsp;
+            }
+            // 3. 组织rpc请求对象
+            api_message::DownloadVideoReq *rpc_req = new api_message::DownloadVideoReq;
+            api_message::DownloadVideoRsp *rpc_rsp = new api_message::DownloadVideoRsp;
             if (rid)
                 rpc_req->set_requestid(*rid);
-            rpc_req->set_sessionid(*ssid);
-            rpc_req->set_fileid(*file_id);
-
-            // 4. 发起请求
-            auto channel = _channels->getNode(_file_svc_name);
+            if (ssid)
+                rpc_req->set_sessionid(*ssid);
+            if (file_id)
+                rpc_req->set_fileid(*file_id);
+            // 4. 获取子服务信道，向子服务转发请求（异步处理过程，需要先提前编写并设定响应回调函数--内部就是将响应转发给客户端即可）
+            biterpc::ChannelPtr channel = _channels->getNode(_file_svc_name);
             if (!channel)
-            {
                 throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
-            }
-            auto ctnl = new brpc::Controller;
+            brpc::Controller *cntl = new brpc::Controller;
             auto closure = biterpc::ClosureFactory::create([=]()
                                                            {
                 brpc::ClosureGuard done_guard(done);
-                std::unique_ptr<brpc::Controller> ctnl_guard(ctnl);
+                std::unique_ptr<brpc::Controller> cntl_guard(cntl);
                 std::unique_ptr<api_message::DownloadVideoReq> req_guard(rpc_req);
                 std::unique_ptr<api_message::DownloadVideoRsp> rsp_guard(rpc_rsp);
-                if (ctnl->Failed() || static_cast<vp_error::VpError>(rpc_rsp->errorcode()) != vp_error::VpError::SUCCESS){
-                    ERR("downloadVideo failed!");
+                if (cntl->Failed() || rpc_rsp->errorcode() != (int)vp_error::VpError::SUCCESS) {
+                    //将rpc响应，转换成为http响应，发送给客户端
+                    ERR("下载视频请求失败!");
                     http_cntl->http_response().set_status_code(500);
                     return ;
-                } 
+                }
                 http_cntl->http_response().set_status_code(200);
-                // 返回的格式是json字符串
                 http_cntl->http_response().set_content_type(rpc_rsp->result().filemime());
                 http_cntl->response_attachment().append(rpc_rsp->result().filedata()); });
-
             api_message::FileService_Stub stub(channel.get());
-            stub.downloadVideo(ctnl, rpc_req, rpc_rsp, closure);
-            DBG("downloadVideo success");
+            stub.downloadVideo(cntl, rpc_req, rpc_rsp, closure);
         }
         catch (const vp_error::VPException &e)
         {
+            ERR("下载视频失败: {}!", e.what());
             brpc::ClosureGuard done_guard(done);
-            ERR("downloadVideo exception : {}", e.what());
-            api_message::DownloadVideoRsp rsp;
-            rsp.set_errorcode(static_cast<int>(e.errCode()));
-            rsp.set_errormsg(e.what());
-            rsp.set_requestid(*rid);
             http_cntl->http_response().set_status_code(500);
-            http_cntl->response_attachment().append(rsp.SerializeAsString());
-            http_cntl->http_response().set_content_type("application/json");
         }
     }
     void HttpServiceImpl::newVideo(::google::protobuf::RpcController *controller,

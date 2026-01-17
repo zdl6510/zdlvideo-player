@@ -61,11 +61,11 @@ int main(int argc, char *argv[])
         api_message::UploadImageReq request;
         api_message::UploadImageRsp response;
         request.set_requestid("上传图片请求ID");
-        request.set_sessionid("l8jEKZthNezWm8Qw0005");
+        request.set_sessionid("QIgamj9SfDYIrVGP0001");
         auto *file_info = request.mutable_fileinfo();
         file_info->set_filemime("image/jpeg");
         std::string body;
-        biteutil::FUTIL::read("./jj.jpg", body);
+        biteutil::FUTIL::read("/home/dev/workspace/zdlvidoe-player/server/svc_file/client/jj.jpg", body);
         file_info->set_filedata(body);
         //1.3 向rpc服务器发起请求
         api_message::FileService_Stub stub(channel.get());
@@ -135,11 +135,11 @@ int main(int argc, char *argv[])
         api_message::UploadVideoReq request;
         api_message::UploadVideoRsp response;
         request.set_requestid("上传视频请求ID");
-        request.set_sessionid("l8jEKZthNezWm8Qw0005");
+        request.set_sessionid("QIgamj9SfDYIrVGP0001");
         auto *file_info = request.mutable_fileinfo();
         file_info->set_filemime("mpeg/mp4");
         std::string body;
-        biteutil::FUTIL::read("./movie.mp4", body);
+        biteutil::FUTIL::read("/home/dev/workspace/zdlvidoe-player/server/svc_file/client/movie.mp4", body);
         file_info->set_filedata(body);
         //1.3 向rpc服务器发起请求
         api_message::FileService_Stub stub(channel.get());

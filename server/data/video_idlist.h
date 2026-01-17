@@ -41,7 +41,7 @@ namespace vp_data
        
 
         vector<VideoMainIdList> getMainPageListFromDB(size_t page, size_t count);
-        vector<VideoMainIdList> getMainPageListFromDB();
+        vector<VideoMainIdList> getMainPageListFromDB(const std::unordered_set<string>& has);
 
         vector<VideoUserPlayList> getUserPageListFromDB(const string &uid);
         vector<VideoCatgoryPlayList> getCatgoryPageListFromDB(size_t catgory_type, size_t page, size_t count);

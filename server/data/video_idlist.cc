@@ -1,6 +1,6 @@
 #include "video_idlist.h"
 #include <message.pb.h>
-
+#include <unordered_set>
 namespace vp_data
 {
     template <typename T>
@@ -25,7 +25,8 @@ namespace vp_data
         // 0- 缓存未命中 获取的数据量不足 -》 从数据获取数据
         if (result.empty() || count < _cache_list_size)
         {
-            auto list = getMainPageListFromDB(); // 1000条数据
+            std::unordered_set<string> has(result.begin(), result.end());
+            auto list = getMainPageListFromDB(has); // 1000条数据
             // 缓存未命中 直接组织1000条数据添加缓存
             insertMainPageListToCache(list);
             for (int i = page * count; i < (page + 1) * count && i < list.size(); i++)
@@ -261,7 +262,7 @@ namespace vp_data
         }
     }
     // 无参数就是直接获取1000条数据
-    vector<VideoMainIdList> VideoIdListData::getMainPageListFromDB()
+    vector<VideoMainIdList> VideoIdListData::getMainPageListFromDB(const std::unordered_set<string>& has)
     {
         vector<VideoMainIdList> ret;
         try
@@ -271,7 +272,10 @@ namespace vp_data
             auto limit = DESC_LIMIT_PAGE(0, _cache_list_size);
             auto result(_mysql.query<VideoMainIdList>(cond + limit));
             for (auto &i : result)
+            {
+                if (has.count(i.video_id)) continue;
                 ret.emplace_back(i);
+            }
             return ret;
         }
         catch (const odb::exception &e)
