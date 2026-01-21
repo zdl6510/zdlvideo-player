@@ -141,8 +141,11 @@ void PlayerPage::startPlaying()
 
     isUpdatePlayNum = false;
     mpvplayer->startPlay(m3u8FileId);
+
+    ui->videoSlider->setPlayStep(0);
     // 初始时先设置为暂停状态，当视频加载成功后再开始播放
     mpvplayer->pause();
+    mpvplayer->setVolume(volumeBox->getVolume());
 }
 
 void PlayerPage::setUserAvatar(QPixmap& userAvatar)

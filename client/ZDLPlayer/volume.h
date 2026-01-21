@@ -15,6 +15,7 @@ public:
     explicit Volume(QWidget *parent = nullptr);
     ~Volume();
     void onMuteBtnClicked();
+    const int getVolume()const ;
 private slots:
 
 
@@ -24,6 +25,7 @@ private:
 private:
     Ui::Volume *ui;
        bool isMute = true;
+    int volume = 34;
 
 signals:
     void setMute(bool);

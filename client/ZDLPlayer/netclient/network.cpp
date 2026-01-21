@@ -143,7 +143,7 @@ void NetClient::getAllVideoList()
     reqBody["PageIndex"] = videoListPtr->getPageIndex();
     reqBody["pageCount"] = model::VideoList::PAGE_COUNT;
     videoListPtr->setPageIndex(videoListPtr->getPageIndex() + 1);
-
+    // LOG() << reqBody;
     // 2. 发送请求
     auto httpReply = sendHttpRequest("/HttpService/allVideoList", reqBody);
 
@@ -160,6 +160,7 @@ void NetClient::getAllVideoList()
         }
         // 解析相应服务器的具体数据
         QJsonObject resultObj = replyObj["result"].toObject();
+        // LOG() << resultObj;
         // 将获取到的视频信息保存到视频列表中
         dataCenter->setVideoListPtr(resultObj);
         // 在需要对界面进行操作的时候，我们可以直接的发射信号
@@ -663,7 +664,7 @@ void NetClient::getUserVideoList(const QString &userId, int pageIndex ,const QSt
             return ;
         }
         // 将个人信息保存在 datacenter中
-        LOG() << replyObj;
+        // LOG() << replyObj;
         auto resultJson = replyObj["result"].toObject();
         if ("mypage" == whichPage){
             dataCenter->setUserVideoList(resultJson);

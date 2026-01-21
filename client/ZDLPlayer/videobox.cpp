@@ -67,7 +67,6 @@ void VideoBox::onPlayClicked()
     datacenter->getVideoBarrageAsync(videoInfo.videoId);
 
     // 在弹幕加载成功之后才能播放视频，所以播放视频的部分放在弹幕成功的槽函数中
-
 }
 
 void VideoBox::getVideoImageData(const QString &imageId, QByteArray imageData)

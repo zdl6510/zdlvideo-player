@@ -323,6 +323,7 @@ void HomPageWidget::updateVideoList()
     {
         // 构建视频显示框 videoBox
         // LOG() << videoList[i].videoDesc << ":" << videoList[i].likeCount;
+        LOG() << "视频标号: " << i ;
         auto videoBox = new VideoBox(videoList[i]);
         ui->videoGridLayout->addWidget(videoBox, i / 4, i % 4);
     }

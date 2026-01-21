@@ -210,7 +210,7 @@ void model::DataCenter::setUserVideoList(const QJsonObject &videoListJson)
 {
     getUserVideoList();
     // 解析视频的信息
-    LOG() << videoListJson;
+    // LOG() << videoListJson;
     QJsonArray videoListArray = videoListJson["videoList"].toArray();
     for (int i = 0; i < videoListArray.size(); i++)
     {
@@ -222,7 +222,7 @@ void model::DataCenter::setUserVideoList(const QJsonObject &videoListJson)
         // 将视频的信息添加到用户视频列表中
         userVideoList->videoInfos.emplaceBack(videoInfo);
     }
-    int videoTotalCount = videoListJson["totalCount"].toInt();
+    int videoTotalCount = videoListArray.size();
     LOG() << "视频的总个数： " << videoTotalCount;
     userVideoList->setVideoTotalCount(videoTotalCount);
 

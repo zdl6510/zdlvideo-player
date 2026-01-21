@@ -39,21 +39,24 @@ MpvPlayer::MpvPlayer( QWidget* videoRenderWnd , QObject *parent)
         mpv_set_option_string(mpv, "vo", "null");
         mpv_set_option_string(mpv, "ao", "null");
     }
-
-    // 实现界面的视频播放信号的同步，我们需要订阅 time-pos的属性
-    mpv_observe_property(mpv, 0, "time-pos", MPV_FORMAT_INT64);
-    // 订阅duration 属性
-    mpv_observe_property(mpv, 0, "duration", MPV_FORMAT_DOUBLE);
-    // 设置mpv施加能触发时的回调函数
-    mpv_set_wakeup_callback(mpv, wakeup, this);
-
-    connect(this, &MpvPlayer::mpvEvents, this, &MpvPlayer::onMpvEvents);
     // 初始化 mpv示例
     if (mpv_initialize(mpv) < 0)
     {
         LOG() << "初始化失败";
         mpv_destroy(mpv);
     }
+
+    // 实现界面的视频播放信号的同步，我们需要订阅 time-pos的属性
+    mpv_observe_property(mpv, 0, "time-pos", MPV_FORMAT_INT64);
+    // 订阅duration 属性
+    mpv_observe_property(mpv, 0, "duration", MPV_FORMAT_DOUBLE);
+
+    connect(this, &MpvPlayer::mpvEvents, this, &MpvPlayer::onMpvEvents, Qt::QueuedConnection);
+    // 设置mpv施加能触发时的回调函数
+    mpv_set_wakeup_callback(mpv, wakeup, this);
+
+
+
 
 
     // 默认将视频的播放设置为非静音模式
@@ -97,7 +100,7 @@ void MpvPlayer::handleMpvEvent(mpv_event *event)
             double segmentCurentTime = 0;
             mpv_get_property(mpv, "time-pos", MPV_FORMAT_DOUBLE, &segmentCurentTime);
 
-            curPlayTime = static_cast<int64_t> (segmentStartTime + segmentCurentTime) - 1;
+            curPlayTime = static_cast<int64_t> (segmentStartTime + segmentCurentTime);
             // int64_t secs = *seconds;
             // 发生信号，通知界面更新当前的播放时间；
             emit playPositionChanged(curPlayTime);

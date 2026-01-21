@@ -80,3 +80,8 @@ void Volume::onMuteBtnClicked()
     isMute = !isMute;
 }
 
+const int Volume::getVolume() const
+{
+    return volume;
+}
+
