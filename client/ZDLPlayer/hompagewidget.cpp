@@ -323,7 +323,7 @@ void HomPageWidget::updateVideoList()
     {
         // 构建视频显示框 videoBox
         // LOG() << videoList[i].videoDesc << ":" << videoList[i].likeCount;
-        LOG() << "视频标号: " << i ;
+        LOG() << "视频标号: " << i << " " << videoList[i].videoTitle << ":" << videoList[i].videoFileId;
         auto videoBox = new VideoBox(videoList[i]);
         ui->videoGridLayout->addWidget(videoBox, i / 4, i % 4);
     }
@@ -355,8 +355,11 @@ void HomPageWidget::initSlots()
 void HomPageWidget::clearLayoutVideos()
 {
     auto videoItem = ui->videoGridLayout->takeAt(0);
+    // delete videoItem->widget();
+    // delete videoItem;
     while ((videoItem = ui->videoGridLayout->takeAt(0)) != nullptr)
     {
+        LOG() << "delete item";
         delete videoItem->widget();
         delete videoItem;
     }

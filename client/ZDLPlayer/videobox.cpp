@@ -21,7 +21,7 @@ VideoBox::VideoBox(model::VideoInfo &videoInfo, QWidget *parent)
     // 下载用户头像成功
     connect(datacenter, &model::DataCenter::downLoadPhotoDone, this, &VideoBox::getUserAvatarDone);
     // 获取弹幕成功
-    connect(datacenter, &model::DataCenter::getVideoBarrageDone, this, &VideoBox::getVideoBarrageSuccess);
+    // connect(datacenter, &model::DataCenter::getVideoBarrageDone, this, &VideoBox::getVideoBarrageSuccess);
     // 当 moreBtn 被点击之后
     connect(ui->delVideoBtn, &QPushButton::clicked, this, &VideoBox::onMoreBtnClicked);
 
@@ -64,6 +64,9 @@ void VideoBox::onPlayClicked()
 
     // 先从服务器获取数据，在播放之前将所有的弹幕数据全都构建好
     auto datacenter = model::DataCenter::getInstance();
+    //断开弹幕创建成功之前的所有槽函数
+    disconnect(datacenter, &model::DataCenter::getVideoBarrageDone, nullptr, nullptr);
+    connect(datacenter, &model::DataCenter::getVideoBarrageDone, this, &VideoBox::getVideoBarrageSuccess);
     datacenter->getVideoBarrageAsync(videoInfo.videoId);
 
     // 在弹幕加载成功之后才能播放视频，所以播放视频的部分放在弹幕成功的槽函数中

@@ -20,9 +20,6 @@ PageButton::PageButton(int pageNo, QWidget *parent)
 
     // 设置按钮的选中状态
     setActive(isActiveBtn);
-
-
-
 }
 
 void PageButton::setActive(bool isactive)
