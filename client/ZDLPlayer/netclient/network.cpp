@@ -325,12 +325,13 @@ void NetClient::uploadPhoto(const QByteArray &photoData,  QWidget* whichPage)
     queryString += "requestId=";
     queryString += makeRquestID();
     queryString += "&";
-    queryString += "sessionId";
+    queryString += "sessionId=";
     queryString += dataCenter->getLoginSessionId();
 
     // 2. 发送请求
     QNetworkRequest httpReq;
-    httpReq.setUrl(HTTP_URL + "/HttpService/uploadPhoto?" + queryString);
+    auto url = HTTP_URL + "/HttpService/uploadPhoto?" + queryString;
+    httpReq.setUrl(url);
     // 现在需要传送的是二进制字节流
     httpReq.setHeader(QNetworkRequest::ContentTypeHeader, "application/octet-stream");
     QNetworkReply* httpReply = httpClient.post(httpReq, photoData);
@@ -482,7 +483,7 @@ void NetClient::getIsLike(const QString &videoId)
 
         //发送信号通过界面更新
         auto resultJson = replyObj["result"].toObject();
-        emit dataCenter->getIsLikeDone(videoId, resultJson["isLike"].toBool());
+        emit dataCenter->getIsLikeDone(videoId, resultJson["isLiked"].toBool());
         LOG() << "/HttpService/judgeLike 成功, requestId = " << replyObj["requestId"].toString();
     });
 }

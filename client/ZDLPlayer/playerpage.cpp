@@ -190,14 +190,14 @@ void PlayerPage::onlikeImageBtnClicked()
     isLike = !isLike;
     if (isLike)
     {
-        videoInfo.likeCount++;
+        likeCount++;
         ui->likeImageBtn->setStyleSheet("border-image:url(:/images/PlayPage/dianzan.png);");
     }else{
-        videoInfo.likeCount--;
+        likeCount--;
         ui->likeImageBtn->setStyleSheet("border-image:url(:/images/PlayPage/quxiaodianzan.png);");
     }
     // 更新点赞数量
-    ui->likeNum->setText(int2String(videoInfo.likeCount));
+    ui->likeNum->setText(int2String(likeCount));
 }
 
 void PlayerPage::onplayBtnCicked()
@@ -314,6 +314,11 @@ void PlayerPage::onSendBulletScreenBtnClicked(const QString &text)
     //barrageInfo.barrageId
     datacenter->loadBarrageAsync(videoInfo.videoId, barrageInfo);
 
+    //将发送的弹幕数据本地缓存一份
+    auto& barrageDatas = datacenter->getBarrageData();
+    barrageDatas[barrageInfo.playTime].emplace_back(barrageInfo);
+    // 清空弹幕数据编辑框
+    ui->bulletScreenText->setText("");
 }
 
 void PlayerPage::onEndOfPlayList()
@@ -430,6 +435,9 @@ void PlayerPage::showBulletScreen()
     //     LOG() << x._playTime << ":" << x._text;
     // }
 
+    // 获取当前登录用户的id
+    auto logUserId = model::DataCenter::getInstance()->getMyselfInfo()->userId;
+
     // 2. 将弹幕显示出来
     int xTop, xMiddle, xBottom;
     xTop = xMiddle = xBottom = top->width();
@@ -473,6 +481,10 @@ void PlayerPage::showBulletScreen()
             // LOG() << bsInfo._playTime << ":" << bsInfo._text << ":" << bsItem->imageLabel->x();
             // 同一行间隔4个汉字，因为每个汉字的大小为18px
             xBottom += 4 * 18 + bsItem->width();
+        }
+        // 检测如果是当前用户发送的弹幕那么就需要希纳是头像
+        if (bsInfo.userId == logUserId){
+            bsItem->setBulletScreenIcon(ui->userAvatar->icon().pixmap(26, 26));
         }
         bsItem->startAnimation();
     }
