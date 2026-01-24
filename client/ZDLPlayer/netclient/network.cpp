@@ -330,29 +330,30 @@ void NetClient::uploadPhoto(const QByteArray &photoData,  QWidget* whichPage)
 
     // 2. 发送请求
     QNetworkRequest httpReq;
-    auto url = HTTP_URL + "/HttpService/uploadPhoto?" + queryString;
-    httpReq.setUrl(url);
-    // 现在需要传送的是二进制字节流
+    httpReq.setUrl(QUrl(HTTP_URL + "/HttpService/uploadPhoto?" + queryString));
     httpReq.setHeader(QNetworkRequest::ContentTypeHeader, "application/octet-stream");
     QNetworkReply* httpReply = httpClient.post(httpReq, photoData);
-    // 3. 处理响应请求
-    connect(httpReply, &QNetworkReply::finished, this, [=](){
-        // a. 解析http响应
+
+    // 3. 处理响应结果
+    connect(httpReply, &QNetworkReply::finished, this, [=]{
+        // a. 解析Http响应
         bool ok = false;
         QString reason;
         QJsonObject replyObj = handleHttpResponse(httpReply, ok, reason);
+
         // b. 判定响应是否出错
-        if (!ok){
-
-            LOG ( ) << "uploadPhoto 请求出错，reason = " << reason;
-            return ;
+        if(!ok){
+            LOG()<<"uploadPhoto 请求出错，reason = "<<reason;
+            return;
         }
-        const QString &requestId = replyObj["requestId"].toString();
-        QJsonObject resultJson = replyObj["result"].toObject();
-        const QString &fileId = resultJson["fileId"].toString();
 
+        const QString& requestId = replyObj["requestId"].toString();
+        QJsonObject resultJosn = replyObj["result"].toObject();
+        const QString& fileId = resultJosn["fileId"].toString();
+
+        // c. 发射信号，通过界面更新数据
         emit dataCenter->uploadPhotoDone(fileId, whichPage);
-        LOG() << "uploadPhoto: 上传完成，requestId: " << requestId << ", fileId: " << fileId;
+        LOG()<<"uploadPhoto请求结束，上传图片成功，requestId = "<<requestId<<", fileId = "<<fileId;
     });
 }
 
@@ -562,7 +563,7 @@ void NetClient::getUserInfo(const QString &userId)
 
     reqBody["sessionId"] = dataCenter->getLoginSessionId();
 
-    if (userId.isEmpty()){
+    if (!userId.isEmpty()){
        // 获取的是他人的用户信息
         reqBody["userId"] = userId;
     }else{
@@ -592,7 +593,7 @@ void NetClient::getUserInfo(const QString &userId)
             emit dataCenter->getMyselfInfoDone();
         }else{
             dataCenter->setOtherUserInfo(userInfoJson);
-            dataCenter->getOtherUserInfoDone();
+            emit dataCenter->getOtherUserInfoDone();
         }
         LOG() << "/HttpService/getUserInfo 成功, requestId = " << replyObj["requestId"].toString();
     });
@@ -1420,44 +1421,33 @@ QNetworkReply *NetClient::sendHttpRequest(const QString &resourcePath, QJsonObje
 QJsonObject NetClient::handleHttpResponse(QNetworkReply *httpReply, bool &ok, QString &reason)
 {
     // a. 判定http层面是否出错
-    if (httpReply->error() != QNetworkReply::NoError)
-    {
-        ok = 0;
-        reason = httpReply->errorString();
-
-        httpReply->deleteLater();
-        return QJsonObject();
-    }
-
-    // b. 获取到相应体-需要对响应体进行反序列化
-    QByteArray replyBody = httpReply->readAll();
-    auto jsonDoc = QJsonDocument::fromJson(replyBody);
-    if (jsonDoc.isNull()){
+    if(httpReply->error() != QNetworkReply::NoError){
         ok = false;
-        reason = "解析Json文件失败, Json文件格式有误";
+        reason = httpReply->errorString();
         httpReply->deleteLater();
         return QJsonObject();
     }
+
+    // b. 获取到响应体-需要对响应体进行反序列化
+    QByteArray replyBody = httpReply->readAll();
+    QJsonDocument jsonDoc = QJsonDocument::fromJson(replyBody);
+    if(jsonDoc.isNull()){
+        ok = false;
+        reason = "解析 JSON 文件失败! JSON 文件格式有误!";
+        httpReply->deleteLater();
+        return QJsonObject();
+    }
+
     // c. 判定业务上的逻辑是否正确
     QJsonObject replyObj = jsonDoc.object();
-    if (replyObj["errorCode"].toInt() != 0)
-    {
+    if(replyObj["errorCode"].toInt() != 0){
         ok = false;
-        reason  =  replyObj["errorMsg"].toString();
+        reason = replyObj["errorMsg"].toString();
         httpReply->deleteLater();
-        return QJsonObject();
+        return replyObj;
     }
-    // d. 解析相应数据
-    // 真个json数据对象的解析式子
-    /*{
-         *  errorCode : 0,
-         *  errorMsg : "",
-         *  data{
-         *     ping : pong
-         *  }
-         * }
-         *
-         */
+
+    // d. 释放httpReply对象并返回反序列化之后的json数据
     ok = true;
     httpReply->deleteLater();
     return replyObj;

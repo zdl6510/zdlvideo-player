@@ -66,7 +66,6 @@ inline static QIcon makeCircleIcon(const QByteArray& imageData, int radius = 30)
     // --SmoothTransformation 平滑的图像拉伸算法
 
     pixmap = pixmap.scaled(radius * 2, radius * 2, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-    QIcon icon(pixmap);
 
     // 现在对图标进行裁剪处理
     // 首先需要创建绘图设备（画布）--透明

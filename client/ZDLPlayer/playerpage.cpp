@@ -302,15 +302,16 @@ void PlayerPage::onSendBulletScreenBtnClicked(const QString &text)
     // 构造我们在界面显示额度弹幕元素
     BulletScreenItem* bsItem = new BulletScreenItem(top);
     bsItem->setBulletScreenText(text);
-    bsItem->setBulletScreenIcon(QPixmap(":/images/homePage/touxiang.png"));
+    // 发送弹幕时需要使用当前用户的头像
+    bsItem->setBulletScreenIcon(makeCircleIcon(logUserAvatar, 13).pixmap(26, 26));
     int64_t duration = 10000 * top->width() / static_cast<double>(top->width() + 30 * 18);
     bsItem->setBulletScreenAnimation(top->width(), duration);
     bsItem->startAnimation();
-    // 讲弹幕信息发送到群服务器
+    // 将弹幕信息发送到群服务器
     model::BarrageInfo barrageInfo;
     barrageInfo.playTime = mpvplayer->getCurPlayTime();
     barrageInfo.text = text;
-    barrageInfo.userId = videoInfo.userId;
+    barrageInfo.userId = myselfInfo->userId;
     //barrageInfo.barrageId
     datacenter->loadBarrageAsync(videoInfo.videoId, barrageInfo);
 
@@ -423,20 +424,27 @@ void PlayerPage::buildBulletScreenData()
 
     auto datacenter = model::DataCenter::getInstance();
     barrages =  datacenter->getBarrageData();
+
+    // 获取当前登录用户的用户头像
+    auto myselfInfo = datacenter->getMyselfInfo();
+    if (myselfInfo){
+        logUserAvatar = myselfInfo->userAvatarData;
+    }
 }
 
 void PlayerPage::showBulletScreen()
 {
+    // 弹幕的开关关闭时，不显示弹幕
+    if(!isBullet) return ;
     BulletScreenItem* bsItem = nullptr;
     // 1.获取当前playTime 点的所有弹幕
     QList<model::BarrageInfo> bulletscreen = barrages.value(mpvplayer->getCurPlayTime());
-    // for (auto& x : bulletscreen)
-    // {
-    //     LOG() << x._playTime << ":" << x._text;
-    // }
+
 
     // 获取当前登录用户的id
-    auto logUserId = model::DataCenter::getInstance()->getMyselfInfo()->userId;
+    auto dataceter = model::DataCenter::getInstance();
+    auto myselfInfo = dataceter->getMyselfInfo();
+    QString logUserId = myselfInfo->userId;
 
     // 2. 将弹幕显示出来
     int xTop, xMiddle, xBottom;
@@ -484,7 +492,8 @@ void PlayerPage::showBulletScreen()
         }
         // 检测如果是当前用户发送的弹幕那么就需要希纳是头像
         if (bsInfo.userId == logUserId){
-            bsItem->setBulletScreenIcon(ui->userAvatar->icon().pixmap(26, 26));
+            bsItem->setBulletScreenIcon(makeCircleIcon(logUserAvatar, 13).pixmap(26, 26));
+            // bsItem->setBulletScreenIcon(ui->userAvatar->icon().pixmap(26, 26));
         }
         bsItem->startAnimation();
     }

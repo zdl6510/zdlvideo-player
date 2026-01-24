@@ -67,6 +67,8 @@ private:
     bool isUpdatePlayNum = false; // 标记视频点赞数是否被更新
     bool isLike = false;          // 标记点赞信息是否被更新过
     int64_t likeCount;  // 标记点赞数
+
+    QByteArray logUserAvatar;
 private slots:
 
     void onVolumeBtnClicked();

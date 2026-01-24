@@ -38,7 +38,7 @@ void BulletScreenItem::setBulletScreenText(const QString &text)
     this->text->adjustSize();
 }
 
-void BulletScreenItem::setBulletScreenIcon(QPixmap &&pixmap)
+void BulletScreenItem::setBulletScreenIcon(const QPixmap &pixmap)
 {
     imageLabel->setPixmap(pixmap);
     imageLabel->show();

@@ -136,6 +136,13 @@ void MyselfWidget::getOtherUserInfoDone()
     ui->fansCountLabel->setText(int2String2(otherUserInfo->followerCount));
     ui->playCountLabel->setText(int2String2(otherUserInfo->playCount));
     ui->likeCountLabel->setText(int2String2(otherUserInfo->likeCount));
+    // 设置关注按钮的状态， 如果在播放视频的时候点击的用户是自己那么就不需要显示关注按钮
+    auto myselfInfo = datacenter->getMyselfInfo();
+    if (otherUserInfo->userId == myselfInfo->userId) ui->attentionBtn->hide();
+    else {
+        ui->attentionBtn->show();
+        ui->attentionBtn->changeStatus(otherUserInfo->isFollwoing);
+    }
     // 关注按钮的状态
     ui->attentionBtn->changeStatus(otherUserInfo->isFollwoing == 1);
     ui->myVideoLabel->setText("TA的视频");
@@ -183,6 +190,10 @@ void MyselfWidget::newAttention(const QString &userId)
     ui->fansCountLabel->setText(int2String2(attention));
     // 跟新datacenter
     otherUserInfo->followerCount = attention;
+
+    // 增加当前用户的用户关注数
+    auto myselfInfo = datacenter->getMyselfInfo();
+    myselfInfo->followedCount++;
 }
 
 void MyselfWidget::delAttention(const QString &userId)
@@ -195,6 +206,11 @@ void MyselfWidget::delAttention(const QString &userId)
     ui->fansCountLabel->setText(int2String2(attention));
     // 跟新datacenter
     otherUserInfo->followerCount = attention;
+
+    // 减少当前用户的用户关注数
+    auto myselfInfo = datacenter->getMyselfInfo();
+    myselfInfo->followedCount--;
+
 }
 
 void MyselfWidget::onNickNameBtnClicked()
@@ -393,9 +409,10 @@ void MyselfWidget::getUserListDone(const QString &userId, const QString& whichPa
     if (whichPage != "mypage") return ;
     auto datacenter = model::DataCenter::getInstance();
     auto userVideoList = datacenter->getUserVideoList();
-
+    // 清理之前的视频
+    clearVideoList();
     const int rowCount = 4;
-    for (int i = ui->layout->count(); i <userVideoList->getVideoCount(); ++i)
+    for (int i = ui->layout->count(); i < userVideoList->getVideoCount(); ++i)
     {
         int row = i / rowCount;
         int col = i % rowCount;
@@ -443,6 +460,11 @@ void MyselfWidget::deleteVideoDone(const QString &videoId)
 void MyselfWidget::clearVideoList()
 {
     auto videoBox = ui->layout->takeAt(0);
+    if (videoBox){
+        delete videoBox->widget();
+        delete videoBox;
+    }
+
     while (nullptr != (videoBox = ui->layout->takeAt(0)))
     {
         delete videoBox->widget();
@@ -563,6 +585,7 @@ void MyselfWidget::getMyselfInfoDone()
     if (myselfInfo->avatarFileId.isEmpty())
     {
         ui->avatarbtn->setIcon(QIcon(":/images/myself/defaultAvatar.png"));
+        myselfInfo->userAvatarData = loadFileToByteArray(":/images/myself/defaultAvatar.png");
     }else{
         datacenter->downLoadPhotoAsync(myselfInfo->avatarFileId);
     }
@@ -579,6 +602,7 @@ void MyselfWidget::getAvatarDone(const QString &fileId, const QByteArray &avatar
     auto myself = model::DataCenter::getInstance()->getMyselfInfo();
     if (myself && fileId == myself->avatarFileId){
         ui->avatarbtn->setIcon(makeCircleIcon(avatarData, ui->avatarbtn->width() / 2));
+        myself->userAvatarData = avatarData;
     }
     // 设置其他用户头像
     auto otherUserInfo = model::DataCenter::getInstance()->getOtherInfo();

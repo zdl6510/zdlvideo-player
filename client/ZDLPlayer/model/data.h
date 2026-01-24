@@ -173,6 +173,9 @@ public:
     QString userCTime; // 用户的创建时间
     QString avatarFileId;   // 用户头像Id
 
+    // 保存用户头像，该字段不需要发送给服务器，只要客户端自己使用
+    QByteArray userAvatarData;
+
     // 还需要提供一个方法，将 json转化为 UserInfo对象
     void loadUserInfo(const QJsonObject& userInfoJson);
 

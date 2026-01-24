@@ -27,7 +27,7 @@ public:
     // 设置弹幕中的文本
     void setBulletScreenText(const QString& text);
     // 设置弹幕的头像
-    void setBulletScreenIcon(QPixmap&& pixmap);
+    void setBulletScreenIcon(const QPixmap& pixmap);
     //
     void setBulletScreenAnimation(int x, int daration);
     // 设置动画开启
