@@ -196,9 +196,10 @@ void UploadVideoPage::onUploadVideoDone(const QString &videoId)
     // 获取视频的总时长
     // 现在不需要视频渲染出来
     mpvPlayer = new MpvPlayer();
+    connect(mpvPlayer, &MpvPlayer::durationChanged, this, &UploadVideoPage::getDurationDone, Qt::UniqueConnection);
     mpvPlayer->startPlay(videoPath);
     mpvPlayer->pause();
-    connect(mpvPlayer, &MpvPlayer::durationChanged, this, &UploadVideoPage::getDurationDone);
+
 }
 
 void UploadVideoPage::getDurationDone(int64_t duration)
@@ -206,6 +207,7 @@ void UploadVideoPage::getDurationDone(int64_t duration)
     LOG() << "duration: " << duration;
     this->duration = duration;
     isDurationOk = true;
+    disconnect(mpvPlayer, &MpvPlayer::durationChanged, nullptr, nullptr);
     delete mpvPlayer;
     mpvPlayer = nullptr;
 }

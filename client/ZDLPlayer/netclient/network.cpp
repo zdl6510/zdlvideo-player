@@ -647,7 +647,7 @@ void NetClient::getUserVideoList(const QString &userId, int pageIndex ,const QSt
         LOG() << "获取当前用户的视频列表";
     }else{
         reqBody["userId"] = userId;
-        LOG() << "获取" << userId << "用户自己的视频列表";
+        LOG() << "获取" << userId << "用户的视频列表";
     }
     reqBody["pageIndex"] = pageIndex;
     reqBody["pageCount"] = model::VideoList::PAGE_COUNT;
@@ -1362,45 +1362,46 @@ void NetClient::uploadVideo(const QString &videoPath)
     // 1. 构造请求
     // QString queryString;
     // queryString += "requestId=";
-    // queryString += makeRquestID();
+    // queryString += makeRequestId();
     // queryString += "&";
     // queryString += "sessionId=";
     // queryString += dataCenter->getLoginSessionId();
-    // 构建 URl对象，并设置Url的基础部分
+    // 构建请求对象，并设置url基础部分
     QUrl url(HTTP_URL + "/HttpService/uploadVideo");
-    // 构建请求参数到查询对象中
+    //添加请求参数到查询对象中
     QUrlQuery query;
     query.addQueryItem("requestId", makeRquestID());
     query.addQueryItem("sessionId", dataCenter->getLoginSessionId());
     url.setQuery(query);
 
     // 读取文件数据
-    auto videoData = loadFileToByteArray(videoPath);
+    QByteArray videoData = loadFileToByteArray(videoPath);
+
     // 2. 发送请求
     QNetworkRequest httpReq(url);
     httpReq.setHeader(QNetworkRequest::ContentTypeHeader, "multipart/form-data");
     QNetworkReply* httpReply = httpClient.post(httpReq, videoData);
-    LOG() << "收到了uploadVideo请求";
-    // 3.检测视频是否被点赞
-    connect(httpReply, &QNetworkReply::finished, this, [=](){
+
+    // 3. 处理响应结果
+    connect(httpReply, &QNetworkReply::finished, this, [=]{
         // 解析响应
         bool ok = false;
         QString reason;
-        auto bodyObject = handleHttpResponse(httpReply, ok, reason);
-        if (ok == false){
-            LOG() << "uploadVideo 出错, " << reason;
-            httpReply->deleteLater();
-            return ;
+        QJsonObject bodyObject = handleHttpResponse(httpReply, ok, reason);
+
+        // 判定响应是否出错
+        if(!ok){
+            LOG()<<"uploadVideo请求出错："<<reason;
+            return;
         }
 
-        // 解析文件ID
+        // 解析出视频文件id
         const QString requestId = bodyObject["requestId"].toString();
-        auto resultJson = bodyObject["result"].toObject();
-        auto fileId = resultJson["fileId"].toString();
+        QJsonObject resultJson = bodyObject["result"].toObject();
+        QString fileId = resultJson["fileId"].toString();
 
         emit dataCenter->uploadVideoDone(fileId);
-        httpReply->deleteLater();
-        LOG() << "uploadVideo: 上传完成，请求视频文件的ID: " << fileId << " request = " << requestId;
+        LOG()<<"uploadVideo请求结束，上传视频成功，视频文件id="<<fileId<<" request = "<<requestId;
     });
 }
 

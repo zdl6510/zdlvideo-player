@@ -21,7 +21,7 @@ checkTable::checkTable(QWidget *parent)
     ui->videoStatus->setCurrentIndex(0);
 
     // 给用户的编辑框添加限制,此处采用正则表达式的方式来实现字符排列方式的匹配
-    QRegularExpression regExp("^[0-9a-f]{4}-[0-9a-f]{8}-[0-9a-f]{4}$");
+    QRegularExpression regExp("^[0-9a-zA-Z]{20}$");
     // 在添加一个验证器
     QValidator* validator = new QRegularExpressionValidator(regExp, this);
     // 将这个正则表达式的检验器添加到这个编辑框中，这样子用户输入文本的时候就可以
@@ -32,7 +32,7 @@ checkTable::checkTable(QWidget *parent)
     paginator = new Paginator(0, ui->paginatorArea);
     paginator->move(0, 15);
     paginator->show();
-
+    ui->layout->setAlignment(Qt::AlignTop);
     // 绑定 reset and query 的槽函数
     connect(ui->resetBtn, &QPushButton::clicked, this, &checkTable::onResetBtnClicked);
     connect(ui->queryBtn, &QPushButton::clicked, this, &checkTable::onQueryBtnClicked);

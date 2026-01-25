@@ -140,7 +140,7 @@ void MpvPlayer::handleMpvEvent(mpv_event *event)
 void MpvPlayer::startPlay(const QString &videoPath)
 {
     // 发送加载视频的命令来播放放视频
-    const QByteArray filename = videoPath.toLocal8Bit();
+    const QByteArray filename = videoPath.toUtf8();
     const char* args[] = {"loadfile", filename.data(), NULL};
     mpv_command_async(mpv, 0, args);
 }
