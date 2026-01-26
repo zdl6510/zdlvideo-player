@@ -155,7 +155,7 @@ void checkTable::getVideoList(int page)
     QString userId = ui->userIdEdit->text();
     if (!userId.isEmpty()){
         // 获取指定用户视频
-        datacenter->getUserVideoListAsync(userId, page, "checkpage");
+        datacenter->getUserVideoListAsync(userId, page, model::VideoStatus::noStatus, "checkpage");
     }else{
         // 获取状态视频
         model::VideoStatus videoStatus = static_cast<model::VideoStatus>(ui->videoStatus->currentIndex());

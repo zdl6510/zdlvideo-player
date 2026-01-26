@@ -441,9 +441,9 @@ void model::DataCenter::setAvatarAsync(const QString &fileId)
     httpClient.setAvatar(fileId);
 }
 
-void model::DataCenter::getUserVideoListAsync(const QString &usreId, int pageIndex, const QString& whichPage)
+void model::DataCenter::getUserVideoListAsync(const QString &usreId, int pageIndex, VideoStatus videoStatus, const QString& whichPage)
 {
-    httpClient.getUserVideoList(usreId, pageIndex, whichPage);
+    httpClient.getUserVideoList(usreId, pageIndex, videoStatus, whichPage);
 }
 
 void DataCenter::deleteVideoAsync(const QString &videoId)

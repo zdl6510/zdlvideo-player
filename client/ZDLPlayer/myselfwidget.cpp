@@ -398,7 +398,7 @@ void MyselfWidget::getUserVideoList(const QString &userId, int pageIndex)
 
     }
 
-    datacenter->getUserVideoListAsync(userId, pageIndex, "mypage");
+    datacenter->getUserVideoListAsync(userId, pageIndex, model::VideoStatus::noStatus, "mypage");
 
     // pageIndex + 1， 在获取下一页视频的时候就可以直接使用videoList中的 pageindex
     userVideoList->setPageIndex(pageIndex + 1);
@@ -436,7 +436,7 @@ void MyselfWidget::onScrollAreaValueChanged(int value)
     {
         auto datacenter = model::DataCenter::getInstance();
         auto userVideoList = datacenter->getUserVideoList();
-        datacenter->getUserVideoListAsync(userId, userVideoList->getPageIndex(), "mypage");
+        datacenter->getUserVideoListAsync(userId, userVideoList->getPageIndex(), model::putAway, "mypage");
         userVideoList->setPageIndex(userVideoList->getPageIndex() + 1);
     }
 }

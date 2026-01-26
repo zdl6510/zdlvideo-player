@@ -634,7 +634,7 @@ void NetClient::setAvatar(const QString& fileId)
     });
 }
 
-void NetClient::getUserVideoList(const QString &userId, int pageIndex ,const QString& whichPage)
+void NetClient::getUserVideoList(const QString &userId, int pageIndex, model::VideoStatus videoStatus, const QString& whichPage)
 {
     // 注意：修改用户的头像的 ID 之前，确保用户的头像已经上传服务器
     // 此时的fileId就是服务器返回的， 该图片的 Id
@@ -651,6 +651,7 @@ void NetClient::getUserVideoList(const QString &userId, int pageIndex ,const QSt
     }
     reqBody["pageIndex"] = pageIndex;
     reqBody["pageCount"] = model::VideoList::PAGE_COUNT;
+    reqBody["videoStatus"] = videoStatus;
     // 2. 发送请求
     auto httpReply = sendHttpRequest("/HttpService/userVideoList", reqBody);
 
@@ -1000,8 +1001,8 @@ void NetClient::uploadVideoDesc(const model::videoDesc &videoDesc)
 
     // 构造视频信息的 json对象
     QJsonObject videoInfoJson;
-    videoInfoJson["videoFileId"] = videoDesc.videoFileId;
-    videoInfoJson["photoFileId"] = videoDesc.photoFileId;
+    videoInfoJson["videoFieldId"] = videoDesc.videoFileId;
+    videoInfoJson["photoFieldId"] = videoDesc.photoFileId;
     videoInfoJson["videoTitle"] = videoDesc.videoTitle;
     videoInfoJson["duration"] = videoDesc.duration;
     videoInfoJson["videoDesc"] = videoDesc.videoDesc;

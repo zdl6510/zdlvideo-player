@@ -199,7 +199,6 @@ void UploadVideoPage::onUploadVideoDone(const QString &videoId)
     connect(mpvPlayer, &MpvPlayer::durationChanged, this, &UploadVideoPage::getDurationDone, Qt::UniqueConnection);
     mpvPlayer->startPlay(videoPath);
     mpvPlayer->pause();
-
 }
 
 void UploadVideoPage::getDurationDone(int64_t duration)

@@ -145,7 +145,7 @@ public:
 
     // 获取当前用户的视频列表
     // 当前用户或者是其他用户
-    void getUserVideoListAsync(const QString& usreId, int pageIndex, const QString& whichPage);
+    void getUserVideoListAsync(const QString& usreId, int pageIndex, VideoStatus videoStatus, const QString& whichPage);
     // 删除视频
     void deleteVideoAsync(const QString& videoId);
     // 关注
