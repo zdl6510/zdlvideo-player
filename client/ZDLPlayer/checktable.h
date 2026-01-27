@@ -23,7 +23,7 @@ private:
     Ui::checkTable *ui;
     Paginator* paginator;
     int page = 1;
-
+    model::VideoStatus videoStatus; // 点击查询按钮时的获取视频状态
 private:
 
     void getVideoList(int page);

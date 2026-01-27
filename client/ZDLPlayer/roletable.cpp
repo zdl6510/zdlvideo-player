@@ -11,11 +11,12 @@ RoleTable::RoleTable(QWidget *parent)
     ui->userStatus->addItem("启用");
     ui->userStatus->addItem("禁用");
     ui->userStatus->setCurrentIndex(0);
+    ui->emailLabel->setText("用户邮箱");
 
     // 限制编辑框只能输入的格式是邮箱
     //! 正则表达式
-    QRegularExpression refExp(R"([a-zA-Z0-9._%*-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$)");
-    auto validator = new QRegularExpressionValidator(refExp, this);
+    QRegularExpression regExp(R"([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$)");
+    auto validator = new QRegularExpressionValidator(regExp, this);
     ui->email->setValidator(validator);
 
     initStyle();
@@ -89,6 +90,7 @@ void RoleTable::onQueryBtnClicked()
     if (myselfInfo->isAdminDisable()){
         Toast::showMessage("您已被禁止，无法进行操作!");
     }else{
+        adminStatus = static_cast<model::AdminStatus>(ui->userStatus->currentIndex());
         getAdminList(1);
     }
 }
@@ -160,16 +162,17 @@ void RoleTable::getAdminList(int page)
     adminList->adminInfos.clear();
     // 如果邮箱不为空优先按照邮箱查找
     QString emailNumber = ui->email->text();
+    LOG() << "email中选中的邮箱: " << emailNumber;
     if (emailNumber.isEmpty() == false){
-        if (!ui->email->hasSelectedText()){
-            Toast::showMessage("输入的手机号有误，请重新输入!");
+        if (!ui->email->hasAcceptableInput()){
+            Toast::showMessage("输入的邮箱有误，请重新输入!");
             return ;
         }
         datacenter->getAdminInfoByEmailAsync(emailNumber);
     }else{
         // 通过状态来筛选管理员信息
-        model::AdminStatus adminStatus = static_cast<model::AdminStatus>(ui->userStatus->currentIndex());
-        datacenter->getAdminInfoByStatusAsync(page, adminStatus);
+
+        datacenter->getAdminInfoByStatusAsync(page - 1, adminStatus);
     }
 }
 

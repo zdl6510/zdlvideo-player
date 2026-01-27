@@ -355,11 +355,13 @@ void HomPageWidget::initSlots()
 void HomPageWidget::clearLayoutVideos()
 {
     auto videoItem = ui->videoGridLayout->takeAt(0);
-    delete videoItem->widget();
-    delete videoItem;
+    if (videoItem && videoItem->widget())
+        delete videoItem->widget();
+    if (videoItem)
+        delete videoItem;
+
     while ((videoItem = ui->videoGridLayout->takeAt(0)) != nullptr)
     {
-        LOG() << "delete item";
         delete videoItem->widget();
         delete videoItem;
     }

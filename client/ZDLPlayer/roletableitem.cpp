@@ -14,21 +14,30 @@ RoleTableItem::RoleTableItem( QWidget *parent, model::AdminInfo& adminInfo, int 
     connect(ui->statusBtn, &QPushButton::clicked, this, &RoleTableItem::onStatusBtnClicked);
     connect(ui->delBtn, &QPushButton::clicked, this, &RoleTableItem::onDelBtnClicked);
     auto datacenter = model::DataCenter::getInstance();
-    connect(datacenter, &model::DataCenter::editAdminDone, this, [&](){
+    connect(datacenter, &model::DataCenter::editAdminDone, this, [&](const QString adminId){
         ui->emailLabel->setText(this->adminInfo.email);
         ui->nameLabel->setText(this->adminInfo.nickname);
         // 状态
         if (model::enable == this->adminInfo.userStatus){
             // 启用
-            ui->statusBtn->setText("禁用");
+            ui->statusBtn->setText("启用");
         }else if (model::disable == this->adminInfo.userStatus){
             // 禁用状态
-            ui->statusBtn->setText("启用");
+            ui->statusBtn->setText("禁用");
         }
         // 修改状态按钮样式
         ui->statusBtn->setStyleSheet(styleSheet[ui->statusBtn->text()]);
         // 备注
         ui->commentLabel->setText(this->adminInfo.userMemo);
+
+        // 该信号触发说明该管理员的信息已经同步到了服务器，现在需要更改当前dataCenter的信息
+        auto adminLists = datacenter->getAdminList()->adminInfos;
+        auto admin = std::find_if(adminLists.begin(), adminLists.end(), [&](model::AdminInfo& adminInfo){
+            return adminInfo.userId == adminId;
+        });
+        admin->nickname = this->adminInfo.nickname;
+        admin->userStatus = this->adminInfo.userStatus;
+        admin->userMemo = this->adminInfo.userMemo;
     });
 }
 
@@ -62,15 +71,18 @@ void RoleTableItem::updateUI(int squenNum)
     // 状态
     if (model::enable == adminInfo.userStatus){
         // 启用
-        ui->statusBtn->setText("禁用");
+        ui->statusBtn->setText("启用");
     }else if (model::disable == adminInfo.userStatus){
         // 禁用状态
-        ui->statusBtn->setText("启用");
+        ui->statusBtn->setText("禁用");
     }
     // 修改状态按钮样式
     ui->statusBtn->setStyleSheet(styleSheet[ui->statusBtn->text()]);
     // 备注
     ui->commentLabel->setText(adminInfo.userMemo);
+
+    // 设置按钮的点击属性
+    ui->statusBtn->setEnabled(false);
 }
 
 void RoleTableItem::initStyleSheet()

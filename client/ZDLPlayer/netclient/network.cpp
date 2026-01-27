@@ -1004,7 +1004,7 @@ void NetClient::uploadVideoDesc(const model::videoDesc &videoDesc)
     videoInfoJson["videoFieldId"] = videoDesc.videoFileId;
     videoInfoJson["photoFieldId"] = videoDesc.photoFileId;
     videoInfoJson["videoTitle"] = videoDesc.videoTitle;
-    videoInfoJson["duration"] = videoDesc.duration;
+    videoInfoJson["duartion"] = videoDesc.duration;
     videoInfoJson["videoDesc"] = videoDesc.videoDesc;
     auto kindAndTag = dataCenter->getKindAndTagClassPtr();
     if (!videoDesc.kind.isEmpty()){
@@ -1240,6 +1240,7 @@ void NetClient::newAdmin(const model::AdminInfo &adminInfo)
     userInfo["roleType"] = adminInfo.roleType;
     userInfo["userStatus"] = adminInfo.userStatus;
     userInfo["email"] = adminInfo.email;
+    userInfo["userMemo"] = adminInfo.userMemo;
 
     reqBody["userInfo"] = userInfo;
     // 2. 发送请求
@@ -1296,7 +1297,7 @@ void NetClient::editAdmin(const model::AdminInfo &adminInfo)
         }
 
         // 发射信号通知界面更新
-        emit dataCenter->editAdminDone();
+        emit dataCenter->editAdminDone(adminInfo.userId);
         LOG() << "setAdministrator , requestId = " << replyObj["requestId"].toString();
     });
 }

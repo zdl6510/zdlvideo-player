@@ -239,6 +239,7 @@ void PlayerPage::onVolumeChanged(int volume)
 
 void PlayerPage::onPlayerPositionChanged(int64_t playTime)
 {
+
     auto currentTime = secondsToTime(playTime);
     auto totalTimeString = secondsToTime(videoInfo.videoDuration);
     ui->videoDuration->setText(currentTime + "/" + totalTimeString);

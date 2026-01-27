@@ -6,6 +6,7 @@
 #include <QStringList>
 #include <cstdio>
 #include <cstring>
+
 static void wakeup(void* ctx)
 {
 
@@ -121,7 +122,7 @@ void MpvPlayer::handleMpvEvent(mpv_event *event)
             mpv_get_property(mpv, "playlist-count", MPV_FORMAT_INT64, &playListCount);
             mpv_get_property(mpv, "playlist-pos", MPV_FORMAT_INT64, &playListPos);
 
-            if (playListPos > 0 && playListPos == playListCount - 1)
+            if (playListCount > 0 && playListPos == playListCount - 1)
             {
                 LOG() << "整个视频的分片播放结束";
                 // 发射一个信号表示所有的分片
@@ -178,7 +179,7 @@ void MpvPlayer::setVolume(int64_t volume)
 void MpvPlayer::setCurrentPlayPosition(int64_t seconds)
 {
     mpv_set_property_async(mpv, 0, "time-pos", MPV_FORMAT_INT64, &seconds);
-    LOG() << seconds;
+    // LOG() << seconds;
 }
 
 int64_t MpvPlayer::getCurPlayTime() const

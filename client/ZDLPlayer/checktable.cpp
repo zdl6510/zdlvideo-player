@@ -100,8 +100,11 @@ void checkTable::onQueryBtnClicked()
         Toast::showMessage("您已经被禁用了， 无法进行操作");
         return ;
     }
-    else
-    getVideoList(1);
+    else{
+
+        videoStatus = static_cast<model::VideoStatus>(ui->videoStatus->currentIndex());
+        getVideoList(1);
+    }
 }
 
 void checkTable::updateCheckTable(const QString& userId, const QString& whichPage)
@@ -158,7 +161,6 @@ void checkTable::getVideoList(int page)
         datacenter->getUserVideoListAsync(userId, page, model::VideoStatus::noStatus, "checkpage");
     }else{
         // 获取状态视频
-        model::VideoStatus videoStatus = static_cast<model::VideoStatus>(ui->videoStatus->currentIndex());
         datacenter->getStatusVideoListAsync(videoStatus, page);
     }
 }

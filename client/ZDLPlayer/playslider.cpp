@@ -46,11 +46,10 @@ void playSlider::mouseMoveEvent(QMouseEvent *event)
     // 检测鼠标的位置是否在播放进度条的窗口中
     if (!this->geometry().contains(event->pos()))
     {
-        LOG() << event->pos();
+        // LOG() << event->pos();
         return ;
     }
     // 鼠标的位置在进度条窗口中
-    //LOG() << "move there";
     if (event->buttons() == Qt::LeftButton)
     {
         playProgress = event->pos().x();
@@ -58,7 +57,6 @@ void playSlider::mouseMoveEvent(QMouseEvent *event)
         {
             playProgress = 0;
         }
-        //LOG() << "move there 1";
         int maxWidth = this->width();
         if (playProgress > maxWidth)
         {

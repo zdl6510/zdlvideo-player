@@ -25,6 +25,7 @@ private:
     QMap<QString, QString> styleSheet;
     Paginator* paginator;
     int page = 1;
+    model::AdminStatus adminStatus;
 private slots:
     void onRsetBtnClicked();
     void onQueryBtnClicked();

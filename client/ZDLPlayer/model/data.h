@@ -200,7 +200,7 @@ struct videoDesc{
     QString videoDesc;
     QString kind;
     QList<QString> tags;
-    int64_t duration;
+    int32_t duration;
 };
 /////////////////////////////////////////////////
 /// 管理员信息结构
