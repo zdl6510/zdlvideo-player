@@ -265,7 +265,7 @@ signals:
     // 新增管理员
     void newAdminDone();
     // 编辑管理员
-    void editAdminDone(const QString adminId);
+    void editAdminDone(const QString& adminId);
     // 修改管理员状态成功
     void setAdminStatusDone();
     // 删除管理员

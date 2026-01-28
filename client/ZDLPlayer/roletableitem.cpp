@@ -14,7 +14,7 @@ RoleTableItem::RoleTableItem( QWidget *parent, model::AdminInfo& adminInfo, int 
     connect(ui->statusBtn, &QPushButton::clicked, this, &RoleTableItem::onStatusBtnClicked);
     connect(ui->delBtn, &QPushButton::clicked, this, &RoleTableItem::onDelBtnClicked);
     auto datacenter = model::DataCenter::getInstance();
-    connect(datacenter, &model::DataCenter::editAdminDone, this, [&](const QString adminId){
+    connect(datacenter, &model::DataCenter::editAdminDone, this, [&](const QString& adminId){
         ui->emailLabel->setText(this->adminInfo.email);
         ui->nameLabel->setText(this->adminInfo.nickname);
         // 状态
@@ -31,13 +31,18 @@ RoleTableItem::RoleTableItem( QWidget *parent, model::AdminInfo& adminInfo, int 
         ui->commentLabel->setText(this->adminInfo.userMemo);
 
         // 该信号触发说明该管理员的信息已经同步到了服务器，现在需要更改当前dataCenter的信息
-        auto adminLists = datacenter->getAdminList()->adminInfos;
-        auto admin = std::find_if(adminLists.begin(), adminLists.end(), [&](model::AdminInfo& adminInfo){
-            return adminInfo.userId == adminId;
-        });
-        admin->nickname = this->adminInfo.nickname;
-        admin->userStatus = this->adminInfo.userStatus;
-        admin->userMemo = this->adminInfo.userMemo;
+
+        auto& adminLists = datacenter->getAdminList()->adminInfos;
+        // auto admin = std::find_if(adminLists.begin(), adminLists.end(), [&](const model::AdminInfo& adminInfo){
+        //     return adminInfo.userId == adminId;
+        // });
+        // if (adminLists[adminId])
+        if (adminLists.contains(adminId)){
+            auto* admin = &adminLists[adminId];
+            admin->nickname = this->adminInfo.nickname;
+            admin->userStatus = this->adminInfo.userStatus;
+            admin->userMemo = this->adminInfo.userMemo;
+        }
     });
 }
 

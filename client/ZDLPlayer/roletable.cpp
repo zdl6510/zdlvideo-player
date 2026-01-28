@@ -139,7 +139,7 @@ void RoleTable::updateRoleTable()
         return;
     }
     // 3. 重置分页器
-    auto adminList = adminListptr->adminInfos;
+    auto adminMap = adminListptr->adminInfos;
     int adminCountPage = model::AdminList::PAGE_COUNT;
     int totalCount = adminListptr->totalCount;
     if (page == 1){
@@ -148,8 +148,12 @@ void RoleTable::updateRoleTable()
 
     // 4. 将管理员信息添加到界面中
     int seqNum = (page - 1) * adminCountPage + 1;
-    for (int i = 0; i < adminList.size(); i++){
-        auto roleTableItem = new RoleTableItem(this, adminList[i], seqNum++);
+    // for (auto& imap : adminMap){
+    //     auto roleTableItem = new RoleTableItem(this, imap.second, seqNum++);
+    //     ui->layout->addWidget(roleTableItem);
+    // }
+    for (auto it = adminMap.begin(); it != adminMap.end(); it++){
+        auto roleTableItem = new RoleTableItem(this, it.value(), seqNum++);
         ui->layout->addWidget(roleTableItem);
     }
 }
@@ -159,10 +163,9 @@ void RoleTable::getAdminList(int page)
     this->page = page;
     auto datacenter = model::DataCenter::getInstance();
     auto adminList = datacenter->getAdminList();
-    adminList->adminInfos.clear();
+    // adminList->adminInfos.clear();
     // 如果邮箱不为空优先按照邮箱查找
     QString emailNumber = ui->email->text();
-    LOG() << "email中选中的邮箱: " << emailNumber;
     if (emailNumber.isEmpty() == false){
         if (!ui->email->hasAcceptableInput()){
             Toast::showMessage("输入的邮箱有误，请重新输入!");
@@ -171,7 +174,6 @@ void RoleTable::getAdminList(int page)
         datacenter->getAdminInfoByEmailAsync(emailNumber);
     }else{
         // 通过状态来筛选管理员信息
-
         datacenter->getAdminInfoByStatusAsync(page - 1, adminStatus);
     }
 }

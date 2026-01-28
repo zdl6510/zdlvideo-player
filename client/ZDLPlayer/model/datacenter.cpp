@@ -289,7 +289,7 @@ void DataCenter::setAdminList(const QJsonObject &resultJson, bool isAdminStatus)
             adminList->addAdminInfo(adminInfo);
         }
     }else{
-        // 通过管理员邮箱获取管理员的信息 -- 一次性只能获取到一个·或者0个
+        // 通过管理员邮箱获取管理员的信息 -- 一次性只能获取到一个或者0个
         AdminInfo adminInfo;
         adminInfo.loadAdminInfo(resultJson["userinfo"].toObject());
         adminList->addAdminInfo(adminInfo);
