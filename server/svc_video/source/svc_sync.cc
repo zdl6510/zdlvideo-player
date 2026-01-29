@@ -127,7 +127,7 @@ namespace svc_video
                     count->play_count = std::stol(count_info[vp_data::VideoCountData::_key_play_count]);
                     count->like_count = std::stol(count_info[vp_data::VideoCountData::_key_like_count]);
                     // 从数据库中获取视频数据
-                    vp_data::VideoData vd(mtx, rtx, _delete_cache);
+                    vp_data::VideoData vd(mtx, _redis, _delete_cache);
                     auto video = vd.getFromDB(vid);
                     if (video == nullptr) {
                         ERR("要查找的视频信息不存在：{}", vid);

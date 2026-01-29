@@ -15,9 +15,10 @@ namespace vp_data
     {
     public:
         using ptr = std::shared_ptr<SessionData>;
-        SessionData(odb::transaction &mtx, sw::redis::Transaction &rtx, const vp_sync::CacheSync::ptr &sync);
-        SessionData(odb::transaction &mtx, sw::redis::Transaction &rtx):_db(mtx.database()), _redis(rtx.redis()), _sync(nullptr) {}
-        // 1. 新增数据库会话
+        SessionData(odb::transaction &mtx, const std::shared_ptr<sw::redis::Redis> &rtx, const vp_sync::CacheSync::ptr &sync);
+        SessionData(odb::transaction &mtx, const std::shared_ptr<sw::redis::Redis> &rtx):
+        _db(mtx.database()), _redis(rtx), _sync(nullptr) {}
+        // 1. 新增数据库会话    
         void insert(Session &session);
         // 2. 更新数据库会话，并删除会话缓存，发布删除消息
         void update(Session &session);
@@ -59,7 +60,7 @@ namespace vp_data
         static const std::string _field_session_id;
         static const std::string _field_user_id;
         odb::database &_db;
-        sw::redis::Redis _redis;
+        std::shared_ptr<sw::redis::Redis> _redis;
         vp_sync::CacheSync::ptr _sync;
     };
 }

@@ -12,6 +12,7 @@ namespace svc_transcode
                              const std::string &temp_path,
                              const bitemq::declare_settings &transcode_settings,
                              const std::string &access_url) : _svc_data(svc_data),
+                                                            _svc_worker(std::make_shared<SvcWorker>()),
                                                             _transcoder(transcoder),
                                                             _temp_path(temp_path),
                                                             _access_url(access_url)
@@ -38,7 +39,15 @@ namespace svc_transcode
 
         for (int i = 0; i < msg.video_id_size(); i++)
         {
-            transcode(msg.video_id(i));
+            // 若遇到较大的视频，处理时间过长，会导致转码服务器中断
+
+            // transcode(msg.video_id(i));
+            auto task = [this, vid = msg.video_id(i)]()
+            {
+                this->transcode(vid);
+            };
+            _svc_worker->addTask(std::move(task));
+            DBG("视频转码任务任务添加成功{}", msg.video_id(i));
         }
     }
     bool TranscodeMQ::transcode(const std::string &vid)

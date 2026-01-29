@@ -15,7 +15,7 @@ namespace vp_data{
         
         public:
         using ptr = std::shared_ptr<VerifyCodeData>;
-        VerifyCodeData(sw::redis::Transaction &tran):_redis(tran.redis()){}
+        VerifyCodeData(const std::shared_ptr<sw::redis::Redis> &tran):_redis(tran){}
         void insert(const std::string& ssid, const std::string& cid, const std::string& code);
         void remove(const std::string& cid);
         VerifyCode::ptr get(const std::string& cid);
@@ -28,6 +28,6 @@ namespace vp_data{
         static const std::string _key_ssid;
         static const std::string _key_cid;
         static const std::string _key_code;
-        sw::redis::Redis _redis;
+        std::shared_ptr<sw::redis::Redis> _redis;
     };
 }

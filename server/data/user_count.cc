@@ -129,9 +129,11 @@ namespace vp_data
     {
         try
         {
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
             std::string key = getCacheKey(uid);
             std::unordered_map<std::string, std::string> map;
-            _redis.hgetall(key, std::inserter(map, map.end()));
+            redis.hgetall(key, std::inserter(map, map.end()));
             if (map.empty()) return nullptr;
             UserCount::ptr uc = std::make_shared<UserCount>();
             if (map.find(_play_ckey) != map.end())
@@ -159,8 +161,10 @@ namespace vp_data
             values[_like_ckey] = std::to_string(uc->vlike_count);
             values[_follower_ckey] = std::to_string(uc->follower_count);
             values[_followed_ckey] = std::to_string(uc->followed_count);
-            _redis.hmset(getCacheKey(uid), values.begin(), values.end());
-            _redis.expire(getCacheKey(uid), _expire_time + biteutil::Random::number(0, _expire_time));
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.hmset(getCacheKey(uid), values.begin(), values.end());
+            redis.expire(getCacheKey(uid), _expire_time + biteutil::Random::number(0, _expire_time));
         }
         catch (const std::exception &e)
         {
@@ -179,9 +183,11 @@ namespace vp_data
         {
             try
             {
-                _redis.watch(key);
+                auto rtx = _redis->transaction(false, false);
+                auto redis = rtx.redis();
+                redis.watch(key);
                 // 如果用户提供的缓存key 不存在就需要进行任何的操作，直接退出
-                bool ret = _redis.exists(key);
+                bool ret = redis.exists(key);
                 if (!ret)
                 {
                     auto uc = getCountFromDb(uid);
@@ -190,8 +196,8 @@ namespace vp_data
                     }
                 }
                 // 开始更新
-                _tran.hincrby(key, ckey, count);
-                _tran.exec();
+                rtx.hincrby(key, ckey, count);
+                rtx.exec();
                 break;
             }
             catch (const sw::redis::WatchError &e)

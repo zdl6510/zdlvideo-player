@@ -18,7 +18,7 @@ DEFINE_string(hls_transcode_queue_info, R"({"exchange": "hls_transcode_exchange"
 
 DEFINE_int32(hls_time, 10, "HLS切片时间");
 DEFINE_string(hls_play_type, "vod", "HLS播放类型");
-DEFINE_string(hls_base_url, "http://192.168.233.137:9000/", "HLS文件访问地址");
+DEFINE_string(hls_base_url, "/HttpService/downloadVideo?fileId=", "HLS文件访问地址");
 
 DEFINE_string(fdfs_tracker_host, "192.168.233.137:22122", "FastDFS Tracker地址");
 
@@ -56,7 +56,6 @@ int main(int argc, char *argv[])
     std::string base_url = FLAGS_hls_base_url;
     std::string temp_path = FLAGS_temp_dir;
 
-
     // TranscodeMQ(const SvcData::ptr &svc_data,
     //         const bitehls::HLSTranscoder::ptr &transcoder,
     //         const bitemq::MQClient::ptr &mq_client,
@@ -73,14 +72,7 @@ int main(int argc, char *argv[])
     //     TranscodeServerBuilder &withHlsSettings(bitehls::hls_setttings &hls_settings);
     //     TranscodeServer::ptr build();
     svc_transcode::TranscodeServerBuilder builder;
-    auto server = builder.withFdfslSettings(fsettings).
-        withHLSBaseUrl(base_url).
-        withHlsSettings(hsettings).
-        withMqUrl(FLAGS_mq_url).
-        withTempDir(temp_path).
-        withTranscodeSettings(FLAGS_hls_transcode_queue_info).
-        withMysqlSettings(msettings).
-        build();
+    auto server = builder.withFdfslSettings(fsettings).withHLSBaseUrl(base_url).withHlsSettings(hsettings).withMqUrl(FLAGS_mq_url).withTempDir(temp_path).withTranscodeSettings(FLAGS_hls_transcode_queue_info).withMysqlSettings(msettings).build();
 
     server->wait();
     return 0;

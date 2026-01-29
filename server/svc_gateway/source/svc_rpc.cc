@@ -1,5 +1,5 @@
 #include "svc_rpc.h"
-
+#include <google/protobuf/util/json_util.h>
 namespace svc_gateway
 {
 
@@ -901,71 +901,61 @@ namespace svc_gateway
                                       ::google::protobuf::Closure *done)
     {
 
-        DBG("recive a uploadPhoto request");
-        brpc::Controller *http_cntl = static_cast<brpc::Controller *>(controller);
-        auto rid = http_cntl->http_request().uri().GetQuery("requestId");
-        try
-        {
-            // 1. 提取会话id （临时用户不需要）
-
-            auto url = http_cntl->http_request().uri().path();
-            auto ssid = http_cntl->http_request().uri().GetQuery("sessionId");
-            if (!ssid)
-                throw vp_error::VPException(vp_error::VpError::INVALID_SESSION);
-            _svc_data->judgePermission(*ssid, url);
-
-            // 2. 根据请求正文中的文件数据，从请求中提取文件正文 文件类型 mime
-            auto mime = http_cntl->http_request().content_type();
+        //1. 提取会话ID（临时用户登录不需要），提取HTTP请求的URI，进行客户端请求鉴权
+        brpc::Controller* http_cntl = (brpc::Controller*)controller;
+        std::string uri = http_cntl->http_request().uri().path();
+        const std::string *ssid = http_cntl->http_request().uri().GetQuery("sessionId");
+        const std::string *rid = http_cntl->http_request().uri().GetQuery("requestId");
+        try {
+            if (!ssid) {
+                throw vp_error::VPException(vp_error::VpError::SESSION_INVALID);
+            }
+            _svc_data->judgePermission(*ssid, uri);
+            //2. 从请求正文中提取文件数据，从请求头部中提取正文类型mime
+            std::string mime = http_cntl->http_request().content_type();
             auto &body = http_cntl->request_attachment();
-
-            // 3. 根据http请求的中提取到的文件信息 组织rpc请求对象
+            //3. 根据HTTP请求中提取到的信息，组织rpc请求对象
             api_message::UploadImageReq *rpc_req = new api_message::UploadImageReq;
-            auto rpc_rsp = new api_message::UploadImageRsp;
-            if (rid)
-                rpc_req->set_requestid(*rid);
+            api_message::UploadImageRsp *rpc_rsp = new api_message::UploadImageRsp;
+            if (rid) rpc_req->set_requestid(*rid);
             rpc_req->set_sessionid(*ssid);
             auto file_info = rpc_req->mutable_fileinfo();
             file_info->set_filemime(mime);
             file_info->set_filedata(body.to_string());
-
-            // 4. 发起请求
-            auto channel = _channels->getNode(_file_svc_name);
-            if (!channel)
-            {
-                throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
-            }
-            auto ctnl = new brpc::Controller;
-            auto closure = biterpc::ClosureFactory::create([=]()
-                                                           {
+            //4. 获取子服务信道，向子服务转发请求（异步处理过程，需要先提前编写并设定响应回调函数--内部就是将响应转发给客户端即可）
+            biterpc::ChannelPtr channel = _channels->getNode(_file_svc_name);
+            if (!channel) throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
+            brpc::Controller* cntl = new brpc::Controller;
+            auto closure = biterpc::ClosureFactory::create([=](){
                 brpc::ClosureGuard done_guard(done);
-                std::unique_ptr<brpc::Controller> ctnl_guard(ctnl);
+                std::unique_ptr<brpc::Controller> cntl_guard(cntl);
                 std::unique_ptr<api_message::UploadImageReq> req_guard(rpc_req);
                 std::unique_ptr<api_message::UploadImageRsp> rsp_guard(rpc_rsp);
-                if (ctnl->Failed() || static_cast<vp_error::VpError>(rpc_rsp->errorcode()) != vp_error::VpError::SUCCESS){
-                    ERR("uploadPhoto failed!");
+                if (cntl->Failed() || rpc_rsp->errorcode() != (int)vp_error::VpError::SUCCESS) {
+                    //将rpc响应，转换成为http响应，发送给客户端
+                    ERR("上传图片请求失败!");
                     http_cntl->http_response().set_status_code(500);
                     return ;
-                } 
+                }
                 http_cntl->http_response().set_status_code(200);
-                // 返回的格式是json字符串
                 http_cntl->http_response().set_content_type("application/json");
-                http_cntl->response_attachment().append(rpc_rsp->SerializeAsString()); });
-
+                //应该将子服务响应的数据，先转换为json格式的字符串，再设置到http响应正文中
+                std::string json_str;
+                google::protobuf::util::MessageToJsonString(*rpc_rsp, &json_str);
+                http_cntl->response_attachment().append(json_str);
+            });
             api_message::FileService_Stub stub(channel.get());
-            stub.uploadPhoto(ctnl, rpc_req, rpc_rsp, closure);
-            DBG("uploadPhoto success");
-        }
-        catch (const vp_error::VPException &e)
-        {
+            stub.uploadPhoto(cntl, rpc_req, rpc_rsp, closure);
+        } catch (const vp_error::VPException& e) {
+            ERR("上传图片失败!");
             brpc::ClosureGuard done_guard(done);
-            ERR("uploadPhoto exception : {}", e.what());
             api_message::UploadImageRsp rsp;
-            rsp.set_errorcode(static_cast<int>(e.errCode()));
+            if (rid) rsp.set_requestid(*rid);
+            rsp.set_errorcode((int)e.errCode());
             rsp.set_errormsg(e.what());
-            rsp.set_requestid(*rid);
             http_cntl->http_response().set_status_code(500);
-            http_cntl->response_attachment().append(rsp.SerializeAsString());
             http_cntl->http_response().set_content_type("application/json");
+            http_cntl->response_attachment().append(rsp.SerializeAsString());
         }
     }
     void HttpServiceImpl::downloadPhoto(::google::protobuf::RpcController *controller,
@@ -1043,71 +1033,74 @@ namespace svc_gateway
                                       ::google::protobuf::Closure *done)
     {
 
-        DBG("recive a uploadVideo request");
-        brpc::Controller *http_cntl = static_cast<brpc::Controller *>(controller);
-        auto rid = http_cntl->http_request().uri().GetQuery("requestId");
-        try
-        {
-            // 1. 提取会话id （临时用户不需要）
-
-            auto url = http_cntl->http_request().uri().path();
-            auto ssid = http_cntl->http_request().uri().GetQuery("sessionId");
-            if (!ssid)
-                throw vp_error::VPException(vp_error::VpError::INVALID_SESSION);
-            _svc_data->judgePermission(*ssid, url);
-
-            // 2. 根据请求正文中的文件数据，从请求中提取文件正文 文件类型 mime
-            auto mime = http_cntl->http_request().content_type();
+        brpc::ClosureGuard done_guard(done);
+        //1. 提取会话ID（临时用户登录不需要），提取HTTP请求的URI，进行客户端请求鉴权
+        brpc::Controller* http_cntl = (brpc::Controller*)controller;
+        std::string uri = http_cntl->http_request().uri().path();
+        const std::string *ssid = http_cntl->http_request().uri().GetQuery("sessionId");
+        const std::string *rid = http_cntl->http_request().uri().GetQuery("requestId");
+        try {
+            if (!ssid) {
+                throw vp_error::VPException(vp_error::VpError::SESSION_INVALID);
+            }
+            _svc_data->judgePermission(*ssid, uri);
+            //2. 从请求正文中提取文件数据，从请求头部中提取正文类型mime
+            std::string mime = http_cntl->http_request().content_type();
             auto &body = http_cntl->request_attachment();
-
-            // 3. 根据http请求的中提取到的文件信息 组织rpc请求对象
-            auto rpc_req = new api_message::UploadVideoReq;
-            auto rpc_rsp = new api_message::UploadVideoRsp;
-            if (rid)
-                rpc_req->set_requestid(*rid);
-            rpc_req->set_sessionid(*ssid);
-            auto file_info = rpc_req->mutable_fileinfo();
+            //3. 根据HTTP请求中提取到的信息，组织rpc请求对象
+            api_message::UploadVideoReq rpc_req;
+            api_message::UploadVideoRsp rpc_rsp;
+            if (rid) rpc_req.set_requestid(*rid);
+            rpc_req.set_sessionid(*ssid);
+            auto file_info = rpc_req.mutable_fileinfo();
             file_info->set_filemime(mime);
             file_info->set_filedata(body.to_string());
+            //4. 获取子服务信道，向子服务转发请求（异步处理过程，需要先提前编写并设定响应回调函数--内部就是将响应转发给客户端即可）
+            // 改用HTTP协议进行大数据传输 --- 也就是这里不能再直接获取通信信道，而是获取一个服务节点地址，然后创建HTTP协议信道发起HTTP请求
+            auto node_addr = _channels->getNodeAddr(_file_svc_name);
+            if (!node_addr) throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
+            //创建HTTP协议信道
+            brpc::ChannelOptions options;
+            options.protocol = brpc::PROTOCOL_HTTP;
+            options.timeout_ms = 300000;
+            brpc::Channel channel;
+            channel.Init(node_addr->c_str(), &options);
 
-            // 4. 发起请求
-            auto channel = _channels->getNode(_file_svc_name);
-            if (!channel)
-            {
-                throw vp_error::VPException(vp_error::VpError::SERVICE_NOT_FOUND);
+            //填充HTTP请求信息
+            brpc::Controller cntl;
+            cntl.http_request().set_method(brpc::HTTP_METHOD_POST);//设置请求方法
+            cntl.http_request().uri().set_path("/FileService/uploadVideo"); // 设置请求资源路径 -- 要与服务端对应的服务接口名称对应起来
+            cntl.http_request().SetHeader("Content-Type", "application/protobuf");
+            cntl.request_attachment().append(rpc_req.SerializeAsString());
+            channel.CallMethod(nullptr, &cntl, nullptr, nullptr, nullptr);
+            if (cntl.Failed() == true){
+                throw vp_error::VPException(vp_error::VpError::RPC_REQUEST_FAILED);
             }
-            auto ctnl = new brpc::Controller;
-            auto closure = biterpc::ClosureFactory::create([=]()
-                                                           {
-                brpc::ClosureGuard done_guard(done);
-                std::unique_ptr<brpc::Controller> ctnl_guard(ctnl);
-                std::unique_ptr<api_message::UploadVideoReq> req_guard(rpc_req);
-                std::unique_ptr<api_message::UploadVideoRsp> rsp_guard(rpc_rsp);
-                if (ctnl->Failed() || static_cast<vp_error::VpError>(rpc_rsp->errorcode()) != vp_error::VpError::SUCCESS){
-                    ERR("uploadVideo failed!");
-                    http_cntl->http_response().set_status_code(500);
-                    return ;
-                } 
-                http_cntl->http_response().set_status_code(200);
-                // 返回的格式是json字符串
-                http_cntl->http_response().set_content_type("application/json");
-                http_cntl->response_attachment().append(rpc_rsp->SerializeAsString()); });
-
-            api_message::FileService_Stub stub(channel.get());
-            stub.uploadVideo(ctnl, rpc_req, rpc_rsp, closure);
-            DBG("uploadVideo success");
-        }
-        catch (const vp_error::VPException &e)
-        {
-            brpc::ClosureGuard done_guard(done);
-            ERR("uploadVideo exception : {}", e.what());
-            api_message::UploadVideoRsp rsp;
-            rsp.set_errorcode(static_cast<int>(e.errCode()));
-            rsp.set_errormsg(e.what());
-            rsp.set_requestid(*rid);
-            http_cntl->http_response().set_status_code(500);
-            http_cntl->response_attachment().append(rsp.SerializeAsString());
+            //判断响应状态码
+            if (cntl.http_response().status_code() != 200) {
+                throw vp_error::VPException(vp_error::VpError::RPC_REQUEST_FAILED);
+            }
+            //对响应正文进行反序列化
+            bool ret = rpc_rsp.ParseFromString(cntl.response_attachment().to_string());
+            if (ret == false) {
+                throw vp_error::VPException(vp_error::VpError::RPC_REQUEST_FAILED);
+            }
+            http_cntl->http_response().set_status_code(200);
             http_cntl->http_response().set_content_type("application/json");
+            //应该将子服务响应的数据，先转换为json格式的字符串，再设置到http响应正文中
+            std::string json_str;
+            google::protobuf::util::MessageToJsonString(rpc_rsp, &json_str);
+            http_cntl->response_attachment().append(json_str);
+            DBG("视频上传请求完毕");
+        } catch (const vp_error::VPException& e) {
+            ERR("上传视频失败!");
+            api_message::UploadImageRsp rsp;
+            if (rid) rsp.set_requestid(*rid);
+            rsp.set_errorcode((int)e.errCode());
+            rsp.set_errormsg(e.what());
+            http_cntl->http_response().set_status_code(500);
+            http_cntl->http_response().set_content_type("application/json");
+            http_cntl->response_attachment().append(rsp.SerializeAsString());
         }
     }
     void HttpServiceImpl::downloadVideo(::google::protobuf::RpcController *controller,

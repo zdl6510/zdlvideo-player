@@ -9,8 +9,8 @@ namespace vp_data
     ;
     const std::string SessionData::_field_user_id = "userId";
 
-    SessionData::SessionData(odb::transaction &mtx, sw::redis::Transaction &rtx, const vp_sync::CacheSync::ptr &sync)
-        : _db(mtx.database()), _redis(rtx.redis()), _sync(sync)
+    SessionData::SessionData(odb::transaction &mtx, const std::shared_ptr<sw::redis::Redis> &rtx, const vp_sync::CacheSync::ptr &sync)
+        : _db(mtx.database()), _redis(rtx), _sync(sync)
     {
     }
 
@@ -208,6 +208,8 @@ namespace vp_data
     {
         try
         {
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
             std::string key = getCacheKey(session.session_id());
             std::unordered_map<std::string, std::string> data;
             data[_field_session_id] = session.session_id();
@@ -216,8 +218,8 @@ namespace vp_data
                 data[_field_user_id] = *session.user_id();
             }
 
-            _redis.hmset(key, data.begin(), data.end());
-            _redis.expire(key, std::chrono::seconds(_cache_expire));
+            redis.hmset(key, data.begin(), data.end());
+            redis.expire(key, std::chrono::seconds(_cache_expire));
         }
         catch (const std::exception &e)
         {
@@ -232,11 +234,13 @@ namespace vp_data
 
         try
         {
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
             // * 1. 构造缓存 key
             std::string key = getCacheKey(sid);
             // * 2. 通过key来获取缓存
             std::unordered_map<std::string, std::string> results;
-            _redis.hgetall(key, std::inserter(results, results.end()));
+            redis.hgetall(key, std::inserter(results, results.end()));
             if (results.size() == 0)
                 return nullptr;
             // *3. 构造 session对象
@@ -263,8 +267,10 @@ namespace vp_data
 
         try
         {
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
             auto key = getCacheKey(sid);
-            _redis.del(key);
+            redis.del(key);
         }
         catch (const std::exception &e)
         {

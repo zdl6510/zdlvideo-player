@@ -23,10 +23,10 @@ namespace vp_data{
 
         public:
         using ptr = std::shared_ptr<UserIdentifyRoleData>;
-        UserIdentifyRoleData(odb::transaction& mtx, sw::redis::Transaction& rtx, const vp_sync::CacheSync::ptr& sync):
-            _mysql(mtx.database()), _redis(rtx.redis()), _sync(sync) {}
-            UserIdentifyRoleData(odb::transaction& mtx, sw::redis::Transaction& rtx):
-            _mysql(mtx.database()), _redis(rtx.redis()), _sync(nullptr) {}
+        UserIdentifyRoleData(odb::transaction& mtx, const std::shared_ptr<sw::redis::Redis>& rtx, const vp_sync::CacheSync::ptr& sync):
+            _mysql(mtx.database()), _redis(rtx), _sync(sync) {}
+            UserIdentifyRoleData(odb::transaction& mtx, const std::shared_ptr<sw::redis::Redis>& rtx):
+            _mysql(mtx.database()), _redis(rtx), _sync(nullptr) {}
         // 1. 新增用户身份角色关联信息
         void insert(UserIdentifyRole& uir);
         void insert(const std::string& uid, const IdentifyType& itype, const RoleType& rtype);
@@ -64,7 +64,7 @@ namespace vp_data{
         // 1. 数据库操作句柄
         odb::database& _mysql;
         // 2. 缓存句柄
-        sw::redis::Redis _redis;
+        std::shared_ptr<sw::redis::Redis> _redis;
         // 3. 缓存同步对象
         vp_sync::CacheSync::ptr _sync;
     };

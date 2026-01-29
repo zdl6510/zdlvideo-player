@@ -45,47 +45,48 @@ int main(int argc, char *argv[])
     // 5. 定义bitesvc::SvcWatcher服务发现对象
     bitesvc::SvcWatcher watcher(FLAGS_registry_center_addr, online_cb, offline_cb);
     watcher.watch();
-
     std::string image_file_id, video_file_id;
-    {
-        //1. 上传图片文件
-        //1.1 获取通信通道对象channel
-        biterpc::ChannelPtr channel;
-        while(!channel){
-            // ERR("没有可供调用的服务！");
-            channel = scs.getNode(FLAGS_service_name);
-            std::this_thread::sleep_for(std::chrono::seconds(1));
-        }
-        DBG("找到能够提供服务的节点！");
-        //1.2 定义假请求
-        api_message::UploadImageReq request;
-        api_message::UploadImageRsp response;
-        request.set_requestid("上传图片请求ID");
-        request.set_sessionid("QIgamj9SfDYIrVGP0001");
-        auto *file_info = request.mutable_fileinfo();
-        file_info->set_filemime("image/jpeg");
-        std::string body;
-        biteutil::FUTIL::read("/home/dev/workspace/zdlvidoe-player/server/svc_file/client/jj.jpg", body);
-        file_info->set_filedata(body);
-        //1.3 向rpc服务器发起请求
-        api_message::FileService_Stub stub(channel.get());
-        brpc::Controller cntl;
-        stub.uploadPhoto(&cntl, &request, &response, nullptr);
-        if (cntl.Failed()) {
-            ERR("rpc call failed! error = {}", cntl.ErrorText());
-            return -1;
-        }
-        //1.4 处理响应（获取到了一个文件ID）
-        if (response.errorcode() == (int32_t)vp_error::VpError::SUCCESS) {
-            std::cout << "文件ID: " << response.result().fileid() << std::endl;
-            image_file_id = response.result().fileid();
-        }else {
-            std::cout << "上传图片失败: " << response.errormsg() << std::endl;
-            return -1;
-        }
-        std::cout << "上传图片ID:" << image_file_id << std::endl;
-    }
+
+    // std::string image_file_id, video_file_id;
     // {
+    //     //1. 上传图片文件
+    //     //1.1 获取通信通道对象channel
+    //     biterpc::ChannelPtr channel;
+    //     while(!channel){
+    //         // ERR("没有可供调用的服务！");
+    //         channel = scs.getNode(FLAGS_service_name);
+    //         std::this_thread::sleep_for(std::chrono::seconds(1));
+    //     }
+    //     DBG("找到能够提供服务的节点！");
+    //     //1.2 定义假请求
+    //     api_message::UploadImageReq request;
+    //     api_message::UploadImageRsp response;
+    //     request.set_requestid("上传图片请求ID");
+    //     request.set_sessionid("RtxOio5v7vv49Vgo0008");
+    //     auto *file_info = request.mutable_fileinfo();
+    //     file_info->set_filemime("image/jpeg");
+    //     std::string body;
+    //     biteutil::FUTIL::read("/home/dev/workspace/zdlvidoe-player/server/svc_file/client/jj.jpg", body);
+    //     file_info->set_filedata(body);
+    //     //1.3 向rpc服务器发起请求
+    //     api_message::FileService_Stub stub(channel.get());
+    //     brpc::Controller cntl;
+    //     stub.uploadPhoto(&cntl, &request, &response, nullptr);
+    //     if (cntl.Failed()) {
+    //         ERR("rpc call failed! error = {}", cntl.ErrorText());
+    //         return -1;
+    //     }
+    //     //1.4 处理响应（获取到了一个文件ID）
+    //     if (response.errorcode() == (int32_t)vp_error::VpError::SUCCESS) {
+    //         std::cout << "文件ID: " << response.result().fileid() << std::endl;
+    //         image_file_id = response.result().fileid();
+    //     }else {
+    //         std::cout << "上传图片失败: " << response.errormsg() << std::endl;
+    //         return -1;
+    //     }
+    //     std::cout << "上传图片ID:" << image_file_id << std::endl;
+    // }
+    //  {
     //     //2. 下载图片文件
     //     //1.1 获取通信通道对象channel
     //     biterpc::ChannelPtr channel;
@@ -121,44 +122,46 @@ int main(int argc, char *argv[])
     //     }
     // }
     
-    {
-        //4. 上传视频文件
-        //1.1 获取通信通道对象channel
-        biterpc::ChannelPtr channel;
-        while(!channel){
-            // ERR("没有可供调用的服务！");
-            channel = scs.getNode(FLAGS_service_name);
-            std::this_thread::sleep_for(std::chrono::seconds(1));
-        }
-        DBG("找到能够提供服务的节点！");
-        //1.2 定义假请求
-        api_message::UploadVideoReq request;
-        api_message::UploadVideoRsp response;
-        request.set_requestid("上传视频请求ID");
-        request.set_sessionid("QIgamj9SfDYIrVGP0001");
-        auto *file_info = request.mutable_fileinfo();
-        file_info->set_filemime("mpeg/mp4");
-        std::string body;
-        biteutil::FUTIL::read("/home/dev/workspace/zdlvidoe-player/server/svc_file/client/movie.mp4", body);
-        file_info->set_filedata(body);
-        //1.3 向rpc服务器发起请求
-        api_message::FileService_Stub stub(channel.get());
-        brpc::Controller cntl;
-        stub.uploadVideo(&cntl, &request, &response, nullptr);
-        if (cntl.Failed()) {
-            ERR("rpc call failed! error = {}", cntl.ErrorText());
-            return -1;
-        }
-        //1.4 处理响应（获取到了一个文件ID）
-        if (response.errorcode() == (int32_t)vp_error::VpError::SUCCESS) {
-            std::cout << "文件ID: " << response.result().fileid() << std::endl;
-            video_file_id = response.result().fileid();
-        }else {
-            std::cout << "上传视频失败: " << response.errormsg() << std::endl;
-            return -1;
-        }
-    }
     // {
+    //     //4. 上传视频文件
+    //     //1.1 获取通信通道对象channel
+    //     biterpc::ChannelPtr channel;
+    //     while(!channel){
+    //         // ERR("没有可供调用的服务！");
+    //         channel = scs.getNode(FLAGS_service_name);
+    //         std::this_thread::sleep_for(std::chrono::seconds(1));
+    //     }
+    //     DBG("找到能够提供服务的节点！");
+    //     //1.2 定义假请求
+    //     api_message::UploadVideoReq request;
+    //     api_message::UploadVideoRsp response;
+    //     request.set_requestid("上传视频请求ID");
+    //     request.set_sessionid("RtxOio5v7vv49Vgo0008");
+    //     auto *file_info = request.mutable_fileinfo();
+    //     file_info->set_filemime("mpeg/mp4");
+    //     std::string body;
+    //     biteutil::FUTIL::read("/home/dev/workspace/zdlvidoe-player/server/svc_file/client/movie.mp4", body);
+    //     file_info->set_filedata(body);
+    //     //1.3 向rpc服务器发起请求
+    //     api_message::FileService_Stub stub(channel.get());
+    //     brpc::Controller cntl;
+    //     stub.uploadVideo(&cntl, &request, &response, nullptr);
+    //     if (cntl.Failed()) {
+    //         ERR("rpc call failed! error = {}", cntl.ErrorText());
+    //         return -1;
+    //     }
+    //     //1.4 处理响应（获取到了一个文件ID）
+    //     if (response.errorcode() == (int32_t)vp_error::VpError::SUCCESS) {
+    //         std::cout << "文件ID: " << response.result().fileid() << std::endl;
+    //         video_file_id = response.result().fileid();
+    //     }else {
+    //         std::cout << "上传视频失败: " << response.errormsg() << std::endl;
+    //         return -1;
+    //     }
+    // }
+    // {
+    //     // std::string video_file_id = "71rK6ZWzq61VqlrH0007";
+    //     // std::string image_file_id = "71rK6ZWzq61VqlrH0006";
     //     //5. 下载视频文件
     //     biterpc::ChannelPtr channel;
     //     while(!channel){
@@ -171,8 +174,8 @@ int main(int argc, char *argv[])
     //     api_message::DownloadVideoReq request;
     //     api_message::DownloadVideoRsp response;
     //     request.set_requestid("下载视频请求ID");
-    //     request.set_sessionid("zW9OaaOw11L8WGaw0001");
-    //     request.set_fileid(video_file_id);
+    //     request.set_sessionid("QIgamj9SfDYIrVGP0001");
+    //     request.set_fileid("71rK6ZWzq61VqlrH0007");
     //     //1.3 向rpc服务器发起请求
     //     api_message::FileService_Stub stub(channel.get());
     //     brpc::Controller cntl;
@@ -186,19 +189,19 @@ int main(int argc, char *argv[])
     //     if (response.errorcode() == (int32_t)vp_error::VpError::SUCCESS) {
     //         std::cout << "文件mime: " << response.result().filemime() << std::endl;
     //         const std::string &body = response.result().filedata();
-    //         biteutil::FUTIL::write("./movie2.mp4", body);
+    //         biteutil::FUTIL::write("./movie3.mp4", body);
     //     }else {
     //         std::cout << "下载视频失败: " << response.errormsg() << std::endl;
     //         return -1;
     //     }
     // }
-    // {
-    //     //6. 删除视频文件
-    //     api_message::DeleteFileMsg message;
-    //     message.add_file_id(video_file_id);
-    //     message.add_file_id(image_file_id);
-    //     //3.2 发送消息到MQ中
-    //     publisher->publish(message.SerializeAsString());
-    // }
+    {
+        // //6. 删除视频文件
+        // api_message::DeleteFileMsg message;
+        // message.add_file_id(video_file_id);
+        // message.add_file_id(image_file_id);
+        // //3.2 发送消息到MQ中
+        // publisher->publish(message.SerializeAsString());
+    }
     return 0;
 }

@@ -17,7 +17,8 @@ namespace vp_data
     public:
         using ptr = std::shared_ptr<UserData>;
 
-        UserData(odb::transaction &mtx, sw::redis::Transaction &rtx, vp_sync::CacheSync::ptr &sync) : _mysql(mtx.database()), _redis(rtx.redis()), _sync(sync) {}
+        UserData(odb::transaction &mtx, const std::shared_ptr<sw::redis::Redis> &rtx, vp_sync::CacheSync::ptr &sync) : 
+        _mysql(mtx.database()), _redis(rtx), _sync(sync) {}
         void insert(const std::string &uid, const std::string &email);
         bool isExist(const std::string &email, const IdentifyType type = vp_data::IdentifyType::NORMAL);
         User::ptr verify(const std::string &username, const std::string &password);
@@ -85,7 +86,7 @@ namespace vp_data
         static const std::string _key_register_time;
 
         // 操作句柄
-        sw::redis::Redis _redis;
+        std::shared_ptr<sw::redis::Redis> _redis;
         odb::database &_mysql;
         vp_sync::CacheSync::ptr _sync;
     };

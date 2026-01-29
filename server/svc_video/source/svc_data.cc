@@ -19,10 +19,10 @@ namespace svc_video
     {
     }
 
-    string SvcData::getSessionUser(const string &ssid, odb::transaction &mtx, sw::redis::Transaction &rtx)
+    string SvcData::getSessionUser(const string &ssid, odb::transaction &mtx, const std::shared_ptr<sw::redis::Redis>& rtx)
     {
 
-        SessionData sd(mtx, rtx, _cache_delete_sync);
+        SessionData sd(mtx, _redis, _cache_delete_sync);
         auto ss = sd.selectBySid(ssid);
         if (!ss)
         {
@@ -45,10 +45,8 @@ namespace svc_video
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-
             // 1. 通过会话id  获取会话信息id 提取当前上传用户的id （若会话不不存在就直接抛异常）
-            auto cur_uid = getSessionUser(ssid, mtx, rtx);
+            auto cur_uid = getSessionUser(ssid, mtx, _redis);
             // 2. 构造视频原信息 初始化庄涛为转码状态
             Video video;
             video.set_status(VideoStatus::TRANSCODING);
@@ -63,7 +61,7 @@ namespace svc_video
             video.set_upload_time(boost::posix_time::second_clock::universal_time());
             video.set_play_count(0);
             // 3. 向数据库新增信息
-            VideoData vd(mtx, rtx, _cache_to_db_sync);
+            VideoData vd(mtx, _redis, _cache_to_db_sync);
             vd.insert(video);
             // 4. 向数据库新增分类标签信息
             VideoCatgoryTagData vctd(mtx);
@@ -71,13 +69,13 @@ namespace svc_video
             {
                 vctd.insert(video.video_id(), info.videotype(), info.videotag(i));
             }
-            // 5. 发布视频转码信息
-            api_message::HLSTranscodeMsg msg;
-            msg.add_video_id(video.video_id());
-            _transcode_publisher->publish(msg.SerializeAsString());
 
             // 提交事务
             mtx.commit();
+            // 发布视频转码信息
+            api_message::HLSTranscodeMsg msg;
+            msg.add_video_id(video.video_id());
+            _transcode_publisher->publish(msg.SerializeAsString());
         }
         catch (const vp_error::VPException &e)
         {
@@ -95,19 +93,18 @@ namespace svc_video
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
 
             // 1. 通过会话id  获取会话信息id 提取当前上传用户的id （若会话不不存在就直接抛异常）
-            auto cur_uid = getSessionUser(ssid, mtx, rtx);
+            auto cur_uid = getSessionUser(ssid, mtx, _redis);
             // 3. 通过视频的id 获取视频信息 并删除（判断上传用户是否一致）
-            VideoData vd(mtx, rtx, _cache_to_db_sync);
+            VideoData vd(mtx, _redis, _cache_to_db_sync);
             auto video = vd.get(vid);
             if (!video)
             {
                 ERR("视频信息不存在：{}", vid);
                 throw vp_error::VPException(vp_error::VpError::VIDEO_NOT_EXISTS);
             }
-            UserIdentifyRoleData uird(mtx, rtx, _cache_delete_sync);
+            UserIdentifyRoleData uird(mtx, _redis, _cache_delete_sync);
             bool ret = uird.hasIdentify(cur_uid, IdentifyType::ADMIN);
             if (video->uploader_uid() != cur_uid && !ret)
             {
@@ -138,7 +135,7 @@ namespace svc_video
             _del_file_publisher->publish(msg.SerializeAsString());
 
             // 将同步操作放在最后是最合适的
-            VideoIdListData vild(mtx, rtx, _cache_delete_sync);
+            VideoIdListData vild(mtx, _redis, _cache_delete_sync);
             vild.syncPageListCache(video->video_id(), video->uploader_uid(), catgory_id, tag_ids);
 
             // 提交事务
@@ -161,9 +158,8 @@ namespace svc_video
         {
 
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
             // 通过会话id 获取会话信息 提取当前上传用户 id
-            auto cur_uid = getSessionUser(ssid, mtx, rtx);
+            auto cur_uid = getSessionUser(ssid, mtx, _redis);
             // 判断用户是否对指定视频点赞
             VideoLikeData vld(mtx);
             bool ret = vld.judge(vid, cur_uid);
@@ -186,9 +182,8 @@ namespace svc_video
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
             // 通过会话id 获取会话信息 提取当前上传用户 id
-            auto cur_uid = getSessionUser(ssid, mtx, rtx);
+            auto cur_uid = getSessionUser(ssid, mtx, _redis);
             //    判断用户是否对这个视频点赞
             VideoLikeData vld(mtx);
             auto result = vld.judge(vid, cur_uid);
@@ -201,9 +196,9 @@ namespace svc_video
                 vld.insert(vid, cur_uid);
             }
             // 更新缓存中的视频点赞量 以及用户视频的点赞量
-            VideoCountData vcd(mtx, rtx, _cache_to_db_sync);
+            VideoCountData vcd(mtx, _redis, _cache_to_db_sync);
             vcd.updateLikeCount(vid, result ? -1 : 1);
-            UserCountData ucd(mtx, rtx);
+            UserCountData ucd(mtx, _redis);
             ucd.updataLikeCount(cur_uid, result ? -1 : 1);
             mtx.commit();
         }
@@ -225,11 +220,10 @@ namespace svc_video
         {
             // 初始化 事务
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
             // 通过会话id 获取会话信息 提取当前上传用户 id
-            auto cur_uid = getSessionUser(ssid, mtx, rtx);
+            auto cur_uid = getSessionUser(ssid, mtx, _redis);
             // 通过视频Id 获取视频信息
-            VideoData vd(mtx, rtx, _cache_to_db_sync);
+            VideoData vd(mtx, _redis, _cache_to_db_sync);
             auto video = vd.get(vid);
             if (!video)
             {
@@ -237,10 +231,10 @@ namespace svc_video
                 throw vp_error::VPException(vp_error::VpError::VIDEO_NOT_EXISTS);
             }
             // 更新视频播放量
-            VideoCountData vcd(mtx, rtx, _cache_to_db_sync);
+            VideoCountData vcd(mtx, _redis, _cache_to_db_sync);
             vcd.updatePlayCount(vid, 1);
             // 更新用户播放量
-            UserCountData ucd(mtx, rtx);
+            UserCountData ucd(mtx, _redis);
             ucd.updataPlayCount(video->uploader_uid(), 1);
             // 提交事务
             mtx.commit();
@@ -262,9 +256,8 @@ namespace svc_video
         {
             //  初始化 事务
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
             // 通过会话id 获取会话信息 提取当前上传用户 id
-            auto cur_uid = getSessionUser(ssid, mtx, rtx);
+            auto cur_uid = getSessionUser(ssid, mtx, _redis);
             // 构造弹幕信息
             Barrage barrage;
             barrage.set_barrage_id(biteutil::Random::code(uuid_length));
@@ -296,7 +289,6 @@ namespace svc_video
         {
             // 首先构造事务
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
             // 通过视频Id 获取弹幕列表
             std::vector<api_message::BarrageInfo> barrage_list;
             // 保证高实时性，所以直接从数据库拿取
@@ -331,10 +323,9 @@ namespace svc_video
     {
         // 1. 初始化对象
         odb::transaction mtx(_mysql->begin());
-        auto rtx = _redis->transaction(false, false);
         // 2. 通过会话Id 获取会话信息 提取操作用户 Id
-        auto cur_uid = getSessionUser(ssid, mtx, rtx);
-        UserIdentifyRoleData uird(mtx, rtx, _cache_delete_sync);
+        auto cur_uid = getSessionUser(ssid, mtx, _redis);
+        UserIdentifyRoleData uird(mtx, _redis, _cache_delete_sync);
         bool ret = uird.hasIdentify(cur_uid, IdentifyType::ADMIN);
         if (!ret)
         {
@@ -343,7 +334,7 @@ namespace svc_video
         }
 
         // 判断该管理员是否为启用状态
-        UserData ud(mtx, rtx, _cache_delete_sync);
+        UserData ud(mtx, _redis, _cache_delete_sync);
         ret = ud.isEnabled(cur_uid);
         if (!ret)
         {
@@ -351,7 +342,7 @@ namespace svc_video
             throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
         }
         // 通过视频Id  从数据库获取视频信息
-        VideoData vd(mtx, rtx, _cache_to_db_sync);
+        VideoData vd(mtx, _redis, _cache_to_db_sync);
         auto video = vd.getFromDB(vid);
         if (!video)
         {
@@ -372,7 +363,7 @@ namespace svc_video
             unsigned int catgory_id;
             std::vector<unsigned int> tag_ids;
             vctd.getCatgoryTags(vid, catgory_id, tag_ids);
-            VideoIdListData vild(mtx, rtx, _cache_delete_sync);
+            VideoIdListData vild(mtx, _redis, _cache_delete_sync);
             vild.syncPageListCache(video->video_id(), video->uploader_uid(), catgory_id, tag_ids);
         }
         // 提交事务
@@ -384,11 +375,10 @@ namespace svc_video
         {
             // 初始化事务
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
             // 通过会话Id 获取会话信息 提取操作用户 Id
-            auto cur_uid = getSessionUser(ssid, mtx, rtx);
+            auto cur_uid = getSessionUser(ssid, mtx, _redis);
             // 判断用户是否为管理员
-            UserIdentifyRoleData uird(mtx, rtx, _cache_delete_sync);
+            UserIdentifyRoleData uird(mtx, _redis, _cache_delete_sync);
             bool ret = uird.hasIdentify(cur_uid, IdentifyType::ADMIN);
             if (ret == false)
             {
@@ -396,7 +386,7 @@ namespace svc_video
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
             // 判断该管理员是否为启用状态
-            UserData ud(mtx, rtx, _cache_delete_sync);
+            UserData ud(mtx, _redis, _cache_delete_sync);
             ret = ud.isEnabled(cur_uid);
             if (ret == false)
             {
@@ -404,7 +394,7 @@ namespace svc_video
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
             // 通过视频Id  从数据库获取视频信息
-            VideoData vd(mtx, rtx, _cache_to_db_sync);
+            VideoData vd(mtx, _redis, _cache_to_db_sync);
             auto video = vd.getFromDB(vid);
             if (!video)
             {
@@ -438,11 +428,10 @@ namespace svc_video
         {
             // 初始化事务
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
             // 通过会话Id 获取会话信息 提取操作用户 Id
-            auto cur_uid = getSessionUser(ssid, mtx, rtx);
+            auto cur_uid = getSessionUser(ssid, mtx, _redis);
             // 判断用户是否为管理员
-            UserIdentifyRoleData uird(mtx, rtx, _cache_delete_sync);
+            UserIdentifyRoleData uird(mtx, _redis, _cache_delete_sync);
             bool ret = uird.hasIdentify(cur_uid, IdentifyType::ADMIN);
             if (ret == false)
             {
@@ -450,7 +439,7 @@ namespace svc_video
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
             // 判断该管理员是否为启用状态
-            UserData ud(mtx, rtx, _cache_delete_sync);
+            UserData ud(mtx, _redis, _cache_delete_sync);
             ret = ud.isEnabled(cur_uid);
             if (ret == false)
             {
@@ -458,7 +447,7 @@ namespace svc_video
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
             // 通过视频Id  从数据库获取视频信息
-            VideoData vd(mtx, rtx, _cache_to_db_sync);
+            VideoData vd(mtx, _redis, _cache_to_db_sync);
             auto video = vd.getFromDB(vid);
             if (!video)
             {
@@ -477,7 +466,7 @@ namespace svc_video
             unsigned int catgory_id;
             std::vector<unsigned int> tag_ids;
             vctd.getCatgoryTags(vid, catgory_id, tag_ids);
-            VideoIdListData vild(mtx, rtx, _cache_delete_sync);
+            VideoIdListData vild(mtx, _redis, _cache_delete_sync);
             vild.syncPageListCache(video->video_id(), video->uploader_uid(), catgory_id, tag_ids);
             // 提交事务
             mtx.commit();
@@ -494,12 +483,14 @@ namespace svc_video
         }
     }
 
-    std::vector<api_message::VideoInfo> SvcData::getDetailVideoList(odb::transaction &mtx, sw::redis::Transaction &rtx,
-                                                                    const std::vector<string> &vid_list)
+    std::vector<api_message::VideoInfo> SvcData::getDetailVideoList(
+        odb::transaction &mtx, 
+        const std::shared_ptr<sw::redis::Redis>& rtx,
+        const std::vector<string> &vid_list)
     {
         std::vector<api_message::VideoInfo> result;
         // 若列表不为空就获取相关视频信息
-        VideoData vd(mtx, rtx, _cache_to_db_sync);
+        VideoData vd(mtx, _redis, _cache_to_db_sync);
         auto video_map = vd.list(vid_list);
 
         // 若列表不为空就获取相关用户信息
@@ -508,7 +499,7 @@ namespace svc_video
         {
             uids.emplace(video.second->uploader_uid());
         }
-        UserData ud(mtx, rtx, _cache_delete_sync);
+        UserData ud(mtx, _redis, _cache_delete_sync);
         auto user_list = ud.getListById(uids);
         // 组织响应进行返回
         for (auto &vid : vid_list)
@@ -526,7 +517,7 @@ namespace svc_video
             }
 
             // 获取视频统计数据
-            VideoCountData vcd(mtx, rtx, _cache_to_db_sync);
+            VideoCountData vcd(mtx, _redis, _cache_to_db_sync);
             auto count = vcd.getCount(vid);
             if (!count)
             {
@@ -573,15 +564,14 @@ namespace svc_video
         {
             // 初始化事务
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
             // 通过会话获取会话信息 提取操作用户Id
-            auto cur_uid = getSessionUser(ssid, mtx, rtx);
+            auto cur_uid = getSessionUser(ssid, mtx, _redis);
             auto target_uid = uid.value_or(cur_uid);
             // 判断用户Id 是否存在 若不存在就是用操作用户Id
-            VideoIdListData vild(mtx, rtx, _cache_to_db_sync);
+            VideoIdListData vild(mtx, _redis, _cache_to_db_sync);
             // 通过用户Id 获取用户视频Id列表
             auto vid_list = vild.getUserPageList(target_uid, page, size);
-            auto result = getDetailVideoList(mtx, rtx, vid_list);
+            auto result = getDetailVideoList(mtx, _redis, vid_list);
             // 提交事务
             mtx.commit();
 
@@ -604,16 +594,15 @@ namespace svc_video
         {
             // 初始化事务
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
             // 通过用户Id 获取用户视频Id列表
-            VideoIdListData vild(mtx, rtx, _cache_to_db_sync);
+            VideoIdListData vild(mtx, _redis, _cache_to_db_sync);
             auto List = vild.getStatusPageList(status, page, size);
             std::vector<string> vid_list;
             for (auto &item : List->videos)
                 vid_list.emplace_back(item->video_id());
             std::vector<api_message::VideoInfo> result;
             // 若列表不为空就获取相关视频信息
-            VideoData vd(mtx, rtx, _cache_to_db_sync);
+            VideoData vd(mtx, _redis, _cache_to_db_sync);
             auto video_map = vd.list(vid_list);
 
             // 若列表不为空就获取相关用户信息
@@ -623,7 +612,7 @@ namespace svc_video
                 uids.emplace(video.second->uploader_uid());
                 uids.emplace(*video.second->auditor_uid());
             }
-            UserData ud(mtx, rtx, _cache_delete_sync);
+            UserData ud(mtx, _redis, _cache_delete_sync);
             auto user_list = ud.getListById(uids);
             // 组织响应进行返回
             for (auto &vid : vid_list)
@@ -641,7 +630,7 @@ namespace svc_video
                 }
                 vp_data::User::ptr uploader, auditor_user;
                 uploader = user_list[video->uploader_uid()];
-                if (video->auditor_uid())
+                if (video->auditor_uid() && video->auditor_uid()->empty() == false)
                 {
                     if (user_list.count(*video->auditor_uid()) == 0)
                     {
@@ -651,7 +640,7 @@ namespace svc_video
                     auditor_user = user_list[*video->auditor_uid()];
                 }
                 // 获取视频统计数据
-                VideoCountData vcd(mtx, rtx, _cache_to_db_sync);
+                VideoCountData vcd(mtx, _redis, _cache_to_db_sync);
                 auto count = vcd.getCount(vid);
                 if (!count)
                 {
@@ -718,13 +707,12 @@ namespace svc_video
         {
             // 初始化事务
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
             // 通过会话获取会话信息 提取操作用户Id
             // 判断用户Id 是否存在 若不存在就是用操作用户Id
-            VideoIdListData vild(mtx, rtx, _cache_to_db_sync);
+            VideoIdListData vild(mtx, _redis, _cache_to_db_sync);
             // 通过用户Id 获取用户视频Id列表
             auto vid_list = vild.getMainPageList(page, size);
-            auto result = getDetailVideoList(mtx, rtx, vid_list);
+            auto result = getDetailVideoList(mtx, _redis, vid_list);
             // 提交事务
             mtx.commit();
 
@@ -748,12 +736,11 @@ namespace svc_video
         {
             // 初始化事务
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
             // 判断用户Id 是否存在 若不存在就是用操作用户Id
-            VideoIdListData vild(mtx, rtx, _cache_to_db_sync);
+            VideoIdListData vild(mtx, _redis, _cache_to_db_sync);
             // 通过用户Id 获取用户视频Id列表
             auto vid_list = vild.getCatgoryPageList(catgory_id, page, size);
-            auto result = getDetailVideoList(mtx, rtx, vid_list);
+            auto result = getDetailVideoList(mtx, _redis, vid_list);
             // 提交事务
             mtx.commit();
 
@@ -777,12 +764,11 @@ namespace svc_video
         {
             // 初始化事务
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
             // 判断用户Id 是否存在 若不存在就是用操作用户Id
-            VideoIdListData vild(mtx, rtx, _cache_to_db_sync);
+            VideoIdListData vild(mtx, _redis, _cache_to_db_sync);
             // 通过用户Id 获取用户视频Id列表
             auto vid_list = vild.getTagPageList(tag_id, page, size);
-            auto result = getDetailVideoList(mtx, rtx, vid_list);
+            auto result = getDetailVideoList(mtx, _redis, vid_list);
             // 提交事务
             mtx.commit();
 
@@ -806,12 +792,11 @@ namespace svc_video
         {
             // 初始化事务
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
             // 判断用户Id 是否存在 若不存在就是用操作用户Id
             VideoSearchData vsd(_es_client);
             // 通过用户Id 获取用户视频Id列表
             auto vid_list = vsd.search(search_key, page, size);
-            auto result = getDetailVideoList(mtx, rtx, vid_list);
+            auto result = getDetailVideoList(mtx, _redis, vid_list);
             // 提交事务
             mtx.commit();
 

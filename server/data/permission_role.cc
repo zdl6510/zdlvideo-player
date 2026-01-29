@@ -157,7 +157,9 @@ namespace vp_data
             std::string key = getCacheKey(url);
             for (auto &role : roles)
             {
-                _redis.sadd(key, std::to_string((int)role));
+                auto rtx = _redis->transaction(false, false);
+                auto redis = rtx.redis();
+                redis.sadd(key, std::to_string((int)role));
             }
         }
         catch (const sw::redis::RedirectionError &e)
@@ -174,8 +176,10 @@ namespace vp_data
         std::unordered_set<RoleType> result;
         try
         {
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
             std::string key = getCacheKey(url);
-            _redis.smembers(key, std::inserter(roles, roles.end()));
+            redis.smembers(key, std::inserter(roles, roles.end()));
             for (auto &role : roles)
             {
                 result.insert((RoleType)std::stoi(role));
@@ -194,7 +198,9 @@ namespace vp_data
         try
         {
             std::string key = getCacheKey(url);
-            _redis.del(key);
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.del(key);
         }
         catch (const sw::redis::RedirectionError &e)
         {

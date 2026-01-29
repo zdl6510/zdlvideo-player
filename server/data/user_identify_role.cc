@@ -228,12 +228,14 @@ namespace vp_data
             {
                 uir_map[(int)uir.identify_type()] = (int)uir.role_type();
             }
-
+            
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
             // 3. 写入缓存
-            _redis.hmset(cache_key, uir_map.begin(), uir_map.end());
+            redis.hmset(cache_key, uir_map.begin(), uir_map.end());
 
             // 4. 设置过期时间
-            _redis.expire(cache_key, _expire_time + biteutil::Random::number(0, 3600));
+            redis.expire(cache_key, _expire_time + biteutil::Random::number(0, 3600));
         }
         catch (const std::exception &e)
         {
@@ -252,7 +254,9 @@ namespace vp_data
             std::string cache_key = getCacheKey(uid);
             // 2. 从缓存中获取数据
             std::unordered_map<std::string, std::string> uir_map;
-            _redis.hgetall(cache_key, std::inserter(uir_map, uir_map.end()));
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.hgetall(cache_key, std::inserter(uir_map, uir_map.end()));
             // 3. 组装关系信息
             std::vector<UserIdentifyRole> uirs;
             for (auto &item : uir_map)
@@ -276,7 +280,9 @@ namespace vp_data
             // 1. 组装缓存key
             std::string cache_key = getCacheKey(uid);
             // 2. 删除缓存
-            _redis.del(cache_key);
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.del(cache_key);
         }
         catch (const std::exception &e)
         {

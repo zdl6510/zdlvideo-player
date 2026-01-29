@@ -383,10 +383,10 @@ namespace vp_data
                 void set_id(size_t id);
                 void set_video_id(const std::string &video_id);
                 void set_title(const std::string &title);
-                void set_summary(const std::string& summary);
+                void set_summary(const std::string &summary);
                 void set_cover_fid(const std::string &cover_fid);
                 void set_uploader_uid(const std::string &uploader_uid);
-                void set_auditor_uid(const std::string& auditor_uid);
+                void set_auditor_uid(const std::string &auditor_uid);
                 void set_play_count(size_t play_count);
                 void set_duration(size_t duration);
                 void set_size(size_t size);
@@ -519,10 +519,10 @@ namespace vp_data
         };
 
 #define ASC_LIMIT_PAGE(page, size) \
-        "order by order_field ASC LIMIT " + std::to_string(size) + " OFFSET " + std::to_string((page) * size)
-
+    "ORDER BY order_field ASC LIMIT " + std::to_string(size) + " OFFSET " + std::to_string((page) * size)
 #define DESC_LIMIT_PAGE(page, size) \
-        "order by order_field DESC LIMIT " + std::to_string(size) + " OFFSET " + std::to_string((page) * size)
+        " ORDER BY order_field DESC LIMIT " + std::to_string(size) + " OFFSET " + std::to_string((page) * size)
+
 #pragma db view object(User)                                                \
     object(UserIdentifyRole : UserIdentifyRole::_user_id == User::_user_id) \
         query((?))
@@ -656,7 +656,7 @@ namespace vp_data
         };
 
 #pragma db view object(Barrage) \
-    query ((?) + " order by " + Barrage::_time)
+    query((?) + " order by " + Barrage::_time)
         struct BarragePtr
         {
                 using ptr = std::shared_ptr<BarragePtr>;
@@ -680,91 +680,97 @@ namespace vp_data
         struct VideoPlayCount
         {
                 using ptr = std::shared_ptr<VideoPlayCount>;
-#pragma db column(Video::_play_count )
+#pragma db column(Video::_play_count)
                 size_t count;
         };
 
         // 获取主页视频ID列表，根据时间机型排序，分页获取视频Id ： 视频必须是审核通过状态
         //      同时按照视频的上传时间降序排序
 #pragma db view object(Video) \
-        query((?))
-        struct VideoMainIdList{
+    query((?))
+        struct VideoMainIdList
+        {
                 using ptr = std::shared_ptr<VideoMainIdList>;
-                #pragma db column(Video::_video_id)
+#pragma db column(Video::_video_id)
                 std::string video_id;
-                #pragma db column(Video::_upload_time + " as order_field")
+#pragma db column(Video::_upload_time + " as order_field")
                 boost::posix_time::ptime order_field;
         };
 
-        // 获取用户视频列表，根据播放量进行排序，分页获取视频Id列表
-        // query: Query::Video::uploader_uid == 'xxx' ordered by order_field limit size offset page*size
-        #pragma db view object(Video) \
-        query((?))
-        struct VideoUserPlayList{
+// 获取用户视频列表，根据播放量进行排序，分页获取视频Id列表
+// query: Query::Video::uploader_uid == 'xxx' ordered by order_field limit size offset page*size
+#pragma db view object(Video) \
+    query((?))
+        struct VideoUserPlayList
+        {
                 using ptr = std::shared_ptr<VideoUserPlayList>;
-                #pragma db column(Video::_video_id)
+#pragma db column(Video::_video_id)
                 std::string video_id;
-                #pragma db column(Video::_play_count + " as order_field")
+#pragma db column(Video::_play_count + " as order_field")
                 size_t order_field;
         };
-        // 获取分类视频Id列表 根据播放量进行排序 分页获取视频Id列表
-        #pragma db view object (VideoCatgoryTag) \
-        object(Video: Video::_video_id == VideoCatgoryTag::_video_id) \
+// 获取分类视频Id列表 根据播放量进行排序 分页获取视频Id列表
+#pragma db view object(VideoCatgoryTag)                            \
+    object(Video : Video::_video_id == VideoCatgoryTag::_video_id) \
         query((?))
-        struct VideoCatgoryPlayList{
+        struct VideoCatgoryPlayList
+        {
                 using ptr = std::shared_ptr<VideoCatgoryPlayList>;
-                #pragma db column("DISTINCT " + Video::_video_id)
+#pragma db column("DISTINCT " + Video::_video_id)
                 std::string video_id;
-                #pragma db column(Video::_play_count + " as order_field")
+#pragma db column(Video::_play_count + " as order_field")
                 size_t order_field;
         };
 
-        // 获取标签视频列表Id 根据播放量进行排序 对呢也获取视频Id列表
-        #pragma db view object (VideoCatgoryTag) \
-        object(Video:Video::_video_id == VideoCatgoryTag::_video_id) \
+// 获取标签视频列表Id 根据播放量进行排序 对呢也获取视频Id列表
+#pragma db view object(VideoCatgoryTag)                            \
+    object(Video : Video::_video_id == VideoCatgoryTag::_video_id) \
         query((?))
-        struct VideoTagPlayList{
+        struct VideoTagPlayList
+        {
                 using ptr = std::shared_ptr<VideoTagPlayList>;
-                #pragma db column("DISTINCT " + Video::_video_id)     
+#pragma db column("DISTINCT " + Video::_video_id)
                 std::string video_id;
-                #pragma db column(Video::_play_count + " as order_field")
+#pragma db column(Video::_play_count + " as order_field")
                 size_t order_field;
         };
 
-
-        // 获取指定状态视频信息列表， 根据上传时间进行排序 分页获取视频Id列表
-        // query Quety::Video::status == 'xxx' ordered by order_field limit size offset page*size
-        #pragma db view object(Video) \
-        query((?))
-        struct VideoStatusIdList{
+// 获取指定状态视频信息列表， 根据上传时间进行排序 分页获取视频Id列表
+// query Quety::Video::status == 'xxx' ordered by order_field limit size offset page*size
+#pragma db view object(Video) \
+    query((?))
+        struct VideoStatusIdList
+        {
                 using ptr = std::shared_ptr<VideoStatusIdList>;
-               std::shared_ptr<Video> video;
-                #pragma db column(Video::_upload_time + " as order_field")
+                std::shared_ptr<Video> video;
+#pragma db column(Video::_upload_time + " as order_field")
                 boost::posix_time::ptime order_field;
         };
 
-        // 获取指定状态的视频总量
-        // query Query::Video::status === "xxx";
-        #pragma db view object(Video)\
-        query((?))
-        struct VideoStatusCount{
+// 获取指定状态的视频总量
+// query Query::Video::status === "xxx";
+#pragma db view object(Video) \
+    query((?))
+        struct VideoStatusCount
+        {
                 using ptr = std::shared_ptr<VideoStatusCount>;
-                #pragma db column("COUNT(*)")
+#pragma db column("COUNT(*)")
                 size_t count;
         };
 
-
         // 指定视频状态信息的整合结构
-        struct StatusVideoList{
+        struct StatusVideoList
+        {
                 using ptr = std::shared_ptr<StatusVideoList>;
                 std::vector<Video::ptr> videos;
                 size_t total = 0;
         };
-       
 
-        struct VideoCount{
+        struct VideoCount
+        {
                 using ptr = std::shared_ptr<VideoCount>;
                 size_t play_count = 0;
-                size_t like_count = 0;  
+                size_t like_count = 0;
         };
+
 }

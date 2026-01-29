@@ -181,8 +181,10 @@ namespace vp_data
         // 3. 将hash写入缓存
         try
         {
-            _redis.hmset(cache_key, video_info.begin(), video_info.end());
-            _redis.expire(cache_key, _expire_time);
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.hmset(cache_key, video_info.begin(), video_info.end());
+            redis.expire(cache_key, _expire_time);
         }
         catch (const sw::redis::Error &e)
         {
@@ -197,7 +199,9 @@ namespace vp_data
         {
             std::unordered_map<std::string, std::string> video_info;
             std::string cache_key = getCacheKey(vid);
-            _redis.hgetall(cache_key, std::inserter(video_info, video_info.begin()));
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.hgetall(cache_key, std::inserter(video_info, video_info.begin()));
             if (video_info.empty())
             {
                 // throw vp_error::VPException(vp_error::VpError::VIDEO_NOT_EXISTS);
@@ -245,7 +249,9 @@ namespace vp_data
         try
         {
             std::string cache_key = getCacheKey(vid);
-            _redis.del(cache_key);
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.del(cache_key);
         }
         catch (const sw::redis::Error &e)
         {

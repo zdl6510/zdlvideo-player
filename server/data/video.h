@@ -16,7 +16,9 @@ namespace vp_data
     {
     public:
         using ptr = std::shared_ptr<VideoData>;
-        VideoData(odb::transaction &mtx, sw::redis::Transaction &tx, const vp_sync::CacheSync::ptr &cache_sync) : _mysql(mtx.database()), _redis(tx.redis()), _cache_sync(cache_sync) {}
+        VideoData(odb::transaction &mtx, const std::shared_ptr<sw::redis::Redis> &tx,
+             const vp_sync::CacheSync::ptr &cache_sync) : 
+             _mysql(mtx.database()), _redis(tx), _cache_sync(cache_sync) {}
 
         void insert(Video &video);
         Video::ptr remove(const std::string &vid);
@@ -74,7 +76,7 @@ namespace vp_data
 
     private:
         odb::database &_mysql;
-        sw::redis::Redis _redis;
+        std::shared_ptr<sw::redis::Redis> _redis;
         vp_sync::CacheSync::ptr _cache_sync;
     };
 

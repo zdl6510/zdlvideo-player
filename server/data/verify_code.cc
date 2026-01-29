@@ -21,10 +21,12 @@ namespace vp_data
             map[_key_ssid] = ssid;
             map[_key_code] = code;
             map[_key_cid] = cid;
-            _redis.hmset(key, map.begin(), map.end());
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.hmset(key, map.begin(), map.end());
             // 4。 设置过期时间
             // todo:: 设置过期时间长一点方便调试
-            _redis.expire(key, 300); 
+            redis.expire(key, 300); 
         }
         catch (const std::exception &e)
         {
@@ -39,7 +41,9 @@ namespace vp_data
             // 1. 组织缓存key
             auto key = getCacheKey(cid);
             // 2. 删除缓存
-            _redis.del(key);
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.del(key);
         }
         catch (const std::exception &e)
         {
@@ -54,7 +58,9 @@ namespace vp_data
             // 1. 组织缓存key
             auto key = getCacheKey(cid);
             std::unordered_map<std::string, std::string> map;
-            _redis.hgetall(key, std::inserter(map, map.end()));
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.hgetall(key, std::inserter(map, map.end()));
             if (map.empty()) return nullptr;
             VerifyCode:: ptr code = std::make_shared<VerifyCode>();
             code->code_id = map[_key_cid];

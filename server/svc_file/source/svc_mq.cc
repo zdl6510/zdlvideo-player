@@ -64,7 +64,7 @@ namespace svc_file {
         for (auto &piece : ts_pieces) {
             // 1. 解析获取文件ID
             std::string url = piece.second;
-            std::string file_id = url.substr(url.find_last_of("/") + 1);
+            std::string file_id = url.substr(url.find_last_of("=") + 1);
             DBG("删除子文件: {}", file_id);
             // 2. 通过文件ID，获取文件元信息
             auto file = _svc_data->getFileMeta(file_id);

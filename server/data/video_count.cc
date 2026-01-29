@@ -37,15 +37,17 @@ namespace vp_data
                 // 1. 获取缓存key
                 auto key = getCacheKey(vid);
                 // 2. 进行缓存监控
-                _redis.watch(key);
+                auto rtx = _redis->transaction(false, false);
+                auto redis = rtx.redis();
+                redis.watch(key);
                 // 3. 判断缓存是否存在
-                bool res = _redis.exists(key);
+                bool res = redis.exists(key);
                 if (res)
                 {
                     // 5. 缓存存在就直接修改缓存，膝下改后添加缓存
-                    _rtx.hincrby(key, _key_play_count, count);
+                    rtx.hincrby(key, _key_play_count, count);
                     // 6. 启动事务
-                    _rtx.exec();
+                    rtx.exec();
                     return;
                 }
                 // 4. 如果缓存不存在，从数据库加载 修改后 添加缓存
@@ -64,7 +66,7 @@ namespace vp_data
                     count_info[_key_like_count] = std::to_string(vc->like_count);
                     ;
                     // 6. 启动事务
-                    _rtx.hmset(key, count_info.begin(), count_info.end()).exec();
+                    rtx.hmset(key, count_info.begin(), count_info.end()).exec();
                     // 数据添加到缓存之后 不要忘记 发布延迟同步消息
                     syncCache(vid); // 对着呢，只有向缓存添加数据的时候才发布同步到数据库的消息，其他时候不发布消息
                     return;
@@ -95,16 +97,18 @@ namespace vp_data
             {
                 // 1. 获取缓存key
                 auto key = getCacheKey(vid);
+                auto rtx = _redis->transaction(false, false);
+                auto redis = rtx.redis();
                 // 2. 进行缓存监控
-                _redis.watch(key);
+                redis.watch(key);
                 // 3. 判断缓存是否存在
-                bool res = _redis.exists(key);
+                bool res = redis.exists(key);
                 if (res)
                 {
                     // 5. 缓存存在就直接修改缓存，膝下改后添加缓存
-                    _rtx.hincrby(key, _key_like_count, count);
+                    rtx.hincrby(key, _key_like_count, count);
                     // 6. 启动事务
-                    _rtx.exec();
+                    rtx.exec();
                     return;
                 }
                 // 4. 如果缓存不存在，从数据库加载 修改后 添加缓存
@@ -121,7 +125,7 @@ namespace vp_data
                     count_info[_key_play_count] = std::to_string(vc->play_count);
                     count_info[_key_like_count] = std::to_string(vc->like_count);
                     // 6. 启动事务
-                    _rtx.hmset(key, count_info.begin(), count_info.end()).exec();
+                    rtx.hmset(key, count_info.begin(), count_info.end()).exec();
                     // 数据添加到缓存之后 不要忘记 发布延迟同步消息
                     syncCache(vid);
                     return;
@@ -173,7 +177,9 @@ namespace vp_data
             auto key = getCacheKey(vid);
             // 2. 获取缓存数据
             std::unordered_map<std::string, string> count_info;
-            _redis.hgetall(key, std::inserter(count_info, count_info.begin()));
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.hgetall(key, std::inserter(count_info, count_info.begin()));
             if (count_info.empty())
             {
                 return nullptr;
@@ -203,8 +209,10 @@ namespace vp_data
         try
         {
             auto key = getCacheKey(vid);
-            _redis.hset(key, _key_play_count, std::to_string(vc->play_count));
-            _redis.hset(key, _key_like_count, std::to_string(vc->like_count));
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.hset(key, _key_play_count, std::to_string(vc->play_count));
+            redis.hset(key, _key_like_count, std::to_string(vc->like_count));
         }
         catch (const sw::redis::Error &e)
         {
@@ -219,7 +227,9 @@ namespace vp_data
         try
         {
             auto key = getCacheKey(vid);
-            _redis.del(key);
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.del(key);
         }
         catch (const sw::redis::Error &e)
         {
@@ -235,7 +245,7 @@ namespace vp_data
     // 9. 缓存同步接口
     void VideoCountData::syncCache(const std::string &vid)
     {
-        // 这里的缓存同步不是双鞋删除
+        // 这里的缓存同步不是双写同步删除
 
         // 而是发布删除消息 在一定时间之后 从缓存加载数据 将播放量同步到数据库
         // 但是本质上也只是发送了一条消息 ，具体的操作在回调函数中就已经完成

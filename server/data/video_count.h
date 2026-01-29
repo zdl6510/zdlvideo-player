@@ -16,9 +16,9 @@ namespace vp_data{
     class VideoCountData{
         public:
         using ptr = std::shared_ptr<VideoCountData>;
-        VideoCountData(odb::transaction& mtx, sw::redis::Transaction& rtx,
+        VideoCountData(odb::transaction& mtx, const std::shared_ptr<sw::redis::Redis>& rtx,
         vp_sync::CacheSync::ptr& cache_delete_sync)
-        : _mysql(mtx.database()), _redis(rtx.redis()), _rtx(rtx),
+        : _mysql(mtx.database()), _redis(rtx),
         _cache_sync(cache_delete_sync) {}
         VideoCount::ptr get(const std::string& vid);
         // count 要增加或减少数据 而不是设置数据
@@ -52,8 +52,8 @@ namespace vp_data{
         static const std::string _cache_prefix;
 
         odb::database& _mysql;
-        sw::redis::Redis _redis;
-        sw::redis::Transaction &_rtx;
+        std::shared_ptr<sw::redis::Redis> _redis;
+        // sw::redis::Transaction &_rtx;
         vp_sync::CacheSync::ptr _cache_sync;
        
     };

@@ -491,9 +491,11 @@ namespace vp_data
                 data[_key_remark] = *user->remark();
             data[_key_register_time] = boost::posix_time::to_simple_string(user->register_time());
             // c. 向缓存中添加数据
-            _redis.hmset(key, data.begin(), data.end());
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.hmset(key, data.begin(), data.end());
             // d.设置过期时间
-            _redis.expire(key, _expire_time + biteutil::Random::number(0, _expire_time));
+            redis.expire(key, _expire_time + biteutil::Random::number(0, _expire_time));
         }
         catch (const std::exception &e)
         {
@@ -510,7 +512,9 @@ namespace vp_data
             const string &key = getCacheKey(uid);
             // 2. 从缓存中获取数据
             std::unordered_map<std::string, std::string> data;
-            _redis.hgetall(key, std::inserter(data, data.end()));
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.hgetall(key, std::inserter(data, data.end()));
             if (data.empty())
                 return nullptr;
             // 3. 组织用户信息
@@ -545,7 +549,9 @@ namespace vp_data
             // 1. 获取缓存key
             const string &key = getCacheKey(uid);
             // 2. 从缓存中删除数据
-            _redis.del(key);
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.del(key);
         }
         catch (const std::exception &e)
         {

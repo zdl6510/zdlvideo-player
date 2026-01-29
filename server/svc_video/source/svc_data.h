@@ -52,9 +52,9 @@ namespace svc_video
 
     private:
 
-        string getSessionUser(const string& ssid, odb::transaction& mtx, sw::redis::Transaction& rtx);
+        string getSessionUser(const string& ssid, odb::transaction& mtx, const std::shared_ptr<sw::redis::Redis>& rtx);
         std::vector<api_message::VideoInfo> getDetailVideoList
-        (odb::transaction& mtx, sw::redis::Transaction &rtx, const std::vector<string>& vid_list);
+        (odb::transaction& mtx, const std::shared_ptr<sw::redis::Redis>& rtx, const std::vector<string>& vid_list);
     private:
         const int uuid_length = 16;
         std::shared_ptr<sw::redis::Redis> _redis;

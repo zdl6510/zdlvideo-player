@@ -29,7 +29,7 @@ service HttpService{
 
     rpc uploadPhoto(HttpUploadImageReq) returns (HttpUploadImageRsp);
     rpc downloadPhoto(HttpDownloadImageReq) returns (HttpDownloadImageRsp);
-    rpc uploadVideo(HttpUploadVideoReq) returns (HttpUploadVideoRsp);
+    rpc uploadVideo (HttpUploadVideoReq) returns (HttpUploadVideoRsp);
     rpc downloadVideo(HttpDownloadVideoReq) returns (HttpDownloadVideoRsp);
 
     rpc newVideo(NewVideoReq) returns (NewVideoRsp);
