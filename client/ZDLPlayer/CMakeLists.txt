@@ -24,6 +24,7 @@ qt_add_executable(ZDLPlayer
     netclient/network.h netclient/network.cpp
     test/testHttp.h
     confirmdialog.h confirmdialog.cpp
+    ZdlPlayer.rc
 
 )
 find_package(Qt6 REQUIRED COMPONENTS Network)

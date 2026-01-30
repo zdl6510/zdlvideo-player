@@ -61,5 +61,6 @@
         <file>images/PlayPage/jingyin.png</file>
         <file>images/PlayPage/quxiaojingyin.png</file>
         <file>images/homePage/xinghuo.jpg</file>
+        <file>images/video.ico</file>
     </qresource>
 </RCC>
