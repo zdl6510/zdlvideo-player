@@ -45,6 +45,7 @@ MpvPlayer::MpvPlayer( QWidget* videoRenderWnd , QObject *parent)
     {
         LOG() << "初始化失败";
         mpv_destroy(mpv);
+        return ;
     }
 
     // 实现界面的视频播放信号的同步，我们需要订阅 time-pos的属性
@@ -69,6 +70,7 @@ MpvPlayer::~MpvPlayer()
     if(mpv)
     {
         mpv_terminate_destroy(mpv);
+        mpv = nullptr;
     }
 }
 

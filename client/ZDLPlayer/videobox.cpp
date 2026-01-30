@@ -257,7 +257,7 @@ void VideoBox::onMoreBtnClicked()
     QAction* action = menu.exec(point);
     // action: 用户对菜单中指定的action进行点击之后，exec会返回被操作菜单对应的 QAction
     // 否则就返回空
-    if (action->text() == "删除"){
+    if (action && action->text() == "删除"){
         // 点击了删除菜单项
         // 删除操作不能直接在videoBox界面处理
         // 因为删除之后还需要处理界面数据的更新

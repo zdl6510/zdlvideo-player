@@ -14,7 +14,7 @@ RoleTableItem::RoleTableItem( QWidget *parent, model::AdminInfo& adminInfo, int 
     connect(ui->statusBtn, &QPushButton::clicked, this, &RoleTableItem::onStatusBtnClicked);
     connect(ui->delBtn, &QPushButton::clicked, this, &RoleTableItem::onDelBtnClicked);
     auto datacenter = model::DataCenter::getInstance();
-    connect(datacenter, &model::DataCenter::editAdminDone, this, [&](const QString& adminId){
+    connect(datacenter, &model::DataCenter::editAdminDone, this, [&,datacenter](const QString& adminId){
         ui->emailLabel->setText(this->adminInfo.email);
         ui->nameLabel->setText(this->adminInfo.nickname);
         // 状态

@@ -72,8 +72,8 @@ void ZDLPlayer::InitUI()
     // this->setGraphicsEffect(dropShadow);
 
     ui->zdlPlayerBg->setGraphicsEffect(dropShadow);
-    QPixmap pixmap(":/images/homePage/xinghuoshiping");
-    ui->title->setPixmap(pixmap);
+    // QPixmap pixmap(":/images/homePage/logo.png");
+    // ui->logo->setPixmap(pixmap);
     // 设置页面切换按钮的文本和图片
     ui->homePageBtn->setTextColor("#000000");
     ui->homePageBtn->setImageAndText(":/images/homePage/shouyexuan.png", "首页", StackedWidgetPage::homepage);

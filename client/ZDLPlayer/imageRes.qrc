@@ -10,7 +10,6 @@
         <file>images/admin/unchecked.png</file>
         <file>images/homePage/admin.png</file>
         <file>images/homePage/adminxuan.png</file>
-        <file>images/homePage/biteshipin.png</file>
         <file>images/homePage/bofang.png</file>
         <file>images/homePage/dainzan.png</file>
         <file>images/homePage/quxiao.png</file>
@@ -61,5 +60,6 @@
         <file>images/homePage/logo.png</file>
         <file>images/PlayPage/jingyin.png</file>
         <file>images/PlayPage/quxiaojingyin.png</file>
+        <file>images/homePage/xinghuo.jpg</file>
     </qresource>
 </RCC>

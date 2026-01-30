@@ -176,10 +176,10 @@ void NetClient::getAllVideolistInKind(int kind)
     QJsonObject reqBody;
 
     reqBody["sessionId"] = dataCenter->getLoginSessionId();
-    reqBody["PageIndex"] = videoListPtr->getPageIndex();
+    reqBody["PageIndex"] = videoListPtr->getPageIndex() - 1;
     reqBody["pageCount"] = model::VideoList::PAGE_COUNT;
     // videotypeid
-    reqBody["videoTypeId"] = kind;
+    reqBody["videoType"] = kind;
 
     videoListPtr->setPageIndex(videoListPtr->getPageIndex() + 1);
 
@@ -214,10 +214,10 @@ void NetClient::getAllVideolistInTag(int tag)
     QJsonObject reqBody;
 
     reqBody["sessionId"] = dataCenter->getLoginSessionId();
-    reqBody["PageIndex"] = videoListPtr->getPageIndex();
+    reqBody["PageIndex"] = videoListPtr->getPageIndex() - 1;
     reqBody["pageCount"] = model::VideoList::PAGE_COUNT;
     // videotypeid
-    reqBody["videoTagId"] = tag;
+    reqBody["videoTag"] = tag;
 
     videoListPtr->setPageIndex(videoListPtr->getPageIndex() + 1);
 

@@ -215,28 +215,31 @@
 }</string>
               </property>
               <widget class="QLabel" name="title">
+               <property name="enabled">
+                <bool>false</bool>
+               </property>
                <property name="geometry">
                 <rect>
                  <x>0</x>
-                 <y>30</y>
+                 <y>20</y>
                  <width>64</width>
-                 <height>14</height>
+                 <height>25</height>
                 </rect>
                </property>
                <property name="minimumSize">
                 <size>
                  <width>64</width>
-                 <height>14</height>
+                 <height>25</height>
                 </size>
                </property>
                <property name="maximumSize">
                 <size>
                  <width>64</width>
-                 <height>14</height>
+                 <height>25</height>
                 </size>
                </property>
                <property name="styleSheet">
-                <string notr="true"/>
+                <string notr="true">border-image: url(:/images/homePage/xinghuo.jpg);</string>
                </property>
                <property name="text">
                 <string/>
@@ -295,10 +298,7 @@
                </size>
               </property>
               <property name="styleSheet">
-               <string notr="true">#logo{
-	
-	border-image: url(:/images/homePage/logo.png);
-}</string>
+               <string notr="true">image: url(:/images/homePage/logo.png);</string>
               </property>
               <property name="text">
                <string/>

@@ -195,14 +195,24 @@ font-size：22px;
            <widget class="QLabel" name="loginLabel">
             <property name="geometry">
              <rect>
-              <x>160</x>
+              <x>120</x>
               <y>60</y>
-              <width>280</width>
-              <height>78</height>
+              <width>350</width>
+              <height>220</height>
              </rect>
             </property>
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Maximum" vsizetype="Maximum">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="autoFillBackground">
+             <bool>true</bool>
+            </property>
             <property name="styleSheet">
-             <string notr="true">border-image: url(:/images/login/biteshipin.png);</string>
+             <string notr="true">
+border-image: url(:/images/startupPage/biteshipin.png);</string>
             </property>
             <property name="text">
              <string/>
