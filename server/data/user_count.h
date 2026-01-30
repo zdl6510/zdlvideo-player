@@ -1,6 +1,5 @@
 #pragma once
 
-#include "remove_cache.h"
 #include <bite_scaffold/odb.h>
 
 #include <bite_scaffold/mq.h>
@@ -9,7 +8,6 @@
 #include "../common/error.h"
 #include "data.h"
 #include "data-odb.hxx"
-#include "remove_cache.h"
 
 namespace vp_data
 {
@@ -18,8 +16,8 @@ namespace vp_data
     {
     public:
         using ptr = std::shared_ptr<UserCountData>;
-        UserCountData(odb::transaction &mtx, sw::redis::Transaction &tran)
-            :  _mysql(mtx.database()),  _tran(tran) ,_redis(_tran.redis()){}
+        UserCountData(odb::transaction &mtx, const std::shared_ptr<sw::redis::Redis> &tran)
+            :  _mysql(mtx.database()) ,_redis(tran) {}
 
         UserCount::ptr getCount(const std::string &uid);
         void updataPlayCount(const std::string &uid, int count);
@@ -49,8 +47,7 @@ namespace vp_data
 
         odb::database &_mysql;
         // 在这里直接传入rediskey的事务对象
-        sw::redis::Transaction &_tran;
-        // ?在这里为了保持接口的一致性，可以直接 使用 事务对象来初始化 redis对象
-        sw::redis::Redis _redis;
+
+        std::shared_ptr<sw::redis::Redis> _redis;
     };
 }

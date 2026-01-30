@@ -35,7 +35,6 @@ target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
 find_package(bite_scaffold REQUIRED)
 # 7. 设置链接库
 target_link_libraries(${PROJECT_NAME} PRIVATE bite_scaffold::bite_scaffold  videoPlayer)
-# INSTALL(TARGETS ${PROJECT_NAME} DESTINATION bin)
-# INSTALL(TARGETS user_client DESTINATION bin)
+INSTALL(TARGETS ${PROJECT_NAME} DESTINATION bin)
 # INSTALL(FILES  ${CMAKE_CURRENT_SOURCE_DIR}/client/jj.jpg DESTINATION bin)
 # INSTALL(FILES  ${CMAKE_CURRENT_SOURCE_DIR}/client/movie.mp4 DESTINATION bin)

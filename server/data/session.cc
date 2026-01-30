@@ -9,10 +9,9 @@ namespace vp_data
     ;
     const std::string SessionData::_field_user_id = "userId";
 
-    SessionData::SessionData(odb::transaction &mtx, sw::redis::Transaction &rtx, RemoveCache::ptr &sync)
-        : _db(mtx.database()), _redis(rtx.redis()), _sync(sync)
+    SessionData::SessionData(odb::transaction &mtx, const std::shared_ptr<sw::redis::Redis> &rtx, const vp_sync::CacheSync::ptr &sync)
+        : _db(mtx.database()), _redis(rtx), _sync(sync)
     {
-
     }
 
     // 1. 新增数据库会话
@@ -42,7 +41,7 @@ namespace vp_data
             // ss->set_user_id(*session.user_id()); // 但是你这里解引用了
             ss->set_user_id(session.user_id()); // 但是你这里解引用了
             updateToDb(*ss);
-            _sync->syncCache({this->getCacheKey(session.session_id())});
+            _sync->sync(this->getCacheKey(session.session_id()));
         }
         catch (const vp_error::VPException &e)
         {
@@ -55,7 +54,7 @@ namespace vp_data
         try
         {
             removeBySidFromDb(sid);
-            _sync->syncCache({this->getCacheKey(sid)});
+            _sync->sync(this->getCacheKey(sid));
         }
         catch (const vp_error::VPException &e)
         {
@@ -73,16 +72,13 @@ namespace vp_data
             if (list.empty())
                 return;
             // 2. 删除所有会话缓存
-            std::vector<std::string> sids;
+            // 4. 删除数据库会话
+            removeByUidFromDb(uid);
             for (auto &session : list)
             {
                 DBG("删除用户{}, 原有的会话: {}", *session->user_id(), session->session_id());
-                sids.emplace_back(this->getCacheKey(session->session_id()));
+                _sync->sync(this->getCacheKey(session->session_id()));
             }
-            // 3. 发布删除消息
-            _sync->syncCache(sids);
-            // 4. 删除数据库会话
-            removeByUidFromDb(uid);
         }
         catch (const vp_error::VPException &e)
         {
@@ -212,6 +208,8 @@ namespace vp_data
     {
         try
         {
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
             std::string key = getCacheKey(session.session_id());
             std::unordered_map<std::string, std::string> data;
             data[_field_session_id] = session.session_id();
@@ -220,8 +218,8 @@ namespace vp_data
                 data[_field_user_id] = *session.user_id();
             }
 
-            _redis.hmset(key, data.begin(), data.end());
-            _redis.expire(key, std::chrono::seconds(_cache_expire));
+            redis.hmset(key, data.begin(), data.end());
+            redis.expire(key, std::chrono::seconds(_cache_expire));
         }
         catch (const std::exception &e)
         {
@@ -236,11 +234,13 @@ namespace vp_data
 
         try
         {
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
             // * 1. 构造缓存 key
             std::string key = getCacheKey(sid);
             // * 2. 通过key来获取缓存
             std::unordered_map<std::string, std::string> results;
-            _redis.hgetall(key, std::inserter(results, results.end()));
+            redis.hgetall(key, std::inserter(results, results.end()));
             if (results.size() == 0)
                 return nullptr;
             // *3. 构造 session对象
@@ -267,8 +267,10 @@ namespace vp_data
 
         try
         {
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
             auto key = getCacheKey(sid);
-            _redis.del(key);
+            redis.del(key);
         }
         catch (const std::exception &e)
         {

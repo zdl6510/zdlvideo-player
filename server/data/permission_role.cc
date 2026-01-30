@@ -43,8 +43,7 @@ namespace vp_data
             // 2. 删除数据库中的数据
             removeFromCache(url);
             // 3. 发布删除消息
-            if (!_sync->syncCache({getCacheKey(url)}))
-                throw vp_error::VPException(vp_error::VpError::MQ_OP_FAILED);
+            _sync->sync(getCacheKey(url));
         }
         catch (const vp_error::VPException &e)
         {
@@ -57,13 +56,15 @@ namespace vp_data
 
         try
         {
-            // 1. 删除缓存中的数据
-            removeFromCache(url);
-            // 2. 删除数据库中的数据
             removeFromDb(url, roles);
+            // 1. 删除缓存中的数据
+            removeFromCache(url);            
+            // 2. 删除数据库中的数据
+
             // 3. 发布删除消息
-            if (!_sync->syncCache({getCacheKey(url)}))
-                throw vp_error::VPException(vp_error::VpError::MQ_OP_FAILED);
+            // if (!_sync->syncCache({getCacheKey(url)}))
+            _sync->sync(getCacheKey(url));
+            //     throw vp_error::VPException(vp_error::VpError::MQ_OP_FAILED);
         }
         catch (const vp_error::VPException &e)
         {
@@ -156,7 +157,9 @@ namespace vp_data
             std::string key = getCacheKey(url);
             for (auto &role : roles)
             {
-                _redis.sadd(key, std::to_string((int)role));
+                auto rtx = _redis->transaction(false, false);
+                auto redis = rtx.redis();
+                redis.sadd(key, std::to_string((int)role));
             }
         }
         catch (const sw::redis::RedirectionError &e)
@@ -173,8 +176,10 @@ namespace vp_data
         std::unordered_set<RoleType> result;
         try
         {
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
             std::string key = getCacheKey(url);
-            _redis.smembers(key, std::inserter(roles, roles.end()));
+            redis.smembers(key, std::inserter(roles, roles.end()));
             for (auto &role : roles)
             {
                 result.insert((RoleType)std::stoi(role));
@@ -193,7 +198,9 @@ namespace vp_data
         try
         {
             std::string key = getCacheKey(url);
-            _redis.del(key);
+            auto rtx = _redis->transaction(false, false);
+            auto redis = rtx.redis();
+            redis.del(key);
         }
         catch (const sw::redis::RedirectionError &e)
         {

@@ -20,10 +20,10 @@ namespace svc_file {
             //     ::api_message::HttpUploadVideoRsp* response,
             //     ::google::protobuf::Closure* done) override;
 
-            virtual void uploadVideo(::google::protobuf::RpcController* controller,
-                              const ::api_message::UploadVideoReq* request,
-                              ::api_message::UploadVideoRsp* response,
-                              ::google::protobuf::Closure* done)override;
+             virtual void uploadVideo(::google::protobuf::RpcController* controller,
+                const ::api_message::HttpUploadVideoReq* request,
+                ::api_message::HttpUploadVideoRsp* response,
+                ::google::protobuf::Closure* done);
             virtual void downloadVideo(::google::protobuf::RpcController* controller,
                 const ::api_message::DownloadVideoReq* request,
                 ::api_message::DownloadVideoRsp* response,

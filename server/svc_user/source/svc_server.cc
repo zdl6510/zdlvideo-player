@@ -41,7 +41,7 @@ namespace svc_user
         return *this;
     }
     UserServerBuilder &UserServerBuilder::
-        withMqDeclareSettings(const string &declare_settings)
+        withMqDeleteCacheSettings(const string &declare_settings)
     {
         auto delete_queue_info = biteutil::JSON::unserialize(declare_settings);
         if (!delete_queue_info)
@@ -50,7 +50,26 @@ namespace svc_user
             std::abort();
         }
 
-        _mq_settings = {
+        _del_cache_settings = {
+            .exchange = (*delete_queue_info)["exchange"].asString(),
+            .exchange_type = (*delete_queue_info)["type"].asString(),
+            .queue = (*delete_queue_info)["queue"].asString(),
+            .binding_key = (*delete_queue_info)["binding_key"].asString(),
+            .delayed_ttl = static_cast<size_t>((*delete_queue_info)["delayed_ttl"].asInt64() * 1000)
+        } ;
+        return *this;
+    }
+    UserServerBuilder &UserServerBuilder::
+        withMqDeleteFileSettings(const string &declare_settings)
+    {
+        auto delete_queue_info = biteutil::JSON::unserialize(declare_settings);
+        if (!delete_queue_info)
+        {
+            ERR("delete_queue_info 反序列化失败");
+            std::abort();
+        }
+
+        _del_file_settings = {
             .exchange = (*delete_queue_info)["exchange"].asString(),
             .exchange_type = (*delete_queue_info)["type"].asString(),
             .queue = (*delete_queue_info)["queue"].asString(),
@@ -74,9 +93,14 @@ namespace svc_user
     {
         auto mq_client = bitemq::MQFactory::create<bitemq::MQClient>(_mq_url);
         auto del_file_publisher = bitemq::MQFactory::create<bitemq::Publisher>(
-            mq_client, _mq_settings);
-        auto svc_data = std::make_shared<SvcData>(_mysql_settings,
-                                                  _redis_settings, mq_client);
+            mq_client, _del_file_settings);
+        
+
+        auto redis = biteredis::RedisFactory::create(_redis_settings);
+        auto mysql = biteodb::DBFactory::mysql(_mysql_settings);
+        auto delete_cache = std::make_shared<svc_user::CacheDelete>(redis, mq_client, _del_cache_settings);
+
+        auto svc_data = std::make_shared<SvcData>(redis, mysql, delete_cache);
         auto mail_client = std::make_shared<bitecode::MailClient>(_mail_settings);
         auto provider = std::make_shared<bitesvc::SvcProvider>(
             _reg_settings.registry_center_addr,

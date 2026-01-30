@@ -124,14 +124,11 @@ namespace svc_video
         // const std::shared_ptr<odb::database> &_mysql,
         auto mysql = biteodb::DBFactory::mysql(_mysql_settings);
         // const vp_data::CacheSync::ptr &_cache_to_db_sync,
-        auto del_cb = std::bind(&svc_video::SvcData::deleteSync, redis, std::placeholders::_1, std::placeholders::_2);
         // const vp_data::CacheSync::ptr &_cache_delete_sync,
-        auto cache_delete_sync = std::make_shared<vp_data::CacheSync>(mq_client, _del_cache_settings, del_cb);
+        auto cache_delete_sync = std::make_shared<svc_video::CacheDelete>(redis, mq_client, _del_cache_settings);
 
-        auto sync_cb = std::bind(&svc_video::SvcData::cacheToDBSync, mysql, redis, cache_delete_sync, std::placeholders::_1, std::placeholders::_2);
-        auto cache_to_db_sync = std::make_shared<vp_data::CacheSync>(mq_client, _sync_cache_settings, sync_cb);
+        auto cache_to_db_sync = std::make_shared<svc_video::CacheToDB>(mysql, redis, cache_delete_sync, mq_client, _sync_cache_settings);
         // const vp_data::RemoveCache::ptr &del_sync,
-        auto del_sync = std::make_shared<vp_data::RemoveCache>(mq_client, redis);
         // const biteics::ESClient::ptr &_es_client,
         std::vector es{{_es_url}};
         auto es_client = std::make_shared<biteics::ESClient>(es);
@@ -140,7 +137,7 @@ namespace svc_video
         // const bitemq::Publisher::ptr &_transcode_publisher);
 
         auto svc_data = std::make_shared<svc_video::SvcData>(redis, mysql, cache_to_db_sync,
-                                                             cache_delete_sync, del_sync, es_client,
+                                                             cache_delete_sync, es_client,
                                                              del_file_publisher, transcode_publisher);
 
         auto *video_service = new VideoServiceImpl(svc_data);
@@ -165,7 +162,6 @@ namespace svc_video
             _reg_settings.service_name, _reg_settings.service_addr);
         // 注册服务
         provider->registry();
-
         auto user_server = std::make_shared<VideoServer>(server, provider);
         return user_server;
     }

@@ -35,7 +35,8 @@ namespace svc_user
         UserServerBuilder &withRegistrySettings(const registry_settings &reg_settings);
         UserServerBuilder &withMysqlSettings(const biteodb::mysql_settings &mysql_settings);
         UserServerBuilder &withRedisSettings(const biteredis::redis_settings &redis_settings);
-        UserServerBuilder &withMqDeclareSettings(const std::string &declare_settings);
+        UserServerBuilder &withMqDeleteCacheSettings(const std::string &delete_settings);
+        UserServerBuilder &withMqDeleteFileSettings(const std::string &delete_settings);
         UserServerBuilder &withMailSettings(const bitecode::mail_settings &mail);
         UserServer::ptr build();
 
@@ -45,7 +46,8 @@ namespace svc_user
         registry_settings _reg_settings;
         biteodb::mysql_settings _mysql_settings;
         biteredis::redis_settings _redis_settings;
-        bitemq::declare_settings _mq_settings;
+        bitemq::declare_settings _del_cache_settings;
+        bitemq::declare_settings _del_file_settings;
         bitecode::mail_settings _mail_settings;
     };
 }

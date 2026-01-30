@@ -67,7 +67,7 @@ namespace svc_file {
         auto redis = biteredis::RedisFactory::create(_redis_settings);
         //1. 基于mq_url构造MQClient对象
         auto mq_client = bitemq::MQFactory::create<bitemq::MQClient>(_mq_url);
-        auto del_cache = std::make_shared<vp_data::RemoveCache>( mq_client, redis);
+        auto del_cache = std::make_shared<svc_file::CacheDelete>(redis, mq_client, _del_cache_settings);
         //2. 基于mysql_settings & redis_settings & mq_client 构造SvcData对象
         auto svc_data = std::make_shared<SvcData>(redis, mysql, del_cache);
         //3. 基于fdfs_settings初始化FASTDFS客户端全局配置
@@ -90,7 +90,7 @@ namespace svc_file {
         options.idle_timeout_sec = -1;
         ret = server->Start(_listen_port, &options);
         if (ret == -1) {
-            ERR("启动brpc::Server失败，端口：%d", _listen_port);
+            ERR("启动brpc::Server失败，端口：{}", _listen_port);
             abort();
         }
         //注册服务

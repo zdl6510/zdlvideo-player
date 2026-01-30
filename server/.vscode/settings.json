@@ -73,5 +73,6 @@
         "bitset": "cpp",
         "typeindex": "cpp",
         "codecvt": "cpp"
-    }
+    },
+    "C_Cpp.errorSquiggles": "disabled"
 }

@@ -5,9 +5,9 @@
 #include <bite_scaffold/log.h>
 #include <bite_scaffold/redis.h>
 #include "../common/error.h"
+#include "../common/sync.h"
 #include "data.h"
 #include <data-odb.hxx>
-#include "cache_sync.h"
 #include <bite_scaffold/util.h>
 
 namespace vp_data
@@ -19,7 +19,8 @@ namespace vp_data
         using vector = std::vector<T>;
 
     public:
-        VideoIdListData(odb::transaction &mtx, sw::redis::Transaction &rtx, CacheSync::ptr cache_sync) : _mysql(mtx.database()), _redis(rtx.redis()), _cache_sync(cache_sync) {}
+        VideoIdListData(odb::transaction &mtx, const std::shared_ptr<sw::redis::Redis> &rtx, vp_sync::CacheSync::ptr cache_sync) :
+         _mysql(mtx.database()), _redis(rtx), _cache_sync(cache_sync) {}
         vector<string> getMainPageList(size_t apge, size_t count);
         vector<string> getUserPageList(const string &uid, size_t page, size_t count);
         vector<string> getCatgoryPageList(size_t category, size_t page, size_t count);
@@ -40,7 +41,7 @@ namespace vp_data
        
 
         vector<VideoMainIdList> getMainPageListFromDB(size_t page, size_t count);
-        vector<VideoMainIdList> getMainPageListFromDB();
+        vector<VideoMainIdList> getMainPageListFromDB(const std::unordered_set<string>& has);
 
         vector<VideoUserPlayList> getUserPageListFromDB(const string &uid);
         vector<VideoCatgoryPlayList> getCatgoryPageListFromDB(size_t catgory_type, size_t page, size_t count);
@@ -68,7 +69,7 @@ namespace vp_data
         static const std::string _key_catogory_page_list_prefix;
         static const std::string _key_tag_page_list_prefix;
         odb::database &_mysql;
-        sw::redis::Redis _redis;
-        CacheSync::ptr _cache_sync;
+        std::shared_ptr<sw::redis::Redis> _redis;
+        vp_sync::CacheSync::ptr _cache_sync;
     };
 }

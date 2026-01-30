@@ -417,7 +417,7 @@ namespace svc_user
                 user_info->add_identifytype(static_cast<int>(x.identify_type()));
             }
             user_info->set_likecount(user->count->vlike_count);
-            user_info->set_paycount(user->count->vplay_count);
+            user_info->set_playcount(user->count->vplay_count);
             user_info->set_followedcount(user->count->followed_count);
             user_info->set_followercount(user->count->follower_count);
             user_info->set_userstatus(static_cast<int>(user->user->status()));
@@ -428,6 +428,8 @@ namespace svc_user
             user_info->set_userctime(boost::posix_time::to_simple_string(user->user->register_time()));
             if (user->user->avatar_id())
                 user_info->set_avatarfileid(*user->user->avatar_id());
+
+            user_info->set_email(user->user->email());
             //
         }
         catch (const vp_error::VPException &e)
@@ -523,7 +525,6 @@ namespace svc_user
         // 2. 提取请求要素请求id 会话id  管理员信息
 
         auto &rid = request->requestid();
-
         auto &ssid = request->sessionid();
         auto admin_info = request->userinfo();
         try

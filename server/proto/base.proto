@@ -79,6 +79,7 @@ message UserInfo{
     optional string userMemo = 11;
     optional string userCtime  = 12;
     optional string avatarFileId = 13;
+    optional string email = 14;
 };
 // 管理员信息结构
 message AdminInfo{
@@ -139,5 +140,5 @@ message BarrageInfo{
     optional string videoId = 2;
     optional string userId = 3;
     optional string barrageContent = 6;
-    optional string barrageTime = 7;
+    optional int64 barrageTime = 7;
 }

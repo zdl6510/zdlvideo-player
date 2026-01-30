@@ -4,7 +4,7 @@
 namespace svc_file {
     SvcData::SvcData(const std::shared_ptr<sw::redis::Redis> &redis,
         const std::shared_ptr<odb::database> &mysql,
-        const vp_data::RemoveCache::ptr &cache_sync)
+        const vp_sync::CacheSync::ptr &cache_sync)
         : _redis(redis)
         , _mysql(mysql)
         , _cache_sync(cache_sync) {}
@@ -12,8 +12,7 @@ namespace svc_file {
         std::string res;
         try {
             odb::transaction mtx(_mysql->begin());
-            sw::redis::Transaction rtx(_redis->transaction());
-            vp_data::SessionData tbl_session(mtx, rtx, _cache_sync);
+            vp_data::SessionData tbl_session(mtx, _redis, _cache_sync);
             auto ss = tbl_session.selectBySid(session_id);
             mtx.commit();
             if (!ss || !ss->user_id()) {
@@ -58,7 +57,7 @@ namespace svc_file {
             mtx.commit();
             if (!file) {
                 throw vp_error::VPException(vp_error::VpError::FILE_NOT_EXIST);
-            }
+            }  
         }catch (std::exception &e) {
             ERR("查询文件信息异常: {} - {}", e.what(), file_id);
             throw vp_error::VPException(vp_error::VpError::DATABASE_OP_FAILED);

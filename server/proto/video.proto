@@ -139,7 +139,7 @@ message UserVideoListReq{
     optional string userId = 3;
     optional int32 pageIndex = 4;
     optional int32 pageCount = 5;
-    optional string lastVideoId = 6;
+    optional int32 videoStatus = 6;
 }
 message UserVideoListResult{
     repeated VideoInfo videoList = 1;

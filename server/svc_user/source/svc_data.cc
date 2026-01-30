@@ -6,11 +6,12 @@ namespace svc_user
 
     using namespace vp_data;
     using string = std::string;
-    SvcData::SvcData(const biteodb::mysql_settings &ms,
-                     const biteredis::redis_settings &rs,
-                     const bitemq::MQClient::ptr &mq) : _redis(biteredis::RedisFactory::create(rs)),
-                                                        _mysql(biteodb::DBFactory::mysql(ms)),
-                                                        _cache_sync(vp_data::RemoveCacheFactory::create(mq, _redis)) {}
+    SvcData::SvcData(std::shared_ptr<sw::redis::Redis> &redis, 
+                std::shared_ptr<odb::database>& mysql,
+                const vp_sync::CacheSync::ptr &cache_sync): 
+                                                        _redis(redis),
+                                                        _mysql(mysql),
+                                                        _cache_sync(cache_sync) {}
 
     // 临时用户登录数据处理， 生成会话id， 像数据库新增临时会话信息
     std::string SvcData::tempLogin()
@@ -21,8 +22,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             sd.insert(ss);
             mtx.commit();
         }
@@ -44,8 +45,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             mtx.commit();
             if (!ss)
@@ -75,8 +76,8 @@ namespace svc_user
         code = biteutil::Random::code(codeLength);
         try
         {
-            auto rtx = _redis->transaction(false, false);
-            VerifyCodeData vcd(rtx);
+            // auto _redis = _redis->transaction(false, false);
+            VerifyCodeData vcd(_redis);
             vcd.insert(ssid, code_id, code);
         }
         catch (const vp_error::VPException &e)
@@ -94,8 +95,8 @@ namespace svc_user
     {
 
         odb::transaction mtx(_mysql->begin());
-        auto rtx = _redis->transaction(false, false);
-        VerifyCodeData vcd(rtx);
+        // auto _redis = _redis->transaction(false, false);
+        VerifyCodeData vcd(_redis);
         // 1.通过验证码id获取验证码信息，验证验证码的一致性，若错误就抛出异常
         auto vc = vcd.get(cid);
         if (!vc || vc->session_id != ssid || vc->code_id != cid || vc->code != code)
@@ -103,23 +104,23 @@ namespace svc_user
             ERR("验证信息错误：{}-{}-{}", cid, ssid, code);
             throw vp_error::VPException(vp_error::VpError::VERIFY_CODE_ERROR);
         }
-        UserData ud(mtx, rtx, _cache_sync);
+        UserData ud(mtx, _redis, _cache_sync);
         if (!ud.isExist(email))
         {
             // 新邮箱注册
             // 2. 判断邮箱是否已经注册（未注册则 登录加注册 /已注册就登录）
             auto uid = biteutil::Random::code();
             ud.insert(uid, email);
-            UserIdentifyRoleData uird(mtx, rtx, _cache_sync);
+            UserIdentifyRoleData uird(mtx, _redis, _cache_sync);
             uird.insert(uid, IdentifyType::NORMAL, RoleType::USER_NORMAL);
-            SessionData sd(mtx, rtx, _cache_sync);
+            SessionData sd(mtx, _redis, _cache_sync);
             Session ss(ssid, uid);
             sd.update(ss);
         }
         else
         {
             // 3. 已注册处理： 获取会话信息 获取会话用户id 删除用户的所有历史会话 新增会话信息
-            SessionData sd(mtx, rtx, _cache_sync);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             if (!ss)
             {
@@ -139,7 +140,7 @@ namespace svc_user
                 ERR("没有通过邮箱找到用户信息：{}", email);
                 throw vp_error::VPException(vp_error::VpError::EMAIL_USER_NOT_EXISTS);
             }
-            sd.removeByUid(user->email()); // 删除用户历史会话（不支持多段登录）
+            sd.removeByUid(user->user_id()); // 删除用户历史会话（不支持多段登录）
             ss->set_user_id(user->user_id());
             sd.update(*ss);
         }
@@ -152,15 +153,15 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            UserData ud(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            UserData ud(mtx, _redis, _cache_sync);
             auto user = ud.verify(username, password);
             if (!user)
             {
                 INF("用户验证密码信息失败:{}{}", username, password);
                 throw vp_error::VPException(vp_error::VpError::USERNAME_OR_PASSWD_ERROR);
             }
-            SessionData sd(mtx, rtx, _cache_sync);
+            SessionData sd(mtx, _redis, _cache_sync);
             sd.removeByUid(user->user_id()); // 删除用户历史会话（不支持多段登录）
             Session ss(ssid, user->user_id());
             sd.update(ss);
@@ -182,8 +183,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             Session ss(ssid);
             sd.update(ss);
             mtx.commit();
@@ -205,8 +206,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             if (!ss)
             {
@@ -219,7 +220,7 @@ namespace svc_user
                 ERR("会话信息中没有用户信息 {}", ssid);
                 throw vp_error::VPException(vp_error::VpError::SESSION_NOT_LOGIN);
             }
-            UserData ud(mtx, rtx, _cache_sync);
+            UserData ud(mtx, _redis, _cache_sync);
             ud.updateNickname(*uid, nickname);
             mtx.commit();
         }
@@ -240,8 +241,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             if (!ss)
             {
@@ -254,7 +255,7 @@ namespace svc_user
                 ERR("会话信息中没有用户信息 {}", ssid);
                 throw vp_error::VPException(vp_error::VpError::SESSION_NOT_LOGIN);
             }
-            UserData ud(mtx, rtx, _cache_sync);
+            UserData ud(mtx, _redis, _cache_sync);
             ud.updatePassword(*uid, new_password);
             mtx.commit();
         }
@@ -274,8 +275,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             if (!ss)
             {
@@ -288,7 +289,7 @@ namespace svc_user
                 ERR("会话信息中没有用户信息 {}", ssid);
                 throw vp_error::VPException(vp_error::VpError::SESSION_NOT_LOGIN);
             }
-            UserData ud(mtx, rtx, _cache_sync);
+            UserData ud(mtx, _redis, _cache_sync);
             auto old_avatar = ud.updateAvatar(*uid, avatar);
             mtx.commit();
             return old_avatar;
@@ -310,8 +311,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             if (!ss)
             {
@@ -324,14 +325,14 @@ namespace svc_user
                 ERR("会话信息中没有用户信息 {}", ssid);
                 throw vp_error::VPException(vp_error::VpError::SESSION_NOT_LOGIN);
             }
-            UserIdentifyRoleData uird(mtx, rtx, _cache_sync);
+            UserIdentifyRoleData uird(mtx, _redis, _cache_sync);
             bool ret = uird.hasIdentify(*cur_uid, IdentifyType::ADMIN);
             if (!ret)
             {
                 ERR("当前用户权限不足 {}-{}", ssid, *cur_uid);
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
-            UserData ud(mtx, rtx, _cache_sync);
+            UserData ud(mtx, _redis, _cache_sync);
             ret = ud.isEnabled(*cur_uid);
             if (!ret)
             {
@@ -370,8 +371,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             if (!ss)
             {
@@ -387,8 +388,8 @@ namespace svc_user
             du = std::make_shared<DetailUser>();
             // 获取基础信息
             string dst_uid;
-            UserData ud(mtx, rtx, _cache_sync);
-            if (uid)
+            UserData ud(mtx, _redis, _cache_sync);
+            if (uid && (*uid).size())
                 dst_uid = *uid;
             else
                 dst_uid = *cur_uid;
@@ -399,7 +400,7 @@ namespace svc_user
                 throw vp_error::VPException(vp_error::VpError::USER_NOT_EXIST);
             }
             // 获取用户统计数据
-            UserCountData ucd(mtx, rtx);
+            UserCountData ucd(mtx, _redis);
             du->count = ucd.getCount(dst_uid);
             if (!du->count)
             {
@@ -407,7 +408,7 @@ namespace svc_user
                 throw vp_error::VPException(vp_error::VpError::USER_COUNT_NOT_EXISTS);
             }
             // 获取用户身份信息
-            UserIdentifyRoleData uird(mtx, rtx, _cache_sync);
+            UserIdentifyRoleData uird(mtx, _redis, _cache_sync);
             du->uirs = uird.list(dst_uid);
             if (!du->uirs.size())
             {
@@ -442,8 +443,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             if (!ss)
             {
@@ -465,6 +466,11 @@ namespace svc_user
                 throw vp_error::VPException(vp_error::VpError::USER_ALREADY_FOLLOWING);
             }
             fd.insert(*cur_uid, uid);
+
+            // 同时要更新缓存中关注数
+            vp_data::UserCountData ucd(mtx, _redis);
+            ucd.updataFollowedCount(*cur_uid, 1);
+            ucd.updataFollowerCount(uid, 1);
             mtx.commit();
         }
         catch (const vp_error::VPException &e)
@@ -483,8 +489,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             if (!ss)
             {
@@ -506,6 +512,9 @@ namespace svc_user
                 throw vp_error::VPException(vp_error::VpError::USER_NOT_FOLLOWING);
             }
             fd.remove(*cur_uid, uid);
+            vp_data::UserCountData ucd(mtx, _redis);
+            ucd.updataFollowedCount(*cur_uid, -1);
+            ucd.updataFollowerCount(uid, -1);
             mtx.commit();
         }
         catch (const vp_error::VPException &e)
@@ -525,8 +534,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             if (!ss)
             {
@@ -539,14 +548,14 @@ namespace svc_user
                 ERR("会话信息中没有用户信息 {}", ssid);
                 throw vp_error::VPException(vp_error::VpError::SESSION_NOT_LOGIN);
             }
-            UserIdentifyRoleData uird(mtx, rtx, _cache_sync);
+            UserIdentifyRoleData uird(mtx, _redis, _cache_sync);
             bool ret = uird.hasIdentify(*cur_uid, IdentifyType::ADMIN);
             if (!ret)
             {
                 ERR("当前用户权限不足 {}-{}", ssid, *cur_uid);
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
-            UserData ud(mtx, rtx, _cache_sync);
+            UserData ud(mtx, _redis, _cache_sync);
             ret = ud.isEnabled(*cur_uid);
             if (!ret)
             {
@@ -609,8 +618,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             if (!ss)
             {
@@ -623,14 +632,14 @@ namespace svc_user
                 ERR("会话信息中没有用户信息 {}", ssid);
                 throw vp_error::VPException(vp_error::VpError::SESSION_NOT_LOGIN);
             }
-            UserIdentifyRoleData uird(mtx, rtx, _cache_sync);
+            UserIdentifyRoleData uird(mtx, _redis, _cache_sync);
             bool ret = uird.hasIdentify(*cur_uid, IdentifyType::ADMIN);
             if (!ret)
             {
                 ERR("当前用户权限不足 {}-{}", ssid, *cur_uid);
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
-            UserData ud(mtx, rtx, _cache_sync);
+            UserData ud(mtx, _redis, _cache_sync);
             ret = ud.isEnabled(*cur_uid);
             if (!ret)
             {
@@ -676,8 +685,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             if (!ss)
             {
@@ -690,14 +699,14 @@ namespace svc_user
                 ERR("会话信息中没有用户信息 {}", ssid);
                 throw vp_error::VPException(vp_error::VpError::SESSION_NOT_LOGIN);
             }
-            UserIdentifyRoleData uird(mtx, rtx, _cache_sync);
+            UserIdentifyRoleData uird(mtx, _redis, _cache_sync);
             bool ret = uird.hasIdentify(*cur_uid, IdentifyType::ADMIN);
             if (!ret)
             {
                 ERR("当前用户权限不足 {}-{}", ssid, *cur_uid);
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
-            UserData ud(mtx, rtx, _cache_sync);
+            UserData ud(mtx, _redis, _cache_sync);
             ret = ud.isEnabled(*cur_uid);
             if (!ret)
             {
@@ -730,8 +739,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             if (!ss)
             {
@@ -744,14 +753,14 @@ namespace svc_user
                 ERR("会话信息中没有用户信息 {}", ssid);
                 throw vp_error::VPException(vp_error::VpError::SESSION_NOT_LOGIN);
             }
-            UserIdentifyRoleData uird(mtx, rtx, _cache_sync);
+            UserIdentifyRoleData uird(mtx, _redis, _cache_sync);
             bool ret = uird.hasIdentify(*cur_uid, IdentifyType::ADMIN);
             if (!ret)
             {
                 ERR("当前用户权限不足 {}-{}", ssid, *cur_uid);
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
-            UserData ud(mtx, rtx, _cache_sync);
+            UserData ud(mtx, _redis, _cache_sync);
             ret = ud.isEnabled(*cur_uid);
             if (!ret)
             {
@@ -780,8 +789,8 @@ namespace svc_user
         try
         {
             odb::transaction mtx(_mysql->begin());
-            auto rtx = _redis->transaction(false, false);
-            SessionData sd(mtx, rtx, _cache_sync);
+            // auto _redis = _redis->transaction(false, false);
+            SessionData sd(mtx, _redis, _cache_sync);
             auto ss = sd.selectBySid(ssid);
             if (!ss)
             {
@@ -794,14 +803,14 @@ namespace svc_user
                 ERR("会话信息中没有用户信息 {}", ssid);
                 throw vp_error::VPException(vp_error::VpError::SESSION_NOT_LOGIN);
             }
-            UserIdentifyRoleData uird(mtx, rtx, _cache_sync);
+            UserIdentifyRoleData uird(mtx, _redis, _cache_sync);
             bool ret = uird.hasIdentify(*cur_uid, IdentifyType::ADMIN);
             if (!ret)
             {
                 ERR("当前用户权限不足 {}-{}", ssid, *cur_uid);
                 throw vp_error::VPException(vp_error::VpError::PERMISSION_DENIED);
             }
-            UserData ud(mtx, rtx, _cache_sync);
+            UserData ud(mtx, _redis, _cache_sync);
             ret = ud.isEnabled(*cur_uid);
             if (!ret)
             {
