@@ -358,7 +358,7 @@ namespace svc_video
         std::string ssid = request->sessionid();
         auto pageIndex = request->pageindex() - 1;
         auto pageCount = request->pagecount();
-        auto lastVideoId = request->lastvideoid();
+        // auto lastVideoId = request->lastvideoid();
         std::optional<std::string> uid;
         if (request->has_userid())
             uid = request->userid();

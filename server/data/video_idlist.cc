@@ -314,7 +314,7 @@ namespace vp_data
             using Query = odb::query<VideoUserPlayList>;
             Query cond(Query::status == VideoStatus::ONLINE && Query::uploader_uid == uid);
             auto limit = DESC_LIMIT_PAGE(0, _cache_list_size);
-            auto result(_mysql.query<VideoUserPlayList>(cond /*+ limit*/));
+            auto result(_mysql.query<VideoUserPlayList>(cond + limit));
             for (auto &i : result)
                 ret.emplace_back(i);
             return ret;

@@ -127,7 +127,7 @@ message VideoInfo{
     optional string videoTitle = 13;
     optional int32 videoDuration = 14;
     optional string videoUpTime = 15;
-    optional string checkerId = 16;
+    optional bytes checkerId = 16;
     optional string checkerName = 17;
     optional string checkerAvatar = 18;
     int32 videoStatus = 19;
