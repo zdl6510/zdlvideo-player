@@ -1,0 +1,70 @@
+{
+    "videoList": [
+        {
+            "likeCount": 0,
+            "nickname": "超级管理员",
+            "photoFileId": "MlrijRYZWqgDj5nL0001",
+            "playCount": 0,
+            "userAvatarId": "kQICccBF3gLN0RiD0001",
+            "userId": "superuser_id_0",
+            "videoDesc": "second video on this platform",
+            "videoDuration": 0,
+            "videoFileId": "pmqyRJGAKGFLaPd80002",
+            "videoId": "hRleNqXrTqH6QTL50001",
+            "videoSize": 318465,
+            "videoStatus": 2,
+            "videoTag": [
+                1,
+                2,
+                3
+            ],
+            "videoTitle": "hello the second",
+            "videoType": 1,
+            "videoUpTime": "2026-Jan-14 04:22:57"
+        },
+        {
+            "likeCount": 1,
+            "nickname": "超级管理员",
+            "photoFileId": "1Ue2tuZKLdnf40OS0003",
+            "playCount": 1,
+            "userAvatarId": "kQICccBF3gLN0RiD0001",
+            "userId": "superuser_id_0",
+            "videoDesc": "this is a life video",
+            "videoDuration": 0,
+            "videoFileId": "kvtchZH1fgei2h790004",
+            "videoId": "eXBwu1rvGxYLa0Tl0001",
+            "videoSize": 318465,
+            "videoStatus": 2,
+            "videoTag": [
+                1,
+                2,
+                3
+            ],
+            "videoTitle": "say hello to the world",
+            "videoType": 1,
+            "videoUpTime": "2025-Dec-26 03:16:46"
+        },
+        {
+            "likeCount": 0,
+            "nickname": "超级管理员",
+            "photoFileId": "4jLGPVzlkcoQZOtk0001",
+            "playCount": 0,
+            "userAvatarId": "kQICccBF3gLN0RiD0001",
+            "userId": "superuser_id_0",
+            "videoDesc": "first video on this platform",
+            "videoDuration": 0,
+            "videoFileId": "XHUNaaTYLqxSUAot0002",
+            "videoId": "JkUYSSf9e2xVAwwO0001",
+            "videoSize": 318465,
+            "videoStatus": 2,
+            "videoTag": [
+                1,
+                2,
+                3
+            ],
+            "videoTitle": "the first video",
+            "videoType": 1,
+            "videoUpTime": "2025-Dec-12 13:54:33"
+        }
+    ]
+}
