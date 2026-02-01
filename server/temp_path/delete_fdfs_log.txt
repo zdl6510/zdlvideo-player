@@ -1,0 +1,315 @@
+开始删除FDFS文件：Fri Jan 30 07:45:24 UTC 2026
+找到 153 个文件路径
+开始执行删除操作...
+删除第 1/153 个文件: group1/M00/00/02/rBIAAml6IaaAJwCzBNQuo1qukcY5620029
+✓ 删除成功: group1/M00/00/02/rBIAAml6IaaAJwCzBNQuo1qukcY5620029
+删除第 2/153 个文件: group1/M00/00/02/rBIAAml6IaeAfLzYAAQ4RTB0cm05355771
+✓ 删除成功: group1/M00/00/02/rBIAAml6IaeAfLzYAAQ4RTB0cm05355771
+删除第 3/153 个文件: group1/M00/00/02/rBIAAml6IiGANZL-BNQuo1qukcY3937190
+✓ 删除成功: group1/M00/00/02/rBIAAml6IiGANZL-BNQuo1qukcY3937190
+删除第 4/153 个文件: group1/M00/00/02/rBIAAml6IiGAbdS3AAQ4RTB0cm05607600
+✓ 删除成功: group1/M00/00/02/rBIAAml6IiGAbdS3AAQ4RTB0cm05607600
+删除第 5/153 个文件: group1/M00/00/02/rBIAAml6IpCAOIqWAJsH3WfKRPY5320998
+✓ 删除成功: group1/M00/00/02/rBIAAml6IpCAOIqWAJsH3WfKRPY5320998
+删除第 6/153 个文件: group1/M00/00/02/rBIAAml6IpCAKAJiABUzeG6v6KQ8561370
+✓ 删除成功: group1/M00/00/02/rBIAAml6IpCAKAJiABUzeG6v6KQ8561370
+删除第 7/153 个文件: group1/M00/00/02/rBIAAml6JjSAXDptAAABIczTe_Q87.m3u8
+✓ 删除成功: group1/M00/00/02/rBIAAml6JjSAXDptAAABIczTe_Q87.m3u8
+删除第 8/153 个文件: group1/M00/00/02/rBIAAml6JiuALQq5ABUzeG6v6KQ4796885
+✓ 删除成功: group1/M00/00/02/rBIAAml6JiuALQq5ABUzeG6v6KQ4796885
+删除第 9/153 个文件: group1/M00/00/02/rBIAAml6JjSAPRNvAFKLpMaBN3c3730.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6JjSAPRNvAFKLpMaBN3c3730.ts
+删除第 10/153 个文件: group1/M00/00/02/rBIAAml6JjSANt_HAE6ucEIpdLs9112.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6JjSANt_HAE6ucEIpdLs9112.ts
+删除第 11/153 个文件: group1/M00/00/02/rBIAAml6JwiADGdVAAHGrxoldbI8386255
+✓ 删除成功: group1/M00/00/02/rBIAAml6JwiADGdVAAHGrxoldbI8386255
+删除第 12/153 个文件: group1/M00/00/02/rBIAAml6J1SACdE3BNQuo1qukcY0957256
+✓ 删除成功: group1/M00/00/02/rBIAAml6J1SACdE3BNQuo1qukcY0957256
+删除第 13/153 个文件: group1/M00/00/02/rBIAAml6J1WANc9OAAQ4RTB0cm01581699
+✓ 删除成功: group1/M00/00/02/rBIAAml6J1WANc9OAAQ4RTB0cm01581699
+删除第 14/153 个文件: group1/M00/00/02/rBIAAml6KVeAdw1sBDwpWiXbqOk7505120
+✓ 删除成功: group1/M00/00/02/rBIAAml6KVeAdw1sBDwpWiXbqOk7505120
+删除第 15/153 个文件: group1/M00/00/02/rBIAAml6KVuAZJLiABUzeG6v6KQ8504230
+✓ 删除成功: group1/M00/00/02/rBIAAml6KVuAZJLiABUzeG6v6KQ8504230
+删除第 16/153 个文件: group1/M00/00/02/rBIAAml6KVuABE39AJsH3WfKRPY6695764
+✓ 删除成功: group1/M00/00/02/rBIAAml6KVuABE39AJsH3WfKRPY6695764
+删除第 17/153 个文件: group1/M00/00/02/rBIAAml6KVyAesNyABUzeG6v6KQ3763286
+✓ 删除成功: group1/M00/00/02/rBIAAml6KVyAesNyABUzeG6v6KQ3763286
+删除第 18/153 个文件: group1/M00/00/02/rBIAAml6KeSANxpqHo7pvSwAM_45466890
+✓ 删除成功: group1/M00/00/02/rBIAAml6KeSANxpqHo7pvSwAM_45466890
+删除第 19/153 个文件: group1/M00/00/02/rBIAAml6KySANCi0AAABIWAGhwU30.m3u8
+✓ 删除成功: group1/M00/00/02/rBIAAml6KySANCi0AAABIWAGhwU30.m3u8
+删除第 20/153 个文件: group1/M00/00/02/rBIAAml6KxCATfsfABUzeG6v6KQ6853281
+✓ 删除成功: group1/M00/00/02/rBIAAml6KxCATfsfABUzeG6v6KQ6853281
+删除第 21/153 个文件: group1/M00/00/02/rBIAAml6KySAWGmYAFKLpMaBN3c0717.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6KySAWGmYAFKLpMaBN3c0717.ts
+删除第 22/153 个文件: group1/M00/00/02/rBIAAml6KySAHhhVAE6ucEIpdLs4859.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6KySAHhhVAE6ucEIpdLs4859.ts
+删除第 23/153 个文件: group1/M00/00/02/rBIAAml6K52AJOBpBNQuo1qukcY3022555
+✓ 删除成功: group1/M00/00/02/rBIAAml6K52AJOBpBNQuo1qukcY3022555
+删除第 24/153 个文件: group1/M00/00/02/rBIAAml6K52AYNJNAAQ4RTB0cm07554629
+✓ 删除成功: group1/M00/00/02/rBIAAml6K52AYNJNAAQ4RTB0cm07554629
+删除第 25/153 个文件: group1/M00/00/02/rBIAAml6LBmAPz1OBNQuo1qukcY5336439
+✓ 删除成功: group1/M00/00/02/rBIAAml6LBmAPz1OBNQuo1qukcY5336439
+删除第 26/153 个文件: group1/M00/00/02/rBIAAml6LBmAPSPsAAQ4RTB0cm01514879
+✓ 删除成功: group1/M00/00/02/rBIAAml6LBmAPSPsAAQ4RTB0cm01514879
+删除第 27/153 个文件: group1/M00/00/02/rBIAAml6LK6AAgWMAJsH3WfKRPY7922494
+✓ 删除成功: group1/M00/00/02/rBIAAml6LK6AAgWMAJsH3WfKRPY7922494
+删除第 28/153 个文件: group1/M00/00/02/rBIAAml6LK-AM6RDABUzeG6v6KQ7171814
+✓ 删除成功: group1/M00/00/02/rBIAAml6LK-AM6RDABUzeG6v6KQ7171814
+删除第 29/153 个文件: group1/M00/00/02/rBIAAml6LjeAMgHNAAABIbMK_l451.m3u8
+✓ 删除成功: group1/M00/00/02/rBIAAml6LjeAMgHNAAABIbMK_l451.m3u8
+删除第 30/153 个文件: group1/M00/00/02/rBIAAml6Li-AUzf1ABUzeG6v6KQ0183422
+✓ 删除成功: group1/M00/00/02/rBIAAml6Li-AUzf1ABUzeG6v6KQ0183422
+删除第 31/153 个文件: group1/M00/00/02/rBIAAml6LjeARPBIAFKLpMaBN3c2300.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LjeARPBIAFKLpMaBN3c2300.ts
+删除第 32/153 个文件: group1/M00/00/02/rBIAAml6LjeAQM63AE6ucEIpdLs0697.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LjeAQM63AE6ucEIpdLs0697.ts
+删除第 33/153 个文件: group1/M00/00/03/rBIAAml6LnyATP4oAAAhNczWNDM85.m3u8
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyATP4oAAAhNczWNDM85.m3u8
+删除第 34/153 个文件: group1/M00/00/02/rBIAAml6Ll6AJaFZAAQ4RTB0cm01935030
+✓ 删除成功: group1/M00/00/02/rBIAAml6Ll6AJaFZAAQ4RTB0cm01935030
+删除第 35/153 个文件: group1/M00/00/02/rBIAAml6LnqAZq-zAA833EO_3hc5570.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqAZq-zAA833EO_3hc5570.ts
+删除第 36/153 个文件: group1/M00/00/02/rBIAAml6LnqAAU2DAAuDDJn7pZg5800.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqAAU2DAAuDDJn7pZg5800.ts
+删除第 37/153 个文件: group1/M00/00/02/rBIAAml6LnqAPI10AAtkNAWrF8Q9530.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqAPI10AAtkNAWrF8Q9530.ts
+删除第 38/153 个文件: group1/M00/00/02/rBIAAml6LnqAQK3OAA9PXOe44MI2347.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqAQK3OAA9PXOe44MI2347.ts
+删除第 39/153 个文件: group1/M00/00/02/rBIAAml6LnqASm5XAAugbJn4ES42487.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqASm5XAAugbJn4ES42487.ts
+删除第 40/153 个文件: group1/M00/00/02/rBIAAml6LnqAY9XDAAuv2D2xw0E3459.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqAY9XDAAuv2D2xw0E3459.ts
+删除第 41/153 个文件: group1/M00/00/02/rBIAAml6LnqAY1suAA8kCC_Oxfw5044.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqAY1suAA8kCC_Oxfw5044.ts
+删除第 42/153 个文件: group1/M00/00/02/rBIAAml6LnqALJK_AAtBsJlmFiU7269.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqALJK_AAtBsJlmFiU7269.ts
+删除第 43/153 个文件: group1/M00/00/02/rBIAAml6LnqAVfCGAAvFJHWgUnA9052.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqAVfCGAAvFJHWgUnA9052.ts
+删除第 44/153 个文件: group1/M00/00/02/rBIAAml6LnqALYyIAA8yuAc9jRE4198.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqALYyIAA8yuAc9jRE4198.ts
+删除第 45/153 个文件: group1/M00/00/02/rBIAAml6LnqAF_0wAAqYDKp2Qhc7162.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqAF_0wAAqYDKp2Qhc7162.ts
+删除第 46/153 个文件: group1/M00/00/02/rBIAAml6LnqAITnCAAtW_AjM2bE7924.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqAITnCAAtW_AjM2bE7924.ts
+删除第 47/153 个文件: group1/M00/00/02/rBIAAml6LnqAbwUAAA7fAB7Fcss7107.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqAbwUAAA7fAB7Fcss7107.ts
+删除第 48/153 个文件: group1/M00/00/02/rBIAAml6LnqARvHJAAujXITqTdc6190.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqARvHJAAujXITqTdc6190.ts
+删除第 49/153 个文件: group1/M00/00/02/rBIAAml6LnqALNohAAsf6Pg3SpE7364.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqALNohAAsf6Pg3SpE7364.ts
+删除第 50/153 个文件: group1/M00/00/02/rBIAAml6LnqAdDmjAA-xxGeao2M5443.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqAdDmjAA-xxGeao2M5443.ts
+删除第 51/153 个文件: group1/M00/00/02/rBIAAml6LnqAcbhBAAsyRLmZz6M5603.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqAcbhBAAsyRLmZz6M5603.ts
+删除第 52/153 个文件: group1/M00/00/02/rBIAAml6LnqAfAjAAAtqFAy1alU9805.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnqAfAjAAAtqFAy1alU9805.ts
+删除第 53/153 个文件: group1/M00/00/02/rBIAAml6LnuADykqAA7W7IGpSbU1958.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuADykqAA7W7IGpSbU1958.ts
+删除第 54/153 个文件: group1/M00/00/02/rBIAAml6LnuAE-W7AAunCA4lUhY8504.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAE-W7AAunCA4lUhY8504.ts
+删除第 55/153 个文件: group1/M00/00/02/rBIAAml6LnuAHR7XAAsi2MHqbwc3149.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAHR7XAAsi2MHqbwc3149.ts
+删除第 56/153 个文件: group1/M00/00/02/rBIAAml6LnuAVFkdAA8uUGSbkjo4734.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAVFkdAA8uUGSbkjo4734.ts
+删除第 57/153 个文件: group1/M00/00/02/rBIAAml6LnuAO3N6AAt0XAGunho5466.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAO3N6AAt0XAGunho5466.ts
+删除第 58/153 个文件: group1/M00/00/02/rBIAAml6LnuANyoNAAtn4KGBy_c7486.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuANyoNAAtn4KGBy_c7486.ts
+删除第 59/153 个文件: group1/M00/00/02/rBIAAml6LnuAU9K3AA-XVC79sK49273.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAU9K3AA-XVC79sK49273.ts
+删除第 60/153 个文件: group1/M00/00/02/rBIAAml6LnuAQERQAAtITKC0U1I0855.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAQERQAAtITKC0U1I0855.ts
+删除第 61/153 个文件: group1/M00/00/02/rBIAAml6LnuAGAgyAAtHkEbD1T81396.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAGAgyAAtHkEbD1T81396.ts
+删除第 62/153 个文件: group1/M00/00/02/rBIAAml6LnuAbk2AAA8tlG5CirI2870.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAbk2AAA8tlG5CirI2870.ts
+删除第 63/153 个文件: group1/M00/00/02/rBIAAml6LnuAJZ5oAAtvOAtvDDs2472.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAJZ5oAAtvOAtvDDs2472.ts
+删除第 64/153 个文件: group1/M00/00/02/rBIAAml6LnuASDUUAArHyDLlRTU9790.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuASDUUAArHyDLlRTU9790.ts
+删除第 65/153 个文件: group1/M00/00/02/rBIAAml6LnuAE37fAA8VWCWpNT01462.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAE37fAA8VWCWpNT01462.ts
+删除第 66/153 个文件: group1/M00/00/02/rBIAAml6LnuACjgrAAtyKOGjUG86119.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuACjgrAAtyKOGjUG86119.ts
+删除第 67/153 个文件: group1/M00/00/02/rBIAAml6LnuAFlCKAAtGGM7jmbA2564.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAFlCKAAtGGM7jmbA2564.ts
+删除第 68/153 个文件: group1/M00/00/02/rBIAAml6LnuAPHVRAA8vyHr-rf85825.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAPHVRAA8vyHr-rf85825.ts
+删除第 69/153 个文件: group1/M00/00/02/rBIAAml6LnuAY4G4AAtk8IUx3A81622.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAY4G4AAtk8IUx3A81622.ts
+删除第 70/153 个文件: group1/M00/00/02/rBIAAml6LnuARMHVAAtc3MnVtuM9435.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuARMHVAAtc3MnVtuM9435.ts
+删除第 71/153 个文件: group1/M00/00/02/rBIAAml6LnuAbWfJAA7JtJPawnk5447.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAbWfJAA7JtJPawnk5447.ts
+删除第 72/153 个文件: group1/M00/00/02/rBIAAml6LnuAUTy0AAtxbNFoydY8483.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAUTy0AAtxbNFoydY8483.ts
+删除第 73/153 个文件: group1/M00/00/02/rBIAAml6LnuAebBmAAuZ0ITYsr08259.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAebBmAAuZ0ITYsr08259.ts
+删除第 74/153 个文件: group1/M00/00/02/rBIAAml6LnuAQ9F_AA55qE6g_go0669.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAQ9F_AA55qE6g_go0669.ts
+删除第 75/153 个文件: group1/M00/00/02/rBIAAml6LnuAATNvAAt6PM9i2sI5591.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAATNvAAt6PM9i2sI5591.ts
+删除第 76/153 个文件: group1/M00/00/02/rBIAAml6LnuAReHtAAukGPj6BHg8517.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAReHtAAukGPj6BHg8517.ts
+删除第 77/153 个文件: group1/M00/00/02/rBIAAml6LnuAC7fAAA8SaILWDv82100.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAC7fAAA8SaILWDv82100.ts
+删除第 78/153 个文件: group1/M00/00/02/rBIAAml6LnuAXLMKAAsUKAhOe203323.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAXLMKAAsUKAhOe203323.ts
+删除第 79/153 个文件: group1/M00/00/02/rBIAAml6LnuAM0HGAAtDKOeraDk9085.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAM0HGAAtDKOeraDk9085.ts
+删除第 80/153 个文件: group1/M00/00/02/rBIAAml6LnuAdBlhAA8Q8G7a-Po5153.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAdBlhAA8Q8G7a-Po5153.ts
+删除第 81/153 个文件: group1/M00/00/02/rBIAAml6LnuAW49AAAs5nBr9NpM6618.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuAW49AAAs5nBr9NpM6618.ts
+删除第 82/153 个文件: group1/M00/00/02/rBIAAml6LnuABLGuAAr0lIaJZ6I1705.ts
+✓ 删除成功: group1/M00/00/02/rBIAAml6LnuABLGuAAr0lIaJZ6I1705.ts
+删除第 83/153 个文件: group1/M00/00/03/rBIAAml6LnuAOqC4AA7bVPkc65Y0329.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAOqC4AA7bVPkc65Y0329.ts
+删除第 84/153 个文件: group1/M00/00/03/rBIAAml6LnuAFiBBAAu0QDnwoY89814.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAFiBBAAu0QDnwoY89814.ts
+删除第 85/153 个文件: group1/M00/00/03/rBIAAml6LnuADFwVAAsc-GYgxVk7493.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuADFwVAAsc-GYgxVk7493.ts
+删除第 86/153 个文件: group1/M00/00/03/rBIAAml6LnuAOrkcAA9QGL9NW_09320.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAOrkcAA9QGL9NW_09320.ts
+删除第 87/153 个文件: group1/M00/00/03/rBIAAml6LnuAYEMnAAueONxrUyk2552.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAYEMnAAueONxrUyk2552.ts
+删除第 88/153 个文件: group1/M00/00/03/rBIAAml6LnuAPkj8AAuGuOh6chU2961.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAPkj8AAuGuOh6chU2961.ts
+删除第 89/153 个文件: group1/M00/00/03/rBIAAml6LnuANE1uAA53dM6J-Ns8545.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuANE1uAA53dM6J-Ns8545.ts
+删除第 90/153 个文件: group1/M00/00/03/rBIAAml6LnuAfgkSAAvF4DeHREo0429.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAfgkSAAvF4DeHREo0429.ts
+删除第 91/153 个文件: group1/M00/00/03/rBIAAml6LnuAN8duAAuRvPXUkAQ8670.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAN8duAAuRvPXUkAQ8670.ts
+删除第 92/153 个文件: group1/M00/00/03/rBIAAml6LnuAFPQHAA8EdGCanFU1144.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAFPQHAA8EdGCanFU1144.ts
+删除第 93/153 个文件: group1/M00/00/03/rBIAAml6LnuAR4guAAukGBJuHC07916.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAR4guAAukGBJuHC07916.ts
+删除第 94/153 个文件: group1/M00/00/03/rBIAAml6LnuAECiPAAtrjCcemTU4915.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAECiPAAtrjCcemTU4915.ts
+删除第 95/153 个文件: group1/M00/00/03/rBIAAml6LnuAIFkqAA-CxP1MEfo0869.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAIFkqAA-CxP1MEfo0869.ts
+删除第 96/153 个文件: group1/M00/00/03/rBIAAml6LnuAH2xcAArGUFKDRcA7639.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAH2xcAArGUFKDRcA7639.ts
+删除第 97/153 个文件: group1/M00/00/03/rBIAAml6LnuAIBEXAAtEoJq1gb07995.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAIBEXAAtEoJq1gb07995.ts
+删除第 98/153 个文件: group1/M00/00/03/rBIAAml6LnuAP6XBAA9_GFMtlmg2747.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAP6XBAA9_GFMtlmg2747.ts
+删除第 99/153 个文件: group1/M00/00/03/rBIAAml6LnuAZJ03AAtBsC67joI0971.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAZJ03AAtBsC67joI0971.ts
+删除第 100/153 个文件: group1/M00/00/03/rBIAAml6LnuAQbhjAAp-WF-Ffgw2710.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAQbhjAAp-WF-Ffgw2710.ts
+删除第 101/153 个文件: group1/M00/00/03/rBIAAml6LnuAbUYNAA-FtNuVmxY1238.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAbUYNAA-FtNuVmxY1238.ts
+删除第 102/153 个文件: group1/M00/00/03/rBIAAml6LnuAMcX0AAt1GNRl7vw0562.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAMcX0AAt1GNRl7vw0562.ts
+删除第 103/153 个文件: group1/M00/00/03/rBIAAml6LnuAIJYZAAsqMJ7cfH00620.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAIJYZAAsqMJ7cfH00620.ts
+删除第 104/153 个文件: group1/M00/00/03/rBIAAml6LnuAUY1fAA7ubNW_ssU3326.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAUY1fAA7ubNW_ssU3326.ts
+删除第 105/153 个文件: group1/M00/00/03/rBIAAml6LnuANHh2AAukGA87OxQ4865.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuANHh2AAukGA87OxQ4865.ts
+删除第 106/153 个文件: group1/M00/00/03/rBIAAml6LnuACNRqAAty5L8HNuk3383.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuACNRqAAty5L8HNuk3383.ts
+删除第 107/153 个文件: group1/M00/00/03/rBIAAml6LnuAVgwWAA8tlPqpnU01661.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAVgwWAA8tlPqpnU01661.ts
+删除第 108/153 个文件: group1/M00/00/03/rBIAAml6LnuAUS5hAAtVhCof8Zw9842.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAUS5hAAtVhCof8Zw9842.ts
+删除第 109/153 个文件: group1/M00/00/03/rBIAAml6LnuAXV4wAAuF_G7sbZ82056.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAXV4wAAuF_G7sbZ82056.ts
+删除第 110/153 个文件: group1/M00/00/03/rBIAAml6LnuAOqotAA7RDG4ZK800164.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAOqotAA7RDG4ZK800164.ts
+删除第 111/153 个文件: group1/M00/00/03/rBIAAml6LnuARFGgAAvCNJ0DdY83034.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuARFGgAAvCNJ0DdY83034.ts
+删除第 112/153 个文件: group1/M00/00/03/rBIAAml6LnuAacrnAAs18Ah5qWg0899.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnuAacrnAAs18Ah5qWg0899.ts
+删除第 113/153 个文件: group1/M00/00/03/rBIAAml6LnyAbWsdAA8hGNbSsgw8011.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAbWsdAA8hGNbSsgw8011.ts
+删除第 114/153 个文件: group1/M00/00/03/rBIAAml6LnyAaHh8AAsiHOZo6RI0791.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAaHh8AAsiHOZo6RI0791.ts
+删除第 115/153 个文件: group1/M00/00/03/rBIAAml6LnyAHNJfAAucBOWvubg3136.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAHNJfAAucBOWvubg3136.ts
+删除第 116/153 个文件: group1/M00/00/03/rBIAAml6LnyAdHADAA9clOuYKO89680.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAdHADAA9clOuYKO89680.ts
+删除第 117/153 个文件: group1/M00/00/03/rBIAAml6LnyAPpKkAAtWQMI8Nig2111.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAPpKkAAtWQMI8Nig2111.ts
+删除第 118/153 个文件: group1/M00/00/03/rBIAAml6LnyAThc3AAuT8LFgDEE3904.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAThc3AAuT8LFgDEE3904.ts
+删除第 119/153 个文件: group1/M00/00/03/rBIAAml6LnyACSy2AA8s2GqTGqE6629.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyACSy2AA8s2GqTGqE6629.ts
+删除第 120/153 个文件: group1/M00/00/03/rBIAAml6LnyATLP0AAuOECemG9I0289.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyATLP0AAuOECemG9I0289.ts
+删除第 121/153 个文件: group1/M00/00/03/rBIAAml6LnyAJDEWAArYrA2vSn04497.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAJDEWAArYrA2vSn04497.ts
+删除第 122/153 个文件: group1/M00/00/03/rBIAAml6LnyAAOkMAA8Q8IKK_UA8411.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAAOkMAA8Q8IKK_UA8411.ts
+删除第 123/153 个文件: group1/M00/00/03/rBIAAml6LnyAPh8JAAuWJA81BmI1227.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAPh8JAAuWJA81BmI1227.ts
+删除第 124/153 个文件: group1/M00/00/03/rBIAAml6LnyAYxSeAAudfNZ6e7g6037.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAYxSeAAudfNZ6e7g6037.ts
+删除第 125/153 个文件: group1/M00/00/03/rBIAAml6LnyAUqpUAA5l1ELMxFY1876.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAUqpUAA5l1ELMxFY1876.ts
+删除第 126/153 个文件: group1/M00/00/03/rBIAAml6LnyAA1-BAAuuYKPfI7U9827.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAA1-BAAuuYKPfI7U9827.ts
+删除第 127/153 个文件: group1/M00/00/03/rBIAAml6LnyANVVWAAuAHC6MDNY6557.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyANVVWAAuAHC6MDNY6557.ts
+删除第 128/153 个文件: group1/M00/00/03/rBIAAml6LnyAFmwpAA8eKBKUivs6323.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAFmwpAA8eKBKUivs6323.ts
+删除第 129/153 个文件: group1/M00/00/03/rBIAAml6LnyAFN-yAAtAOJoBIXY6878.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAFN-yAAtAOJoBIXY6878.ts
+删除第 130/153 个文件: group1/M00/00/03/rBIAAml6LnyASHsxAAt3TNrXRYs0199.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyASHsxAAt3TNrXRYs0199.ts
+删除第 131/153 个文件: group1/M00/00/03/rBIAAml6LnyAHjGHAA-JYK9Dkms1568.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAHjGHAA-JYK9Dkms1568.ts
+删除第 132/153 个文件: group1/M00/00/03/rBIAAml6LnyAWIuMAAtBsFz147g8004.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAWIuMAAtBsFz147g8004.ts
+删除第 133/153 个文件: group1/M00/00/03/rBIAAml6LnyAKGXbAAr-IMfpszI8085.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAKGXbAAr-IMfpszI8085.ts
+删除第 134/153 个文件: group1/M00/00/03/rBIAAml6LnyAc49vAA8hGPcS4rQ6006.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAc49vAA8hGPcS4rQ6006.ts
+删除第 135/153 个文件: group1/M00/00/03/rBIAAml6LnyANZN8AAszAGpoedw0021.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyANZN8AAszAGpoedw0021.ts
+删除第 136/153 个文件: group1/M00/00/03/rBIAAml6LnyAPxRZAAtn4F6OyIg6054.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAPxRZAAtn4F6OyIg6054.ts
+删除第 137/153 个文件: group1/M00/00/03/rBIAAml6LnyAOCpxAAtgiBGyhBI6074.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAOCpxAAtgiBGyhBI6074.ts
+删除第 138/153 个文件: group1/M00/00/03/rBIAAml6LnyAOdK4AA99oOe9zEk9155.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAOdK4AA99oOe9zEk9155.ts
+删除第 139/153 个文件: group1/M00/00/03/rBIAAml6LnyATRuQAAsKnLFf-zM2472.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyATRuQAAsKnLFf-zM2472.ts
+删除第 140/153 个文件: group1/M00/00/03/rBIAAml6LnyARqAVAAt6-CM09qc2848.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyARqAVAAt6-CM09qc2848.ts
+删除第 141/153 个文件: group1/M00/00/03/rBIAAml6LnyAaKIzAA9VPAn8x7A0636.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAaKIzAA9VPAn8x7A0636.ts
+删除第 142/153 个文件: group1/M00/00/03/rBIAAml6LnyAVdpIAAsfLLkGsxI6516.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAVdpIAAsfLLkGsxI6516.ts
+删除第 143/153 个文件: group1/M00/00/03/rBIAAml6LnyAQ9pVAAtITE2Z5AY8220.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAQ9pVAAtITE2Z5AY8220.ts
+删除第 144/153 个文件: group1/M00/00/03/rBIAAml6LnyABXmWAA8pLDUXb5E3975.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyABXmWAA8pLDUXb5E3975.ts
+删除第 145/153 个文件: group1/M00/00/03/rBIAAml6LnyAYoDMAAq9gIJ_AxM6176.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAYoDMAAq9gIJ_AxM6176.ts
+删除第 146/153 个文件: group1/M00/00/03/rBIAAml6LnyAJbvWAAr-3NZ7hDw3130.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAJbvWAAr-3NZ7hDw3130.ts
+删除第 147/153 个文件: group1/M00/00/03/rBIAAml6LnyAem_6AA8s2D--NVs4282.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAem_6AA8s2D--NVs4282.ts
+删除第 148/153 个文件: group1/M00/00/03/rBIAAml6LnyAPtD_AASy6CocofI2166.ts
+✓ 删除成功: group1/M00/00/03/rBIAAml6LnyAPtD_AASy6CocofI2166.ts
+删除第 149/153 个文件: group1/M00/00/03/rBIAAml6MfOAclKAAABMcjKLUuE5909347
+✓ 删除成功: group1/M00/00/03/rBIAAml6MfOAclKAAABMcjKLUuE5909347
+删除第 150/153 个文件: group1/M00/00/03/rBIAAml6N8-AOl6IBDwpWiXbqOk7929428
+✓ 删除成功: group1/M00/00/03/rBIAAml6N8-AOl6IBDwpWiXbqOk7929428
+删除第 151/153 个文件: group1/M00/00/03/rBIAAml6N9CAKIYPAAbR1d-fGuU5435925
+✓ 删除成功: group1/M00/00/03/rBIAAml6N9CAKIYPAAbR1d-fGuU5435925
+删除第 152/153 个文件: group1/M00/00/03/rBIAAml6OFOAKysdBDwpWiXbqOk7513845
+✓ 删除成功: group1/M00/00/03/rBIAAml6OFOAKysdBDwpWiXbqOk7513845
+删除第 153/153 个文件: group1/M00/00/03/rBIAAml6OFOAULw0AAbR1d-fGuU8901953
+✓ 删除成功: group1/M00/00/03/rBIAAml6OFOAULw0AAbR1d-fGuU8901953
+
+删除操作完成：
+总文件数: 153
+成功删除: 153
+删除失败: 0
+删除成功率: 100%
