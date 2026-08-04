@@ -1,6 +1,4 @@
-以下是为您生成的 **ZDLVideoPlayer** 项目 `README.md` 文件。该文件结合了您提供的源码信息、技术架构设计以及之前对话中强调的项目亮点，采用专业且易于在 GitHub/简历中展示的 Markdown 格式编写。
 
----
 
 # ZDLVideoPlayer：分布式全栈视频点播系统
 
